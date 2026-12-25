@@ -9,7 +9,6 @@ buildscript {
 }
 
 apply plugin: 'net.minecraftforge.gradle'
-apply plugin: 'eclipse'
 
 def props = new Properties()
 file('../../../gradle.properties').withInputStream { props.load(it) }

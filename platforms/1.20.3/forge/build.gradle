@@ -1,6 +1,4 @@
 plugins {
-	id 'eclipse'
-	id 'idea'
 	id 'maven-publish'
 	id 'net.minecraftforge.gradle' version '6.0.47'
 }
@@ -25,7 +23,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
 	mappings channel: 'official', version: props['minecraft_version']
-	copyIdeResources = true
+	copyIdeResources = false
 
 	runs {
 		client {
