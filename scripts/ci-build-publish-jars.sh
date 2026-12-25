@@ -117,6 +117,11 @@ case "${MC}" in
 	26.3)
 		build_cell fabric platforms/26.3/fabric "" clean build --no-daemon
 		build_cell neoforge platforms/26.3/neoforge "" clean build --no-daemon
+		build_cell forge platforms/26.3/forge "" clean build --no-daemon
+		;;
+	26.4.1)
+		build_cell fabric platforms/26.4.1/fabric "" clean build --no-daemon
+		build_cell forge platforms/26.4.1/forge "" clean build --no-daemon
 		;;
 	1.20.2)
 		build_cell forge platforms/1.20.2/forge "${j17}" clean build --no-daemon
@@ -160,6 +165,10 @@ case "${MC}" in
 	1.8.9)
 		build_cell forge platforms/1.8.9/forge "${j8}" setupCiWorkspace clean build --no-daemon
 		build_cell fabric platforms/1.8.9/fabric "${j21}" clean build --no-daemon
+		;;
+	1.7.10)
+		build_cell forge platforms/1.7.10/forge "${j8}" setupDecompWorkspace clean build --no-daemon
+		build_cell fabric platforms/1.7.10/fabric "${j21}" clean build --no-daemon
 		;;
 	*)
 		for loader in forge fabric neoforge; do

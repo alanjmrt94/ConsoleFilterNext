@@ -375,7 +375,7 @@ targets:
     enabled: true
     project: "platforms/26.2/forge"
 
-  # 26.3: Fabric + NeoForge (NeoForge 26.3.x-beta). Sin Forge.
+  # 26.3: Fabric + NeoForge + Forge (FG7 / EventBus 7). Java 25.
   - id: mc26.3-fabric
     minecraft: "26.3"
     loader: fabric
@@ -389,6 +389,28 @@ targets:
     java: 25
     enabled: true
     project: "platforms/26.3/neoforge"
+
+  - id: mc26.3-forge
+    minecraft: "26.3"
+    loader: forge
+    java: 25
+    enabled: true
+    project: "platforms/26.3/forge"
+
+  # 26.4.1: Fabric + Forge (FG7 / EventBus 7). Java 25. NeoForge solo beta.
+  - id: mc26.4.1-fabric
+    minecraft: "26.4.1"
+    loader: fabric
+    java: 25
+    enabled: true
+    project: "platforms/26.4.1/fabric"
+
+  - id: mc26.4.1-forge
+    minecraft: "26.4.1"
+    loader: forge
+    java: 25
+    enabled: true
+    project: "platforms/26.4.1/forge"
 
   - id: mc1.16.1-forge
     minecraft: "1.16.1"
@@ -445,3 +467,17 @@ targets:
     java: 8
     enabled: true
     project: "platforms/1.8.9/fabric"
+
+  - id: mc1.7.10-forge
+    minecraft: "1.7.10"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.7.10/forge"
+
+  - id: mc1.7.10-fabric
+    minecraft: "1.7.10"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.7.10/fabric"

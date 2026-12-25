@@ -226,11 +226,11 @@ publish_loader_display_name() {
 	esac
 }
 
-# Modrinth no acepta loader `fabric` antes de 1.14; 1.8.9/1.12.2 van como `legacy-fabric`.
+# Modrinth no acepta loader `fabric` antes de 1.14; 1.7.10/1.8.9/1.12.2 van como `legacy-fabric`.
 publish_modrinth_api_loader() {
 	local loader="$1"
 	local mc_version="$2"
-	if [[ "${loader}" == "fabric" && ( "${mc_version}" == "1.8.9" || "${mc_version}" == "1.12.2" ) ]]; then
+	if [[ "${loader}" == "fabric" && ( "${mc_version}" == "1.7.10" || "${mc_version}" == "1.8.9" || "${mc_version}" == "1.12.2" ) ]]; then
 		echo "legacy-fabric"
 		return 0
 	fi
@@ -425,6 +425,10 @@ publish_build_release() {
 				# FG2: setupCiWorkspace evita getAssets (HTTP 400) y deja el mínimo para compilar.
 				(cd "${PROJECT_ROOT}/${dir}" && ./gradlew setupCiWorkspace clean build) || return 1
 				;;
+			platforms/1.7.10/forge)
+				# FG1.2: setupDecompWorkspace deja forgeSrc en el classpath de compile.
+				(cd "${PROJECT_ROOT}/${dir}" && ./gradlew setupDecompWorkspace clean build) || return 1
+				;;
 			platforms/*)
 				(cd "${PROJECT_ROOT}/${dir}" && ./gradlew clean build) || return 1
 				;;
@@ -549,7 +553,7 @@ publish_curseforge_java_versions() {
 			echo "Java 17"
 			return 0
 			;;
-		1.16.*|1.12.*|1.8.*)
+		1.16.*|1.12.*|1.8.*|1.7.*)
 			echo "Java 8"
 			return 0
 			;;
