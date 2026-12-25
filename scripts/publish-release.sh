@@ -1184,18 +1184,21 @@ publish_curseforge_upload_game_version_ids() {
 		rm -f "${tmp}"
 		return 1
 	fi
-	# 1.20.x → "Minecraft 1.20"; 26.1 → "Minecraft 26.1"; 26.2 → tipo "26.2" (sin prefijo).
+	# 1.20.x → "Minecraft 1.20"; 26.1 → "Minecraft 26.1"; 26.2/26.4 → tipo "26.2"/"26.4" (sin prefijo).
+	# 26.4.1 no tiene tipo propio: cae en el tipo "26.4".
 	types_id="$(jq -r \
 		--arg full "Minecraft ${mc_version}" \
 		--arg bare "${mc_version}" \
-		--arg series "Minecraft ${mc_series}" '
+		--arg series "Minecraft ${mc_series}" \
+		--arg seriesBare "${mc_series}" '
 			([.[] | select(.name == $full) | .id]
 			+ [.[] | select(.name == $bare) | .id]
-			+ [.[] | select(.name == $series) | .id])[0] // empty
+			+ [.[] | select(.name == $series) | .id]
+			+ [.[] | select(.name == $seriesBare) | .id])[0] // empty
 		' "${tmp}")"
 	rm -f "${tmp}"
 	[[ -n "${types_id}" && "${types_id}" != "null" ]] || {
-		log_error "CurseForge: no hay version-type para MC ${mc_version} (probó Minecraft ${mc_version}, ${mc_version}, Minecraft ${mc_series})"
+		log_error "CurseForge: no hay version-type para MC ${mc_version} (probó Minecraft ${mc_version}, ${mc_version}, Minecraft ${mc_series}, ${mc_series})"
 		return 1
 	}
 
