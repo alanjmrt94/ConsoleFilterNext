@@ -4,15 +4,30 @@ on:
   push:
     branches:
       - '**'
+    # Docs / listados de tienda / tooling local → no Build.
+    # Release + Publish + Discord solo en push de tag o workflow_dispatch.
+    # assets: patrones explícitos (no assets/**) para que un script futuro bajo
+    # assets/ sí dispare CI; MD/imágenes ya cubiertos por globs globales.
     paths-ignore: &build-paths-ignore
       - '**/*.md'
+      - '**/*.txt'
       - '**/*.png'
       - '**/*.jpg'
       - '**/*.jpeg'
       - '**/*.webp'
       - '**/*.gif'
-      - 'assets/**'
+      - '**/*.svg'
+      - '**/*.ico'
+      - 'assets/*.json'
+      - 'assets/*.template.json'
+      - 'assets/gallery/**'
+      - 'LICENSE'
+      - 'LICENSE.*'
+      - '.gitattributes'
+      - '.editorconfig'
+      - '.gitignore'
       - '.cursor/**'
+      - '/run.sh'
   pull_request:
     branches:
       - master

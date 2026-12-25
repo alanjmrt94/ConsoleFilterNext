@@ -66,7 +66,9 @@ local.properties
 *.keystore
 *.jks
 
-# ─── Scripts (secrets) ───────────────────────────────────────────────────────
+# ─── Scripts locales / secrets ───────────────────────────────────────────────
+# Launcher interactivo (local; no va al remoto)
+/run.sh
 scripts/.release.local
 
 # Artefactos temporales de publicación
