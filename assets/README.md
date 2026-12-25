@@ -29,8 +29,8 @@ El script `publish_modrinth_sync_metadata` completa por API:
 - Tags / categorías (`categories`)
 - Entorno: `client_side` y `server_side` → `optional` (cliente y servidor opcionales)
 - Versión: `version_environment` → `client_or_server` (al publicar el JAR)
-- Java: `java_versions` → `["Java 17", "Java 21", "Java 25"]` (proyecto). En upload CurseForge, `publish_curseforge_java_versions` etiqueta por línea MC (`Java 8` en 1.7.10/1.8.9/1.9.4/1.12.2/1.16.x, `Java 17` en 1.19.x, `Java 25` en 26.x).
-- JARs por tag: `1.20.1-*` / `1.21.x-*` / `26.1`–`26.3` → loaders presentes; `26.4.1` → Forge + Fabric; `1.19.x` / `1.16.x` / `1.12.2` / `1.9.4` / `1.8.9` / `1.7.10` → Forge + Fabric (2 JARs); `1.21.2` → solo Fabric. En Modrinth, Fabric 1.7.10/1.8.9/1.9.4/1.12.2 se publica con loader `legacy-fabric`.
+- Java: `java_versions` → `["Java 17", "Java 21", "Java 25"]` (proyecto). En upload CurseForge, `publish_curseforge_java_versions` etiqueta por línea MC (`Java 8` en 1.7.10–1.16.x, `Java 16` en 1.17.1, `Java 17` en 1.18.2/1.19.x, `Java 25` en 26.x).
+- JARs por tag: `1.20.1-*` / `1.21-*` / `1.21.x-*` / `26.1`–`26.3` → loaders presentes; `26.4` / `26.4.1` → Forge + Fabric; `1.19.x` / `1.18.2` / `1.17.1` / `1.16.x` / `1.15.2` / `1.14.4` / `1.12.2` / `1.11.2` / `1.10.2` / `1.9.4` / `1.8.9` / `1.7.10` → Forge + Fabric (2 JARs); `1.21.2` → solo Fabric. En Modrinth, Fabric 1.7.10/1.8.9/1.9.4/1.10.2/1.11.2/1.12.2 se publica con loader `legacy-fabric`.
 
 **Submit for review:** con `"submit_for_review": true` en `modrinth.json`, el próximo sync pide revisión. El proyecto ya está aprobado: dejalo en `false`.
 

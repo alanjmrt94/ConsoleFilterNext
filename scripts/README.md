@@ -97,7 +97,7 @@ Local, gitignored: `run.sh`, `clean.sh`, `matrix.sh`, `verify-audit-fixes.sh`, `
 ./scripts/check-wrappers.sh    # wrappers Gradle por celda
 ./scripts/lint.sh fix          # quita imports no usados, trim, newlines
 ./scripts/lint.sh check
-./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | forge-1.7.10 | fabric-1.7.10 | forge-1.9.4 | fabric-1.9.4 | forge-26.4.1 | fabric-26.4.1 | …
+./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | forge-1.7.10 | fabric-1.7.10 | forge-1.9.4 | forge-1.21 | forge-26.4 | forge-26.4.1 | …
 ./scripts/release.sh cut --dry-run
 ./scripts/release.sh publish --dry-run --skip-build
 PUBLISH_MC=1.20.1 ./scripts/release.sh publish --dry-run --skip-build --loader fabric --skip-github

@@ -1,6 +1,6 @@
 # Console Filter Next — Changelog (solo código)
 
-## 4.2.0 · Minecraft 1.20.1, 26.1, 26.2, 26.3 y 26.4.1
+## 4.2.0 · Minecraft 1.20.1, 26.1, 26.2, 26.3, 26.4 y 26.4.1
 
 - Editor in-game compartido (`platforms/{mc}/client/` (1.20.1, 26.1, 26.2, 26.3, 26.4.1, …)): Mod Menu (Fabric) / Mods → Config (Forge y NeoForge)
 - Mismos filtros y TOML `consolefilternext-common.toml` en los tres loaders
@@ -10,6 +10,7 @@
 - Minecraft 26.4.1: Forge + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
 - Minecraft 1.7.10: Forge + Fabric (Java 8; sin editor in-game)
 - Minecraft 1.9.4: Forge + Fabric (Java 8; sin editor in-game)
+- Ports Q1: 1.10.2, 1.11.2, 1.14.4, 1.15.2, 1.16.4, 1.17.1, 1.18.2, 1.19.3, 1.20, 1.21 y 26.4
 
 ---
 
@@ -156,4 +157,4 @@ Cambios de código anteriores al versionado 3.0.0, en orden cronológico inverso
 ## Linaje
 
 Basado originalmente en [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) por **Matthew Czyr** (MattCzyr).  
-**Console Filter Next** por **alanjmrt94** · [CC BY-NC-SA 4.0](LICENSE.md)
+**Console Filter Next** por [**alanjmrt94**](https://github.com/alanjmrt94) · [CC BY-NC-SA 4.0](LICENSE.md)

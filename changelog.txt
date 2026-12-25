@@ -3,7 +3,7 @@
 -----------------------------------------------------
  - Originally based on ConsoleFilter by Matthew Czyr (MattCzyr)
  - https://github.com/MattCzyr/ConsoleFilter
- - Console Filter Next by alanjmrt94
+ - Console Filter Next by alanjmrt94 (https://github.com/alanjmrt94)
  - Licensed under CC BY-NC-SA 4.0; see LICENSE.md
 
 -----------------------------------------------------
@@ -15,12 +15,12 @@
  - JAR classifiers *-forge / *-fabric / *-neoforge; isolated CI lint + per-loader build/smoke
  - Docs and scripts aligned with the three-loader release path
  - Forge 26.1 / 26.2 / 26.3 (ForgeGradle 7, EventBus 7, Java 25)
- - NeoForge 26.3 estable (`26.3.0.119`); el tag `26.3-4.2.0` no se mueve — el JAR Forge se suma al release existente
+ - NeoForge 26.3 estable (`26.3.0.119`); el tag `26.3-4.2.0` no se mueve — el JAR Forge está en ese release
  - Minecraft 26.4.1: Forge `68.0.2` + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
  - Smoke de servidor: EULA de prueba, éxito = `Done (`, corte al ver el resultado o un fallo duro (`FAILED TO BIND TO PORT`, EULA, crash)
- - Fabric 1.12.2 / 1.9.4 / 1.8.9 / 1.7.10 (Legacy Fabric Loom; filtro + TOML + comandos, sin editor in-game)
+ - Fabric 1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10 (Legacy Fabric Loom; filtro + TOML + comandos, sin editor in-game)
  - Forge 1.9.4 (`12.17.0.2317`, ForgeGradle 2.2, mappings `stable_26`, Java 8)
- - Ports Q1: 1.10.2, 1.11.2, 1.14.4, 1.15.2, 1.16.4, 1.17.1, 1.18.2, 1.19.3, 1.20, 1.21, 26.4 (build + smoke Done; tags aún no publicados)
+ - Ports Q1: 1.10.2, 1.11.2, 1.14.4, 1.15.2, 1.16.4, 1.17.1, 1.18.2, 1.19.3, 1.20, 1.21, 26.4 (tags `{mc}-4.2.0` publicados)
  - Forge 1.7.10 (`10.13.4.1614`, FML `cpw.mods.fml`, Java 8)
  - Minors 1.20.2–1.20.6: Forge salvo 1.20.5; Fabric en todas; NeoForge en 1.20.4 y 1.20.6 (20.2/20.3/20.5 sin MDG bundle)
  - 1.19.2 / 1.19.4: Forge + Fabric (Java 17; filtro + TOML + comandos, sin editor: Screen API previa a GuiGraphics)

@@ -52,8 +52,6 @@ Un filtro de consola mejorado para Minecraft **Forge / Fabric / NeoForge** — p
 | **26.4** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4-4.2.0` |
 | **26.4.1** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4.1-4.2.0` |
 
-Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (`loader` opcional; publica desde la rama actual; ver [scripts/README.md](scripts/README.md)). El tag `26.3-4.2.0` se mantiene; el JAR Forge 26.3 se suma a ese release (`mc=26.3`, `loader=forge`). `26.4.1-4.2.0`, `1.9.4-4.2.0` y `1.7.10-4.2.0` todavía no están publicados.
-
 **Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 ## Descargas
@@ -63,24 +61,27 @@ Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub 
 | **Forge 1.20.1** | [1.20.1 · Forge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=1) | [`1.20.1-4.2.0+forge`](https://modrinth.com/mod/consolefilternext/version/1CZFZaWj) |
 | **Fabric 1.20.1** | [1.20.1 · Fabric](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=4) | [`1.20.1-4.2.0+fabric`](https://modrinth.com/mod/consolefilternext/version/JEPbwMU8) |
 | **NeoForge 1.20.1** | [1.20.1 · NeoForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=6) | [`1.20.1-4.2.0+neoforge`](https://modrinth.com/mod/consolefilternext/version/EE1FzT7i) |
-| **Forge / Fabric 1.19.2 / 1.19.4** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 1.19.2 / 1.19.3 / 1.19.4** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 1.18.2 / 1.17.1** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 1.20** | Filtrar por versión de juego | Filtrar por game version |
 | **Forge / Fabric 1.20.2–1.20.3** | Filtrar por versión de juego | Filtrar por game version |
 | **Forge / Fabric / NeoForge 1.20.4 y 1.20.6** | Filtrar por versión de juego | Filtrar por game version |
 | **Fabric 1.20.5** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric / NeoForge 1.21** | Filtrar por versión de juego | Filtrar por game version |
 | **Fabric 1.21.2** | Filtrar por versión de juego | Filtrar por game version |
 | **Forge / Fabric / NeoForge 1.21.3–1.21.5, 1.21.8, 1.21.10, 1.21.11** | Filtrar por versión de juego | Filtrar por game version |
 | **Forge / Fabric 1.21.6 / 1.21.7 / 1.21.9** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 1.14.4 / 1.15.2 / 1.16.4** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 1.10.2 / 1.11.2 / 1.9.4** | Filtrar por versión de juego | Filtrar por game version |
 | **Forge / Fabric / NeoForge 26.1–26.3** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 26.4.1** | Filtrar por versión de juego | Filtrar por game version |
+| **Forge / Fabric 26.4 / 26.4.1** | Filtrar por versión de juego | Filtrar por game version |
 
 | Hub | Link |
 |-----|------|
 | **CurseForge** (proyecto) | [consolefilternext](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) |
 | **Modrinth** (proyecto) | [consolefilternext](https://modrinth.com/mod/consolefilternext) |
-| **GitHub Releases** | tags `{mc}-4.2.0` (`1.19.x`, `1.20.1`–`1.20.6`, `1.21.1`–`1.21.11`, `1.16.x`, `1.12.2`, `1.9.4`, `1.8.9`, `1.7.10`, `26.1`, `26.2`, `26.3`, `26.4.1`) |
+| **GitHub Releases** | tags `{mc}-4.2.0` (`1.19.x`, `1.20`–`1.20.6`, `1.21`–`1.21.11`, `1.18.2`, `1.17.1`, `1.16.x`, `1.15.2`, `1.14.4`, `1.12.2`, `1.11.2`, `1.10.2`, `1.9.4`, `1.8.9`, `1.7.10`, `26.1`–`26.4.1`) |
 | **Source & issues** | [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext) |
-
-> **Desarrolladores:** `./scripts/release.sh` para entorno, builds y publicación (GitHub + CurseForge + Modrinth).
 
 ---
 
@@ -102,7 +103,7 @@ Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub 
 
 | | |
 |---|---|
-| **Console Filter Next** | **alanjmrt94** |
+| **Console Filter Next** | [**alanjmrt94**](https://github.com/alanjmrt94) |
 | **Basado originalmente en** | [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) de **Matthew Czyr** ([MattCzyr](https://github.com/MattCzyr)) |
 | **Contribuidores de ConsoleFilter** | **NgLoader**, **MarkKoz**, **ChaosTheDude** |
 | **Licencia** | [CC BY-NC-SA 4.0](LICENSE.md) |
@@ -345,7 +346,7 @@ If **any** of the conditions match, the message will be **filtered out**.
 | **1.18.2** | Java 17 | `cd platforms/1.18.2/{forge,fabric} && ./gradlew build` |
 | **1.17.1** | Java 16 (Gradle launcher JDK 17+) | `cd platforms/1.17.1/{forge,fabric} && ./gradlew build` |
 | **1.16.5** | Java 8 (Gradle con JDK 17) | `cd platforms/1.16.5/forge && ./gradlew build` · `cd platforms/1.16.5/fabric && ./gradlew build` |
-| **1.16.4 / 1.15.2 / 1.14.4** | Java 8 (Gradle con JDK 17; smoke Forge con JDK 8u312) | `cd platforms/1.16.4/{forge,fabric} && ./gradlew build` (igual `1.15.2` / `1.14.4`) |
+| **1.16.4 / 1.15.2 / 1.14.4** | Java 8 (Gradle con JDK 17) | `cd platforms/1.16.4/{forge,fabric} && ./gradlew build` (igual `1.15.2` / `1.14.4`) |
 | **1.16.1** | Java 8 (el servidor Forge 32 necesita JDK 8; Gradle puede ir en 17) | `JAVA8_HOME=… cd platforms/1.16.1/forge && ./gradlew build` · `cd platforms/1.16.1/fabric && ./gradlew build` |
 | **1.12.2** | Java 8 (Forge: Gradle/RFG con JDK 25; Fabric: Gradle 9 + JDK 21, bytecode 8) | `cd platforms/1.12.2/forge && ./gradlew build` · `cd platforms/1.12.2/fabric && ./gradlew build` |
 | **1.11.2 / 1.10.2 / 1.9.4** | Java 8 (ForgeGradle 2.2 exige JDK 8; Fabric Loom con Gradle 9 + JDK 21) | `cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace build` · `cd platforms/1.10.2/fabric && ./gradlew build` (igual `1.11.2` / `1.9.4`) |
@@ -356,172 +357,24 @@ If **any** of the conditions match, the message will be **filtered out**.
 | **26.4** | Java 25 | `cd platforms/26.4/{forge,fabric} && ./gradlew build` |
 | **26.4.1** | Java 25 | `cd platforms/26.4.1/{forge,fabric} && ./gradlew build` |
 
-Launcher JDK 17/21 OK para 1.20.1; Forge **1.19.x** usa launcher JDK 21. Para 26.x preferí JDK 25 (Gradle 9.5+; Forge 26.x usa 9.9.4). Tras copiar una celda, regenerá el wrapper con `./gradlew wrapper` y corré `./scripts/check-wrappers.sh`. Si Mojang no es alcanzable: `USE_BMCL_MIRROR=1` (+ HTTP local de metadata BMCL si hace falta).
+Para 1.20.1 alcanza JDK 17 o 21 para lanzar Gradle. Forge **1.19.x** pide launcher JDK 21. Para 26.x preferí JDK 25.
 
 ```bash
 git clone https://github.com/alanjmrt94/ConsoleFilterNext.git
 cd ConsoleFilterNext
-./scripts/release.sh verify   # check your setup
 ./gradlew :forge:build
 cd platforms/1.20.1/fabric && ./gradlew build
 cd ../neoforge && ./gradlew build
-./scripts/server-smoke.sh forge   # también: fabric | neoforge | forge-26.1 | forge-26.4.1 | fabric-26.4.1 | fabric-1.12.2 | fabric-1.8.9 | forge-1.7.10 | forge-1.9.4 | forge-1.20.4 | …
-./scripts/lint.sh fix             # autofix imports no usados / whitespace
 ```
+
 JARs: `platforms/{mc}/{loader}/build/libs/*-{forge,fabric,neoforge}.jar` (Forge 1.20.1 también vía `./gradlew :forge:build`).
 
-### Local development runs (client and server)
+### Ejecuciones locales (cliente y servidor)
 
-The mod is verified for **both** client and dedicated server. Use Gradle from the project root:
-
-| Command | Purpose |
-|---------|---------|
-| `./gradlew :forge:runClient` | Launch the Minecraft **client** with the mod in `runs/1.20.1/forge/mods/` |
-| `./gradlew :forge:runServer` | Launch a local **dedicated server** (auto-accepts EULA via `runs/1.20.1/forge/eula.txt`) |
-
-El directorio `runs/` guarda mundos, configs y logs locales y está **gitignored**. Los helpers locales (`run.sh`, `scripts/clean.sh`, `scripts/matrix.sh`) también están gitignored; CI usa los scripts de [scripts/README.md](scripts/README.md).
-
-**Tip:** use the interactive setup script:
-
-```bash
-./scripts/release.sh
-```
-
-### Publishing a release (maintainers)
-
-With API tokens in `scripts/.release.local` and `gh auth login`:
-
-```bash
-./scripts/release.sh publish --dry-run   # simulate
-./scripts/release.sh publish             # build + tag + GitHub + Modrinth + CurseForge
-```
-
-Copy and edit the template:
-
-```bash
-cp scripts/.release.local.example scripts/.release.local
-```
-
-#### Platform IDs
-
-| Platform | Variable | Format | When required |
-|----------|----------|--------|---------------|
-| **Modrinth** | `MODRINTH_PROJECT_ID` | Base62 (e.g. `tFqJGW2q`) | **Required while the project is in Draft** — the public API cannot resolve the slug until the project is approved |
-| **Modrinth** | `MODRINTH_PROJECT_SLUG` | URL slug (e.g. `consolefilternext`) | Used for auto-resolution when `MODRINTH_PROJECT_ID` is empty |
-| **CurseForge** | `CURSEFORGE_API_TOKEN` | Profile API key (`cfc_pat_…`) | From [CurseForge profile](https://console.curseforge.com/#/profile) — resolve versions/project |
-| **CurseForge** | `CURSEFORGE_AUTHOR_TOKEN` | Author API token | From [curseforge.com/account/api-tokens](https://www.curseforge.com/account/api-tokens) — **required to upload files** |
-| **CurseForge** | `CURSEFORGE_PROJECT_ID` | Numeric ID | Optional; leave empty to resolve by `CURSEFORGE_PROJECT_SLUG` |
-
-Find the Modrinth Base62 ID in [Modrinth → Projects](https://modrinth.com/dashboard/projects) (column **ID**). Do **not** put the display name (e.g. `ConsoleFilterNext`) in `MODRINTH_PROJECT_ID` — the API expects Base62 and will reject it.
-
-#### Publish flow
-
-**Recommended (CI-gated tag):**
-
-1. Push to `master` and wait for **Build** to succeed
-2. `./scripts/release.sh cut` — creates/pushes `mod_version` tag only if Build is green
-3. Tag push runs Actions: GitHub Release + Modrinth/CurseForge + Discord notify
-
-**Local full publish** (build + tag + all platforms):
-
-1. Clean build of **Forge + Fabric + NeoForge** → `*-forge.jar` / `*-fabric.jar` / `*-neoforge.jar`
-2. Git annotated tag (`mod_version` from `gradle.properties`) → push to `origin`
-3. GitHub Release (`gh`) with **three** JAR assets and `changelog.txt` excerpt
-4. Modrinth: **one version per loader** (`version_number` = `TAG+forge` / `TAG+fabric` / `TAG+neoforge`)
-5. CurseForge: **one file upload per loader** (gameVersions include Forge / Fabric / NeoForge)
-6. Discord: webhook post to the mod’s read-only channel (`DISCORD_WEBHOOK_URL`)
-
-```bash
-./scripts/release.sh cut --dry-run
-./scripts/release.sh cut
-```
-
-#### Partial re-runs
-
-If one step already succeeded, skip the rest:
-
-```bash
-./scripts/release.sh publish --skip-build --skip-github              # Modrinth + CurseForge only
-./scripts/release.sh publish --skip-build --skip-github --skip-modrinth   # CurseForge only
-PUBLISH_MC=1.20.1 ./scripts/release.sh publish --loader fabric --skip-build --skip-github
-```
-
-`--loader` / `PUBLISH_LOADER` publica solo esa celda. El GitHub Release de ese tag tiene que existir: se reemplaza ese JAR y se conservan los otros assets.
-
-Para republicar desde CI **sin mover tags**: Actions → **Release** / **Publish distribution** → Run workflow → input `mc` (`loader` opcional; detalle en [scripts/README.md](scripts/README.md)).
-
-#### Modrinth draft projects
-
-While status is **Draft**, the project page may exist at `modrinth.com/project/<slug>` but `GET /v2/project/<slug>` returns **404** without a known ID. Set `MODRINTH_PROJECT_ID` in `.release.local`, then publish. After moderation approves the project, you can clear `MODRINTH_PROJECT_ID` and rely on slug resolution if you prefer.
-
-#### Modrinth project metadata (`assets/`)
-
-Before or during publish, `publish-release.sh` syncs [assets/modrinth.json](assets/modrinth.json) to the Modrinth API (description, license, links, categories, icon, gallery). Edit:
-
-| File | Purpose |
-|------|---------|
-| `assets/modrinth.json` | Short description, license, URLs, categories, gallery list |
-| `assets/modrinth-body.md` | Long description (project body) |
-| `assets/icon.png` | Project icon (also used as featured gallery image by default) |
-
-Sync metadata only (no JAR upload):
-
-```bash
-./scripts/release.sh publish --modrinth-sync-only
-```
-
-Set `"submit_for_review": true` in `modrinth.json` to send the project to Modrinth moderators on the next metadata sync (currently enabled in this repo).
-
-#### Troubleshooting
-
-| Symptom | Cause | Fix |
-|---------|--------|-----|
-| `Base62 decoding overflowed` | `MODRINTH_PROJECT_ID` set to display name instead of Base62 ID | Use the ID from Modrinth → Projects |
-| `404` resolving Modrinth slug | Project is still in **Draft** | Set `MODRINTH_PROJECT_ID` |
-| `403` / `API token is malformed` on CurseForge upload | Profile API key (`cfc_pat_`) used for file upload | Upload requires **Author API token** from [curseforge.com/account/api-tokens](https://www.curseforge.com/account/api-tokens) (`CURSEFORGE_AUTHOR_TOKEN`). Keep `cfc_pat_` as `CURSEFORGE_API_TOKEN` for version/project lookup only |
-| `403` resolving CurseForge slug | Wrong or invalid **Profile API key** | Copy **Profile API key** from [console.curseforge.com/#/profile](https://console.curseforge.com/#/profile) (`cfc_pat_…`). Update `scripts/.release.local` and the GitHub `publish` environment. Optional: set `CURSEFORGE_PROJECT_ID` (numeric ID from the project page sidebar, e.g. `1257873`) |
-| `EOF while parsing a string` (HTTP 400) | JSON metadata embedded in `curl -F` was truncated by the shell | Fixed in `publish-release.sh` (payload written to a temp file) |
-| CI skips Modrinth/CurseForge on tag push | Secrets stored only at repository level, or wrong environment name | Use environment **`publish`** with the secrets below; workflow must set `environment: publish` |
-| `404` resolving CurseForge game versions | Outdated API path (`/minecraft/game/version`) | Fixed in `publish-release.sh` — uses `/v1/minecraft/version/{mc}` and `/v1/minecraft/modloader/forge-{version}` |
-| Modrinth rejects Fabric for 1.8.9 / 1.12.2 | Loader `fabric` no vale antes de 18w43b | En `master`, `publish-release.sh` mapea a `legacy-fabric`; republicá con **Publish distribution** `workflow_dispatch` (`mc=1.8.9` / `1.12.2`) |
-| Tag publicado con paths Forge viejos | Workflow del commit del tag apuntaba mal | **Release** + **Publish distribution** con `workflow_dispatch` desde `master` (sin mover el tag) |
-
-See `scripts/.release.local.example` for all variables (`CURSEFORGE_API_TOKEN`, `MODRINTH_TOKEN`, `RELEASE_TYPE`, etc.).
-
-### CI/CD (GitHub Actions)
-
-| Workflow | Trigger | Purpose |
-|----------|---------|---------|
-| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Push and pull request (omite markdown, imágenes, JSON/galería de tienda, LICENSE, `.gitignore`, `/run.sh`, `.cursor/**`) | Job **lint** (Spotless + `-Werror`) y luego build + smoke **aislados** por loader; reintento Maven 502 vía `ci-retry-gradle.sh`; smoke 1.21 con warm userdev y timeout 480s |
-| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag push (`{mc}-{semver}`) **o** `workflow_dispatch` (input `mc`, `loader` opcional) | Build celdas enabled de esa línea MC y crea/actualiza GitHub Release (JARs por loader en `platforms/{mc}/`). Un solo `loader` actualiza solo ese JAR |
-| [`.github/workflows/publish-distribution.yml`](.github/workflows/publish-distribution.yml) | Tag push (`*`) **o** `workflow_dispatch` (input `mc`, `loader` opcional) | Upload JARs a Modrinth/CurseForge y Discord (environment `publish`); el dispatch usa el workflow de la rama, no el commit del tag |
-
-#### GitHub environment `publish`
-
-Create **Settings → Environments → publish** (or use an existing environment with that name). The `publish-distribution` job sets `environment: publish` so it reads **environment** secrets and variables — not repository-level secrets.
-
-**Environment secrets** (Settings → Environments → **publish** → Environment secrets):
-
-| Secret | Required for | Where to get it |
-|--------|--------------|-----------------|
-| `MODRINTH_TOKEN` | Modrinth upload | [modrinth.com/settings/account](https://modrinth.com/settings/account) → Personal access tokens (`mrp_…`; needs version upload permission) |
-| `MODRINTH_PROJECT_ID` | Modrinth while the project is in **Draft** (Base62 ID, e.g. `tFqJGW2q`) | [modrinth.com/dashboard/projects](https://modrinth.com/dashboard/projects) → column **ID** |
-| `CURSEFORGE_API_TOKEN` | Resolve MC/Forge versions and project (Profile API key `cfc_pat_…`) | [console.curseforge.com/#/profile](https://console.curseforge.com/#/profile) |
-| `CURSEFORGE_AUTHOR_TOKEN` | **Upload** mod files to CurseForge | [curseforge.com/account/api-tokens](https://www.curseforge.com/account/api-tokens) |
-| `CURSEFORGE_PROJECT_ID` | Optional; numeric project ID if slug resolution fails | CurseForge project page sidebar |
-| `DISCORD_WEBHOOK_URL` | Release notify to the mod’s Discord channel | Channel → Edit → Integrations → Webhooks → Copy URL (**Secret**, never a public Variable) |
-
-**Environment variables** (same **publish** environment → Environment variables):
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `MODRINTH_PROJECT_SLUG` | `consolefilternext` | Slug when `MODRINTH_PROJECT_ID` is empty and the project is public |
-| `CURSEFORGE_PROJECT_SLUG` | `consolefilternext` | Resolve CurseForge project when `CURSEFORGE_PROJECT_ID` is empty |
-| `RELEASE_TYPE` | `release` | Modrinth/CurseForge release channel (`release`, `beta`, `alpha`) |
-
-Local publishes use the same names in `scripts/.release.local` (see `scripts/.release.local.example`).
-
-If neither `MODRINTH_TOKEN` nor `CURSEFORGE_API_TOKEN` is set in the `publish` environment, the workflow skips upload steps with a notice (no failure). If `DISCORD_WEBHOOK_URL` is missing, publish still succeeds and skips the Discord notify with a warning.
+| Comando | Uso |
+|---------|-----|
+| `./gradlew :forge:runClient` | Arranca el **cliente** de Minecraft con el mod |
+| `./gradlew :forge:runServer` | Arranca un **servidor dedicado** local |
 
 ## ⚠️ Limitaciones conocidas (v4.2.0)
 

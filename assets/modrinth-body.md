@@ -79,21 +79,22 @@ If **any** filter matches, the message is **filtered out** (unless whitelist mod
 
 Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Tags are `{mc}-4.2.0`.
 
-- **1.7.10 / 1.8.9 / 1.9.4 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
-- **1.16.1 / 1.16.5** — Forge · Fabric (Java 8)
-- **1.19.2 / 1.19.4** — Forge · Fabric (Java 17; no in-game editor)
-- **1.20.1 / 1.20.4 / 1.20.6** — Forge · Fabric · NeoForge
+- **1.7.10 / 1.8.9 / 1.9.4 / 1.10.2 / 1.11.2 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
+- **1.14.4 / 1.15.2 / 1.16.1 / 1.16.4 / 1.16.5** — Forge · Fabric (Java 8)
+- **1.17.1** — Forge · Fabric (Java 16; no in-game editor)
+- **1.18.2 / 1.19.2 / 1.19.3 / 1.19.4** — Forge · Fabric (Java 17; no in-game editor)
+- **1.20 / 1.20.1 / 1.20.4 / 1.20.6** — Forge · Fabric · NeoForge (NeoForge desde 1.20.1)
 - **1.20.2 / 1.20.3** — Forge · Fabric
 - **1.20.5** — Fabric
-- **1.21.1 / 1.21.3–1.21.5 / 1.21.8 / 1.21.10 / 1.21.11** — Forge · Fabric · NeoForge
+- **1.21 / 1.21.1 / 1.21.3–1.21.5 / 1.21.8 / 1.21.10 / 1.21.11** — Forge · Fabric · NeoForge
 - **1.21.2** — Fabric
 - **1.21.6 / 1.21.7 / 1.21.9** — Forge · Fabric
 - **26.1 / 26.2 / 26.3** — Forge · Fabric · NeoForge (Java 25)
-- **26.4.1** — Forge · Fabric (Java 25; NeoForge cuando haya release estable)
+- **26.4 / 26.4.1** — Forge · Fabric (Java 25; NeoForge cuando haya release estable)
 
 | | |
 |---|---|
-| **Java** | 8 (1.16 / 1.12.2 / 1.9.4 / 1.8.9 / 1.7.10) · 17 (1.19 / 1.20.1–1.20.4) · 21 (1.20.5+ / 1.21.x) · 25 (26.x) |
+| **Java** | 8 (1.16 / 1.15.2 / 1.14.4 / 1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · 16 (1.17.1) · 17 (1.18.2 / 1.19 / 1.20–1.20.4) · 21 (1.20.5+ / 1.21.x) · 25 (26.x) |
 | **Side** | Client and dedicated server (optional on each) |
 
 Migrating from the original ConsoleFilter? See [MIGRATION.md](https://github.com/alanjmrt94/ConsoleFilterNext/blob/master/MIGRATION.md).
@@ -111,7 +112,7 @@ Migrating from the original ConsoleFilter? See [MIGRATION.md](https://github.com
 
 | | |
 |---|---|
-| **Console Filter Next** | **alanjmrt94** |
+| **Console Filter Next** | [**alanjmrt94**](https://github.com/alanjmrt94) |
 | **Originally based on** | [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) by **Matthew Czyr** |
 | **ConsoleFilter contributors** | **NgLoader**, **MarkKoz**, **ChaosTheDude** |
 | **License** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
