@@ -226,11 +226,11 @@ publish_loader_display_name() {
 	esac
 }
 
-# Modrinth no acepta loader `fabric` antes de 1.14; 1.7.10/1.8.9/1.12.2 van como `legacy-fabric`.
+# Modrinth no acepta loader `fabric` antes de 1.14; 1.7.10–1.12.2 van como `legacy-fabric`.
 publish_modrinth_api_loader() {
 	local loader="$1"
 	local mc_version="$2"
-	if [[ "${loader}" == "fabric" && ( "${mc_version}" == "1.7.10" || "${mc_version}" == "1.8.9" || "${mc_version}" == "1.12.2" ) ]]; then
+	if [[ "${loader}" == "fabric" && ( "${mc_version}" == "1.7.10" || "${mc_version}" == "1.8.9" || "${mc_version}" == "1.9.4" || "${mc_version}" == "1.10.2" || "${mc_version}" == "1.11.2" || "${mc_version}" == "1.12.2" ) ]]; then
 		echo "legacy-fabric"
 		return 0
 	fi
@@ -421,7 +421,7 @@ publish_build_release() {
 				fi
 				gradle_cmd :forge:build || return 1
 				;;
-			platforms/1.8.9/forge)
+			platforms/1.8.9/forge|platforms/1.9.4/forge|platforms/1.10.2/forge|platforms/1.11.2/forge)
 				# FG2: setupCiWorkspace evita getAssets (HTTP 400) y deja el mínimo para compilar.
 				(cd "${PROJECT_ROOT}/${dir}" && ./gradlew setupCiWorkspace clean build) || return 1
 				;;
@@ -541,19 +541,23 @@ publish_curseforge_java_versions() {
 			echo "Java 25"
 			return 0
 			;;
-		1.21.*|1.20.5|1.20.6)
+		1.21|1.21.*|1.20.5|1.20.6)
 			echo "Java 21"
 			return 0
 			;;
-		1.20.*)
+		1.20|1.20.*)
 			printf '%s\n' "Java 17" "Java 21"
 			return 0
 			;;
-		1.19.*)
+		1.19.*|1.18.*)
 			echo "Java 17"
 			return 0
 			;;
-		1.16.*|1.12.*|1.8.*|1.7.*)
+		1.17.*)
+			echo "Java 16"
+			return 0
+			;;
+		1.16.*|1.15.*|1.14.*|1.12.*|1.11.*|1.10.*|1.9.*|1.8.*|1.7.*)
 			echo "Java 8"
 			return 0
 			;;

@@ -481,3 +481,178 @@ targets:
     java: 8
     enabled: true
     project: "platforms/1.7.10/fabric"
+
+  - id: mc1.9.4-forge
+    minecraft: "1.9.4"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.9.4/forge"
+
+  - id: mc1.9.4-fabric
+    minecraft: "1.9.4"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.9.4/fabric"
+
+  - id: mc1.10.2-forge
+    minecraft: "1.10.2"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.10.2/forge"
+
+  - id: mc1.10.2-fabric
+    minecraft: "1.10.2"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.10.2/fabric"
+
+  - id: mc1.11.2-forge
+    minecraft: "1.11.2"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.11.2/forge"
+
+  - id: mc1.11.2-fabric
+    minecraft: "1.11.2"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.11.2/fabric"
+
+  - id: mc1.14.4-forge
+    minecraft: "1.14.4"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.14.4/forge"
+
+  - id: mc1.14.4-fabric
+    minecraft: "1.14.4"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.14.4/fabric"
+
+  - id: mc1.15.2-forge
+    minecraft: "1.15.2"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.15.2/forge"
+
+  - id: mc1.15.2-fabric
+    minecraft: "1.15.2"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.15.2/fabric"
+
+  - id: mc1.16.4-forge
+    minecraft: "1.16.4"
+    loader: forge
+    java: 8
+    enabled: true
+    project: "platforms/1.16.4/forge"
+
+  - id: mc1.16.4-fabric
+    minecraft: "1.16.4"
+    loader: fabric
+    java: 8
+    enabled: true
+    project: "platforms/1.16.4/fabric"
+
+  - id: mc1.17.1-forge
+    minecraft: "1.17.1"
+    loader: forge
+    java: 16
+    enabled: true
+    project: "platforms/1.17.1/forge"
+
+  - id: mc1.17.1-fabric
+    minecraft: "1.17.1"
+    loader: fabric
+    java: 16
+    enabled: true
+    project: "platforms/1.17.1/fabric"
+
+  - id: mc1.18.2-forge
+    minecraft: "1.18.2"
+    loader: forge
+    java: 17
+    enabled: true
+    project: "platforms/1.18.2/forge"
+
+  - id: mc1.18.2-fabric
+    minecraft: "1.18.2"
+    loader: fabric
+    java: 17
+    enabled: true
+    project: "platforms/1.18.2/fabric"
+
+  - id: mc1.19.3-forge
+    minecraft: "1.19.3"
+    loader: forge
+    java: 17
+    enabled: true
+    project: "platforms/1.19.3/forge"
+
+  - id: mc1.19.3-fabric
+    minecraft: "1.19.3"
+    loader: fabric
+    java: 17
+    enabled: true
+    project: "platforms/1.19.3/fabric"
+
+  - id: mc1.20-forge
+    minecraft: "1.20"
+    loader: forge
+    java: 17
+    enabled: true
+    project: "platforms/1.20/forge"
+
+  - id: mc1.20-fabric
+    minecraft: "1.20"
+    loader: fabric
+    java: 17
+    enabled: true
+    project: "platforms/1.20/fabric"
+
+  - id: mc1.21-forge
+    minecraft: "1.21"
+    loader: forge
+    java: 21
+    enabled: true
+    project: "platforms/1.21/forge"
+
+  - id: mc1.21-fabric
+    minecraft: "1.21"
+    loader: fabric
+    java: 21
+    enabled: true
+    project: "platforms/1.21/fabric"
+
+  - id: mc1.21-neoforge
+    minecraft: "1.21"
+    loader: neoforge
+    java: 21
+    enabled: true
+    project: "platforms/1.21/neoforge"
+
+  - id: mc26.4-forge
+    minecraft: "26.4"
+    loader: forge
+    java: 25
+    enabled: true
+    project: "platforms/26.4/forge"
+
+  - id: mc26.4-fabric
+    minecraft: "26.4"
+    loader: fabric
+    java: 25
+    enabled: true
+    project: "platforms/26.4/fabric"

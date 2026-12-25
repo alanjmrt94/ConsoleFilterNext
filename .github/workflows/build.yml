@@ -686,7 +686,7 @@ jobs:
         timeout-minutes: 20
         env:
           SMOKE_TIMEOUT_SECONDS: 300
-        run: ./scripts/server-smoke.sh forge-1.21
+        run: ./scripts/server-smoke.sh forge-1.21.1
 
   server-smoke-fabric-1-21:
     runs-on: ubuntu-latest
@@ -704,7 +704,7 @@ jobs:
         timeout-minutes: 20
         env:
           SMOKE_TIMEOUT_SECONDS: 300
-        run: ./scripts/server-smoke.sh fabric-1.21
+        run: ./scripts/server-smoke.sh fabric-1.21.1
 
   server-smoke-neoforge-1-21:
     runs-on: ubuntu-latest
@@ -722,7 +722,7 @@ jobs:
         timeout-minutes: 20
         env:
           SMOKE_TIMEOUT_SECONDS: 300
-        run: ./scripts/server-smoke.sh neoforge-1.21
+        run: ./scripts/server-smoke.sh neoforge-1.21.1
 
   build-1-20-minors:
     runs-on: ubuntu-latest
@@ -1255,6 +1255,91 @@ jobs:
           SMOKE_TIMEOUT_SECONDS: 900
         run: ./scripts/server-smoke.sh fabric-1.8.9
 
+  build-forge-1-9-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.9.4/forge/gradlew
+      - name: Setup CI workspace and build Forge 1.9.4
+        run: cd platforms/1.9.4/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+      - name: Upload Forge 1.9.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.9.4
+          path: platforms/1.9.4/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-9-4:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-9-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.9.4/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.9.4)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: |
+          cd platforms/1.9.4/forge && ./gradlew setupCiWorkspace --no-daemon
+          cd ../../..
+          ./scripts/server-smoke.sh forge-1.9.4
+
+  build-fabric-1-9-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.9.4/fabric/gradlew
+      - name: Build Fabric 1.9.4
+        run: cd platforms/1.9.4/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.9.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.9.4
+          path: platforms/1.9.4/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-9-4:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-9-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.9.4/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.9.4)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: ./scripts/server-smoke.sh fabric-1.9.4
+
   build-forge-1-7-10:
     runs-on: ubuntu-latest
     needs: lint
@@ -1340,4 +1425,922 @@ jobs:
           SMOKE_TIMEOUT_SECONDS: 900
         run: ./scripts/server-smoke.sh fabric-1.7.10
 
+  build-forge-1-10-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.10.2/forge/gradlew
+      - name: Setup CI workspace and build Forge 1.10.2
+        run: cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+      - name: Upload Forge 1.10.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.10.2
+          path: platforms/1.10.2/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
 
+  server-smoke-forge-1-10-2:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-10-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.10.2/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.10.2)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: |
+          cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace --no-daemon
+          cd ../../..
+          ./scripts/server-smoke.sh forge-1.10.2
+
+  build-fabric-1-10-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.10.2/fabric/gradlew
+      - name: Build Fabric 1.10.2
+        run: cd platforms/1.10.2/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.10.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.10.2
+          path: platforms/1.10.2/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-10-2:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-10-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.10.2/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.10.2)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: ./scripts/server-smoke.sh fabric-1.10.2
+
+  build-forge-1-11-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.11.2/forge/gradlew
+      - name: Setup CI workspace and build Forge 1.11.2
+        run: cd platforms/1.11.2/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+      - name: Upload Forge 1.11.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.11.2
+          path: platforms/1.11.2/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-11-2:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-11-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.11.2/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.11.2)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: |
+          cd platforms/1.11.2/forge && ./gradlew setupCiWorkspace --no-daemon
+          cd ../../..
+          ./scripts/server-smoke.sh forge-1.11.2
+
+  build-fabric-1-11-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.11.2/fabric/gradlew
+      - name: Build Fabric 1.11.2
+        run: cd platforms/1.11.2/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.11.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.11.2
+          path: platforms/1.11.2/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-11-2:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-11-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.11.2/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.11.2)
+        timeout-minutes: 25
+        env:
+          SMOKE_TIMEOUT_SECONDS: 900
+        run: ./scripts/server-smoke.sh fabric-1.11.2
+
+  build-forge-1-14-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.14.4/forge/gradlew
+      - name: Build Forge 1.14.4
+        run: cd platforms/1.14.4/forge && ./gradlew clean build --no-daemon
+      - name: Upload Forge 1.14.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.14.4
+          path: platforms/1.14.4/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-14-4:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-14-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8.0.312+7
+            17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.14.4/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.14.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+          JAVA8_HOME: ${{ env.JAVA_HOME_8_X64 }}
+        run: ./scripts/server-smoke.sh forge-1.14.4
+
+  build-fabric-1-14-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.14.4/fabric/gradlew
+      - name: Build Fabric 1.14.4
+        run: cd platforms/1.14.4/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.14.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.14.4
+          path: platforms/1.14.4/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-14-4:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-14-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.14.4/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.14.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.14.4
+
+  build-forge-1-15-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.15.2/forge/gradlew
+      - name: Build Forge 1.15.2
+        run: cd platforms/1.15.2/forge && ./gradlew clean build --no-daemon
+      - name: Upload Forge 1.15.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.15.2
+          path: platforms/1.15.2/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-15-2:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-15-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8.0.312+7
+            17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.15.2/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.15.2)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+          JAVA8_HOME: ${{ env.JAVA_HOME_8_X64 }}
+        run: ./scripts/server-smoke.sh forge-1.15.2
+
+  build-fabric-1-15-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.15.2/fabric/gradlew
+      - name: Build Fabric 1.15.2
+        run: cd platforms/1.15.2/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.15.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.15.2
+          path: platforms/1.15.2/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-15-2:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-15-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.15.2/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.15.2)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.15.2
+
+  build-forge-1-16-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.16.4/forge/gradlew
+      - name: Build Forge 1.16.4
+        run: cd platforms/1.16.4/forge && ./gradlew clean build --no-daemon
+      - name: Upload Forge 1.16.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.16.4
+          path: platforms/1.16.4/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-16-4:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-16-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8.0.312+7
+            17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.16.4/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Forge 1.16.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+          JAVA8_HOME: ${{ env.JAVA_HOME_8_X64 }}
+        run: ./scripts/server-smoke.sh forge-1.16.4
+
+  build-fabric-1-16-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.16.4/fabric/gradlew
+      - name: Build Fabric 1.16.4
+        run: cd platforms/1.16.4/fabric && ./gradlew clean build --no-daemon
+      - name: Upload Fabric 1.16.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.16.4
+          path: platforms/1.16.4/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-16-4:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-16-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.16.4/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (Fabric 1.16.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.16.4
+
+  build-forge-1-17-1:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.17.1/forge/gradlew
+      - name: Build forge 1.17.1
+        run: cd platforms/1.17.1/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 1.17.1 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.17.1
+          path: platforms/1.17.1/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-17-1:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-17-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.17.1/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 1.17.1)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-1.17.1
+
+  build-fabric-1-17-1:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.17.1/fabric/gradlew
+      - name: Build fabric 1.17.1
+        run: cd platforms/1.17.1/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 1.17.1 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.17.1
+          path: platforms/1.17.1/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-17-1:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-17-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.17.1/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 1.17.1)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.17.1
+
+  build-forge-1-18-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.18.2/forge/gradlew
+      - name: Build forge 1.18.2
+        run: cd platforms/1.18.2/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 1.18.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.18.2
+          path: platforms/1.18.2/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-18-2:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-18-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.18.2/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 1.18.2)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-1.18.2
+
+  build-fabric-1-18-2:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.18.2/fabric/gradlew
+      - name: Build fabric 1.18.2
+        run: cd platforms/1.18.2/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 1.18.2 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.18.2
+          path: platforms/1.18.2/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-18-2:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-18-2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.18.2/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 1.18.2)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.18.2
+
+  build-forge-1-19-3:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.19.3/forge/gradlew
+      - name: Build forge 1.19.3
+        run: cd platforms/1.19.3/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 1.19.3 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.19.3
+          path: platforms/1.19.3/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-19-3:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-19-3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.19.3/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 1.19.3)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-1.19.3
+
+  build-fabric-1-19-3:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.19.3/fabric/gradlew
+      - name: Build fabric 1.19.3
+        run: cd platforms/1.19.3/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 1.19.3 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.19.3
+          path: platforms/1.19.3/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-19-3:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-19-3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.19.3/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 1.19.3)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.19.3
+
+  build-forge-1-20:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.20/forge/gradlew
+      - name: Build forge 1.20
+        run: cd platforms/1.20/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 1.20 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.20
+          path: platforms/1.20/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-20:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.20/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 1.20)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-1.20
+
+  build-fabric-1-20:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.20/fabric/gradlew
+      - name: Build fabric 1.20
+        run: cd platforms/1.20/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 1.20 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.20
+          path: platforms/1.20/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-20:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.20/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 1.20)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.20
+
+  build-forge-1-21:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/forge/gradlew
+      - name: Build forge 1.21
+        run: cd platforms/1.21/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 1.21 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-1.21
+          path: platforms/1.21/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-1-21:
+    runs-on: ubuntu-latest
+    needs: build-forge-1-21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 1.21)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-1.21
+
+  build-fabric-1-21:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/fabric/gradlew
+      - name: Build fabric 1.21
+        run: cd platforms/1.21/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 1.21 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-1.21
+          path: platforms/1.21/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-1-21:
+    runs-on: ubuntu-latest
+    needs: build-fabric-1-21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 1.21)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-1.21
+
+  build-neoforge-1-21:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/neoforge/gradlew
+      - name: Build neoforge 1.21
+        run: cd platforms/1.21/neoforge && ./gradlew clean build --no-daemon
+      - name: Upload neoforge 1.21 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-neoforge-1.21
+          path: platforms/1.21/neoforge/build/libs/consolefilternext-*-neoforge.jar
+          if-no-files-found: error
+
+  server-smoke-neoforge-1-21:
+    runs-on: ubuntu-latest
+    needs: build-neoforge-1-21
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/1.21/neoforge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (neoforge 1.21)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh neoforge-1.21
+
+  build-forge-26-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/26.4/forge/gradlew
+      - name: Build forge 26.4
+        run: cd platforms/26.4/forge && ./gradlew clean build --no-daemon
+      - name: Upload forge 26.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-forge-26.4
+          path: platforms/26.4/forge/build/libs/consolefilternext-*-forge.jar
+          if-no-files-found: error
+
+  server-smoke-forge-26-4:
+    runs-on: ubuntu-latest
+    needs: build-forge-26-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/26.4/forge/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (forge 26.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh forge-26.4
+
+  build-fabric-26-4:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/26.4/fabric/gradlew
+      - name: Build fabric 26.4
+        run: cd platforms/26.4/fabric && ./gradlew clean build --no-daemon
+      - name: Upload fabric 26.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: consolefilternext-fabric-26.4
+          path: platforms/26.4/fabric/build/libs/consolefilternext-*-fabric.jar
+          if-no-files-found: error
+
+  server-smoke-fabric-26-4:
+    runs-on: ubuntu-latest
+    needs: build-fabric-26-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - name: Grant execute permission
+        run: chmod +x platforms/26.4/fabric/gradlew scripts/server-smoke.sh
+      - name: Dedicated server smoke (fabric 26.4)
+        timeout-minutes: 20
+        env:
+          SMOKE_TIMEOUT_SECONDS: 300
+        run: ./scripts/server-smoke.sh fabric-26.4

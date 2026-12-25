@@ -34,7 +34,11 @@ compare_group() {
 	done
 }
 
+compare_group platforms/1.20.1/client \
+	platforms/1.20/client
+
 compare_group platforms/1.21.1/client \
+	platforms/1.21/client \
 	platforms/1.20.2/client \
 	platforms/1.20.3/client \
 	platforms/1.20.4/client \
@@ -50,6 +54,9 @@ compare_group platforms/1.21.1/client \
 	platforms/1.21.9/client \
 	platforms/1.21.10/client \
 	platforms/1.21.11/client
+
+compare_group platforms/26.4.1/client \
+	platforms/26.4/client
 
 if [[ "${fail}" -ne 0 ]]; then
 	echo "[error] Copiá el client canónico o unificá el cambio en todo el grupo." >&2

@@ -123,6 +123,10 @@ case "${MC}" in
 		build_cell fabric platforms/26.4.1/fabric "" clean build --no-daemon
 		build_cell forge platforms/26.4.1/forge "" clean build --no-daemon
 		;;
+	26.4)
+		build_cell fabric platforms/26.4/fabric "" clean build --no-daemon
+		build_cell forge platforms/26.4/forge "" clean build --no-daemon
+		;;
 	1.20.2)
 		build_cell forge platforms/1.20.2/forge "${j17}" clean build --no-daemon
 		build_cell fabric platforms/1.20.2/fabric "${j21}" clean build --no-daemon
@@ -165,6 +169,51 @@ case "${MC}" in
 	1.8.9)
 		build_cell forge platforms/1.8.9/forge "${j8}" setupCiWorkspace clean build --no-daemon
 		build_cell fabric platforms/1.8.9/fabric "${j21}" clean build --no-daemon
+		;;
+	1.9.4)
+		build_cell forge platforms/1.9.4/forge "${j8}" setupCiWorkspace clean build --no-daemon
+		build_cell fabric platforms/1.9.4/fabric "${j21}" clean build --no-daemon
+		;;
+	1.10.2)
+		build_cell forge platforms/1.10.2/forge "${j8}" setupCiWorkspace clean build --no-daemon
+		build_cell fabric platforms/1.10.2/fabric "${j21}" clean build --no-daemon
+		;;
+	1.11.2)
+		build_cell forge platforms/1.11.2/forge "${j8}" setupCiWorkspace clean build --no-daemon
+		build_cell fabric platforms/1.11.2/fabric "${j21}" clean build --no-daemon
+		;;
+	1.14.4)
+		build_cell forge platforms/1.14.4/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.14.4/fabric "${j21}" clean build --no-daemon
+		;;
+	1.15.2)
+		build_cell forge platforms/1.15.2/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.15.2/fabric "${j21}" clean build --no-daemon
+		;;
+	1.16.4)
+		build_cell forge platforms/1.16.4/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.16.4/fabric "${j21}" clean build --no-daemon
+		;;
+	1.17.1)
+		build_cell forge platforms/1.17.1/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.17.1/fabric "${j21}" clean build --no-daemon
+		;;
+	1.18.2)
+		build_cell forge platforms/1.18.2/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.18.2/fabric "${j21}" clean build --no-daemon
+		;;
+	1.19.3)
+		build_cell forge platforms/1.19.3/forge "${j21}" clean build --no-daemon
+		build_cell fabric platforms/1.19.3/fabric "${j21}" clean build --no-daemon
+		;;
+	1.20)
+		build_cell forge platforms/1.20/forge "${j17}" clean build --no-daemon
+		build_cell fabric platforms/1.20/fabric "${j21}" clean build --no-daemon
+		;;
+	1.21)
+		build_cell forge platforms/1.21/forge "${j21}" clean build --no-daemon
+		build_cell fabric platforms/1.21/fabric "${j21}" clean build --no-daemon
+		build_cell neoforge platforms/1.21/neoforge "${j21}" clean build --no-daemon
 		;;
 	1.7.10)
 		build_cell forge platforms/1.7.10/forge "${j8}" setupDecompWorkspace clean build --no-daemon

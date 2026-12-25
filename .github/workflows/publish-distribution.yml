@@ -91,13 +91,17 @@ jobs:
         run: |
           chmod +x gradlew scripts/release.sh scripts/publish-release.sh scripts/discord-notify.sh scripts/ci-retry-gradle.sh scripts/ci-build-publish-jars.sh
           chmod +x platforms/1.20.1/fabric/gradlew platforms/1.20.1/neoforge/gradlew 2>/dev/null || true
-          chmod +x platforms/26.1/fabric/gradlew platforms/26.1/neoforge/gradlew platforms/26.1/forge/gradlew platforms/26.2/fabric/gradlew platforms/26.2/neoforge/gradlew platforms/26.2/forge/gradlew platforms/26.3/fabric/gradlew platforms/26.3/neoforge/gradlew platforms/26.3/forge/gradlew platforms/26.4.1/fabric/gradlew platforms/26.4.1/forge/gradlew 2>/dev/null || true
+          chmod +x platforms/26.1/fabric/gradlew platforms/26.1/neoforge/gradlew platforms/26.1/forge/gradlew platforms/26.2/fabric/gradlew platforms/26.2/neoforge/gradlew platforms/26.2/forge/gradlew platforms/26.3/fabric/gradlew platforms/26.3/neoforge/gradlew platforms/26.3/forge/gradlew platforms/26.4/fabric/gradlew platforms/26.4/forge/gradlew platforms/26.4.1/fabric/gradlew platforms/26.4.1/forge/gradlew 2>/dev/null || true
+          chmod +x platforms/1.21/forge/gradlew platforms/1.21/fabric/gradlew platforms/1.21/neoforge/gradlew platforms/1.20/forge/gradlew platforms/1.20/fabric/gradlew 2>/dev/null || true
+          chmod +x platforms/1.18.2/forge/gradlew platforms/1.18.2/fabric/gradlew platforms/1.17.1/forge/gradlew platforms/1.17.1/fabric/gradlew 2>/dev/null || true
+          chmod +x platforms/1.16.4/forge/gradlew platforms/1.16.4/fabric/gradlew platforms/1.15.2/forge/gradlew platforms/1.15.2/fabric/gradlew platforms/1.14.4/forge/gradlew platforms/1.14.4/fabric/gradlew 2>/dev/null || true
+          chmod +x platforms/1.11.2/forge/gradlew platforms/1.11.2/fabric/gradlew platforms/1.10.2/forge/gradlew platforms/1.10.2/fabric/gradlew 2>/dev/null || true
           chmod +x platforms/1.21.*/forge/gradlew platforms/1.21.*/fabric/gradlew platforms/1.21.*/neoforge/gradlew 2>/dev/null || true
           chmod +x platforms/1.20.*/forge/gradlew platforms/1.20.*/fabric/gradlew platforms/1.20.*/neoforge/gradlew 2>/dev/null || true
           chmod +x platforms/1.19.*/forge/gradlew platforms/1.19.*/fabric/gradlew 2>/dev/null || true
           chmod +x platforms/1.16.5/forge/gradlew platforms/1.16.5/fabric/gradlew 2>/dev/null || true
           chmod +x platforms/1.16.1/forge/gradlew platforms/1.16.1/fabric/gradlew 2>/dev/null || true
-          chmod +x platforms/1.12.2/forge/gradlew platforms/1.12.2/fabric/gradlew platforms/1.8.9/forge/gradlew platforms/1.8.9/fabric/gradlew platforms/1.7.10/forge/gradlew platforms/1.7.10/fabric/gradlew 2>/dev/null || true
+          chmod +x platforms/1.12.2/forge/gradlew platforms/1.12.2/fabric/gradlew platforms/1.8.9/forge/gradlew platforms/1.8.9/fabric/gradlew platforms/1.9.4/forge/gradlew platforms/1.9.4/fabric/gradlew platforms/1.7.10/forge/gradlew platforms/1.7.10/fabric/gradlew 2>/dev/null || true
 
       - name: Build JARs for tag MC
         env:
