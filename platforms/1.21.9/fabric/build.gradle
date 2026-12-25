@@ -132,3 +132,15 @@ jar {
 test {
     useJUnitPlatform()
 }
+
+def ensureRunEula = tasks.register('ensureRunEula') {
+	doLast {
+		def runDir = project.file('../../runs/1.21.9/fabric')
+		runDir.mkdirs()
+		new File(runDir, 'eula.txt').text = "eula=true\n"
+	}
+}
+
+tasks.matching { it.name == 'runServer' }.configureEach {
+	dependsOn ensureRunEula
+}
