@@ -17,9 +17,11 @@ import com.alanjmrt94.consolefilternext.filter.SystemErrFilter;
 import com.alanjmrt94.consolefilternext.filter.SystemOutFilter;
 import com.mojang.logging.LogUtils;
 
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
@@ -47,7 +49,9 @@ public final class ConsoleFilterNeoForge implements FilterHost, ConfigScreenHost
 
 		var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 		modEventBus.addListener(this::commonSetup);
-		ConsoleFilterNeoForgeClient.register();
+		if (FMLEnvironment.dist == Dist.CLIENT) {
+			ConsoleFilterNeoForgeClient.register();
+		}
 	}
 
 	public static ConsoleFilterNeoForge getInstance() {

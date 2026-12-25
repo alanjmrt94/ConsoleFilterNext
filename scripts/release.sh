@@ -960,7 +960,7 @@ apply_profile_1201_recommended() {
   [[ "${confirm,,}" == "s" || "${confirm,,}" == "si" ]] || return
 
   set_prop "minecraft_version" "1.20.1" "${GRADLE_PROPERTIES}"
-  set_prop "minecraft_version_range" "[1.20.1)" "${GRADLE_PROPERTIES}"
+  set_prop "minecraft_version_range" "[1.20.1,1.20.2)" "${GRADLE_PROPERTIES}"
   set_prop "forge_version" "47.4.10" "${GRADLE_PROPERTIES}"
   set_prop "forge_version_range" "[47,)" "${GRADLE_PROPERTIES}"
   set_prop "loader_version_range" "[47,)" "${GRADLE_PROPERTIES}"
