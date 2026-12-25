@@ -129,9 +129,9 @@ jar {
 	}
 }
 
+def runDir = layout.projectDirectory.dir('../../../runs/26.4.1/fabric').asFile
 def ensureRunEula = tasks.register('ensureRunEula') {
 	doLast {
-		def runDir = project.file('../../../runs/26.4.1/fabric')
 		runDir.mkdirs()
 		new File(runDir, 'eula.txt').text = "eula=true\n"
 	}

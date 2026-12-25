@@ -65,9 +65,9 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+def runDir = layout.projectDirectory.dir('../../../runs/26.4.1/forge').asFile
 def ensureRunEula = tasks.register('ensureRunEula') {
 	doLast {
-		def runDir = project.file('../../../runs/26.4.1/forge')
 		runDir.mkdirs()
 		new File(runDir, 'eula.txt').text = "eula=true\n"
 	}
