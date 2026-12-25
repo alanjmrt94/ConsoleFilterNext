@@ -26,6 +26,8 @@
  - 1.19.2 / 1.19.4: Forge + Fabric (Java 17; filtro + TOML + comandos, sin editor: Screen API previa a GuiGraphics)
  - 1.21.2–1.21.11: Fabric en todas; Forge si hay promoción; NeoForge solo con release estable (sin *-beta). 1.21.2 solo Fabric
  - Forge 1.21.6–1.21.11: EventBus 7 (`getModBusGroup`); comandos `Commands.hasPermission` desde 1.21.9
+ - NeoForge 1.20.1: rango Minecraft `[1.20.1,1.20.2)` y sin cargar la UI cliente en dedicated server
+ - Fabric 1.21.11: loader `0.17.3` (Fabric API `0.141.6` lo exige)
 
 -----------------------------------------------------
  VERSION 4.1.0 - 1.20.1
