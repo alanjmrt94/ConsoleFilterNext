@@ -624,7 +624,7 @@ jobs:
       - name: Upload Forge 1.21.1 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-forge-1.21
+          name: consolefilternext-forge-1.21.1
           path: platforms/1.21.1/forge/build/libs/consolefilternext-*-forge.jar
           if-no-files-found: error
 
@@ -645,7 +645,7 @@ jobs:
       - name: Upload Fabric 1.21.1 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-fabric-1.21
+          name: consolefilternext-fabric-1.21.1
           path: platforms/1.21.1/fabric/build/libs/consolefilternext-*-fabric.jar
           if-no-files-found: error
 
@@ -666,7 +666,7 @@ jobs:
       - name: Upload NeoForge 1.21.1 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-neoforge-1.21
+          name: consolefilternext-neoforge-1.21.1
           path: platforms/1.21.1/neoforge/build/libs/consolefilternext-*-neoforge.jar
           if-no-files-found: error
 
@@ -2150,7 +2150,7 @@ jobs:
           SMOKE_TIMEOUT_SECONDS: 300
         run: ./scripts/server-smoke.sh fabric-1.20
 
-  build-forge-1-21:
+  build-forge-1-21-0:
     runs-on: ubuntu-latest
     needs: lint
     steps:
@@ -2167,13 +2167,13 @@ jobs:
       - name: Upload forge 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-forge-1.21
+          name: consolefilternext-forge-1.21.0
           path: platforms/1.21/forge/build/libs/consolefilternext-*-forge.jar
           if-no-files-found: error
 
-  server-smoke-forge-1-21:
+  server-smoke-forge-1-21-0:
     runs-on: ubuntu-latest
-    needs: build-forge-1-21
+    needs: build-forge-1-21-0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -2189,7 +2189,7 @@ jobs:
           SMOKE_TIMEOUT_SECONDS: 300
         run: ./scripts/server-smoke.sh forge-1.21
 
-  build-fabric-1-21:
+  build-fabric-1-21-0:
     runs-on: ubuntu-latest
     needs: lint
     steps:
@@ -2206,13 +2206,13 @@ jobs:
       - name: Upload fabric 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-fabric-1.21
+          name: consolefilternext-fabric-1.21.0
           path: platforms/1.21/fabric/build/libs/consolefilternext-*-fabric.jar
           if-no-files-found: error
 
-  server-smoke-fabric-1-21:
+  server-smoke-fabric-1-21-0:
     runs-on: ubuntu-latest
-    needs: build-fabric-1-21
+    needs: build-fabric-1-21-0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -2228,7 +2228,7 @@ jobs:
           SMOKE_TIMEOUT_SECONDS: 300
         run: ./scripts/server-smoke.sh fabric-1.21
 
-  build-neoforge-1-21:
+  build-neoforge-1-21-0:
     runs-on: ubuntu-latest
     needs: lint
     steps:
@@ -2245,13 +2245,13 @@ jobs:
       - name: Upload neoforge 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
-          name: consolefilternext-neoforge-1.21
+          name: consolefilternext-neoforge-1.21.0
           path: platforms/1.21/neoforge/build/libs/consolefilternext-*-neoforge.jar
           if-no-files-found: error
 
-  server-smoke-neoforge-1-21:
+  server-smoke-neoforge-1-21-0:
     runs-on: ubuntu-latest
-    needs: build-neoforge-1-21
+    needs: build-neoforge-1-21-0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
