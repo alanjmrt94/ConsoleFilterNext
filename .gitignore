@@ -35,9 +35,6 @@ platforms/**/forge/net/
 platforms/**/neoforge/net/
 platforms/**/fabric/net/
 
-# Manifest local de launcher (apunta a 127.0.0.1)
-versions/minecraft-meta/launcher_manifest_local.json
-
 # ─── IDE ────────────────────────────────────────────────────────────────────
 # Eclipse
 .project
@@ -67,9 +64,15 @@ local.properties
 *.jks
 
 # ─── Scripts locales / secrets ───────────────────────────────────────────────
-# Launcher interactivo (local; no va al remoto)
+# Launcher, limpieza y orquestación local: CI no los usa
 /run.sh
+scripts/clean.sh
+scripts/matrix.sh
+scripts/verify-audit-fixes.sh
 scripts/.release.local
+
+# Metadata BMCL local (espejo si Mojang no responde)
+versions/minecraft-meta/
 
 # Artefactos temporales de publicación
 scripts/*-response.json
