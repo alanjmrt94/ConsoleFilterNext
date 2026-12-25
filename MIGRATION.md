@@ -77,6 +77,6 @@ Sourcesets de UI: `platforms/{mc}/client/` (p. ej. `platforms/1.20.1/client`, `p
 
 [alanjmrt94/ConsoleFilterNext/issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues)
 
-Discord: [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD)
+Discord: [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 Downloads: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) · [Modrinth](https://modrinth.com/mod/consolefilternext)

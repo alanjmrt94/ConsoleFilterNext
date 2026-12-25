@@ -2,6 +2,8 @@
 
 ## Qué necesita el CI de GitHub
 
+**Build** (`push` / PR) ignora docs y listados de tienda (`paths-ignore` en `build.yml`): `*.md` / `*.txt`, imágenes, `assets/*.json` + `assets/gallery/**`, LICENSE, `.gitattributes`, `.editorconfig`, `.gitignore`, `/run.sh`. Un archivo nuevo bajo `assets/` que no matchee esos globs **sí** dispara Build. **Release / Publish / Discord** solo con tag o `workflow_dispatch` (no con commits de docs).
+
 | Script | `build.yml` | `release.yml` | `publish-distribution.yml` | ¿Commitear? |
 |--------|:-----------:|:-------------:|:--------------------------:|:-----------:|
 | `server-smoke.sh` | sí (smoke) | no | no | **sí** |
@@ -10,12 +12,13 @@
 | `discord-notify.sh` | no | no | sí (vía `publish`) | **sí** |
 | `lint.sh` | **sí** (`lint`) | no | no | **sí** |
 | `ci-retry-gradle.sh` | sí (NeoForge, matrices 1.19/1.20/1.21, warm smoke) | sí (vía `cf_gradle` / celdas) | sí (vía `cf_gradle` / celdas) | **sí** |
+| `ci-build-publish-jars.sh` | no | sí (JARs del tag / `mc` + `loader` opcional) | sí (igual) | **sí** |
 | `check-client-drift.sh` | sí (vía `lint.sh ci`) | no | no | **sí** |
 | `matrix.sh` | no | no | no | **sí** (local/dev; lanza cada wrapper con el JDK de launcher) |
 | `.release.local.example` | no | no | no | **sí** (plantilla) |
 | `.release.local` | no | no | no | **nunca** (secretos; ya está en `.gitignore`) |
 
-`release.yml` y `publish-distribution.yml` construyen con `gradlew` / wrappers bajo `platforms/` y reintentan fallos transitorios con `ci-retry-gradle.sh`. Los assets esperados son `*-forge.jar`, `*-fabric.jar` y `*-neoforge.jar` según la línea MC.
+`release.yml` y `publish-distribution.yml` construyen con `ci-build-publish-jars.sh` (`gradlew` / wrappers bajo `platforms/`) y reintentan fallos transitorios con `ci-retry-gradle.sh`. Los assets esperados son `*-forge.jar`, `*-fabric.jar` y `*-neoforge.jar` según la línea MC. En `workflow_dispatch`, el input `loader` (opcional) limita el build y la subida a esa celda.
 
 El job **`lint`** corre primero (`./scripts/lint.sh ci`) y debe pasar **sin warnings de Java ni errores** (Spotless en todo `platforms/*`, drift de `client/`, `-Xlint`/`-Werror` en common+Forge 1.20.1). No se usa `--warning-mode fail` porque ForgeGradle/Loom emiten deprecaciones de Gradle ajenas al proyecto. Los `-Werror` del resto de loaders viven en cada job de build.
 
@@ -41,8 +44,8 @@ Reintenta `./gradlew` en una celda `platforms/{mc}/{loader}` (por defecto 3 inte
 Si un tag ya se publicó con un workflow viejo (paths Forge incorrectos, loader Fabric en vez de `legacy-fabric`, etc.), **no hace falta retaguear**:
 
 1. Merge/push a `master` con el workflow y el código correctos; esperá **Build** verde.
-2. Actions → **Release** → Run workflow → input `mc` (p. ej. `1.20.1`) — reconstruye JARs desde la rama actual y actualiza el GitHub Release del tag `{mc}-{semver}` (`allowUpdates` + `replacesArtifacts`).
-3. Actions → **Publish distribution** → Run workflow → mismo `mc` — publica Modrinth/CurseForge/Discord desde la rama actual (lee `mod_version` de `versions/{mc}.properties` o `gradle.properties` para 1.20.1).
+2. Actions → **Release** → Run workflow → input `mc` (p. ej. `1.20.1`) — reconstruye JARs desde la rama actual y actualiza el GitHub Release del tag `{mc}-{semver}` (`allowUpdates` + `replacesArtifacts`). Input opcional `loader` (`forge`\|`fabric`\|`neoforge`): sube solo ese JAR con `--clobber` y **no** borra los otros assets. El release tiene que existir.
+3. Actions → **Publish distribution** → Run workflow → mismo `mc` — publica Modrinth/CurseForge/Discord desde la rama actual (lee `mod_version` de `versions/{mc}.properties` o `gradle.properties` para 1.20.1). Input opcional `loader` para republicar un solo JAR.
 
 Líneas que suelen necesitar republicar tras el arreglo 4.2.0: `1.20.1`, `1.21.1`, `1.16.5`, `1.16.1`, `1.12.2`, `1.8.9`.
 
@@ -67,11 +70,17 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 - **`server-smoke.sh`**: necesario para el job de smoke en `build.yml`.
 - **`lint.sh`**: gate de CI + autofix local.
 - **`ci-retry-gradle.sh`**: reintentos Gradle ante 502/Maven transitorio en Build, Release y Publish.
+- **`ci-build-publish-jars.sh`**: build de publish por `PUBLISH_MC` (y `PUBLISH_LOADER` opcional) en Release / Publish distribution.
 - **`matrix.sh`**: orquestación local de la matriz MC×loader.
 
 ## Comandos útiles
 
 ```bash
+./run.sh                       # cliente 1.20.1 Forge (default; local, gitignored)
+./run.sh --menu                # client / server / lint
+./run.sh lint [check|fix|ci]   # atajo a ./scripts/lint.sh
+./run.sh 1.21.4 fabric         # o: ./run.sh mc1.21-fabric / ./run.sh --server …
+./run.sh list
 ./scripts/lint.sh ci           # igual que CI (Spotless + drift client + -Werror 1.20.1)
 ./scripts/lint.sh fix          # quita imports no usados, trim, newlines
 ./scripts/lint.sh check
@@ -79,5 +88,6 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 ./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | neoforge-1.20.6 | forge-26.1 | …
 ./scripts/release.sh cut --dry-run
 ./scripts/release.sh publish --dry-run --skip-build
+PUBLISH_MC=1.20.1 ./scripts/release.sh publish --dry-run --skip-build --loader fabric --skip-github
 ./scripts/discord-notify.sh --dry-run 1.20.1-4.2.0
 ```

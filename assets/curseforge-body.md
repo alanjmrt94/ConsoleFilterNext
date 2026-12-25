@@ -6,7 +6,7 @@ Works on the **client and dedicated server** (optional on each side). Download t
 
 ## Links
 
-- **Discord:** https://discord.gg/CcUNTJjPD
+- **Discord:** https://discord.com/invite/rycbB7FnP5
 - **Issues / source:** https://github.com/alanjmrt94/ConsoleFilterNext
 - **Releases:** https://github.com/alanjmrt94/ConsoleFilterNext/releases
 - **Modrinth:** https://modrinth.com/mod/consolefilternext

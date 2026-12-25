@@ -3,7 +3,7 @@
 An improved fork of [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) for Minecraft **Forge, Fabric, and NeoForge**. Filter console output by **text**, **regex**, **log level**, **thread**, **logger/source**, and **mod id** — not just plain text. Reduce noise on the client or dedicated server while debugging modpacks and development environments.
 
 **Loaders:** Forge · Fabric · NeoForge (separate JAR per loader)  
-**Discord:** [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD) · **Issues:** [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext/issues) · **Releases:** [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
+**Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5) · **Issues:** [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext/issues) · **Releases:** [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
 
 Install on **either or both sides** (optional on client and server): use it only where you read logs.
 
@@ -102,7 +102,7 @@ Migrating from the original ConsoleFilter? See [MIGRATION.md](https://github.com
 
 | | |
 |---|---|
-| **Discord** | [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD) |
+| **Discord** | [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5) |
 | **Issues** | [GitHub Issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues) |
 | **Source** | [alanjmrt94/ConsoleFilterNext](https://github.com/alanjmrt94/ConsoleFilterNext) |
 | **Releases** | [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases) |

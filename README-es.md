@@ -38,9 +38,9 @@ Un filtro de consola mejorado para Minecraft **Forge / Fabric / NeoForge** — p
 | **26.2** | Forge · Fabric · NeoForge (Java 25) | `26.2-4.2.0` |
 | **26.3** | Fabric · NeoForge (Java 25; NeoForge `26.3.0.8-beta`; sin Forge) | `26.3-4.2.0` |
 
-Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (publica desde la rama actual; ver [scripts/README.md](scripts/README.md)).
+Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (`loader` opcional; publica desde la rama actual; ver [scripts/README.md](scripts/README.md)).
 
-**Discord:** [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD)
+**Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 ## Descargas
 
@@ -94,7 +94,7 @@ Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz
 | **Licencia** | [CC BY-NC-SA 4.0](LICENSE.md) |
 
 Issues y pull requests: [github.com/alanjmrt94/ConsoleFilterNext](https://github.com/alanjmrt94/ConsoleFilterNext/issues)  
-Discord: [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD)
+Discord: [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 ---
 
@@ -421,9 +421,12 @@ If one step already succeeded, skip the rest:
 ```bash
 ./scripts/release.sh publish --skip-build --skip-github              # Modrinth + CurseForge only
 ./scripts/release.sh publish --skip-build --skip-github --skip-modrinth   # CurseForge only
+PUBLISH_MC=1.20.1 ./scripts/release.sh publish --loader fabric --skip-build --skip-github
 ```
 
-Para republicar desde CI **sin mover tags**: Actions → **Release** / **Publish distribution** → Run workflow → input `mc` (detalle en [scripts/README.md](scripts/README.md)).
+`--loader` / `PUBLISH_LOADER` publica solo esa celda. El GitHub Release de ese tag tiene que existir: se reemplaza ese JAR y se conservan los otros assets.
+
+Para republicar desde CI **sin mover tags**: Actions → **Release** / **Publish distribution** → Run workflow → input `mc` (`loader` opcional; detalle en [scripts/README.md](scripts/README.md)).
 
 #### Modrinth draft projects
 
@@ -467,9 +470,9 @@ See `scripts/.release.local.example` for all variables (`CURSEFORGE_API_TOKEN`, 
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Push and pull request (omite markdown, imágenes, `assets/**`, `.cursor/**`) | Job **lint** (Spotless + `-Werror`) y luego build + smoke **aislados** por loader; reintento Maven 502 vía `ci-retry-gradle.sh`; smoke 1.21 con warm userdev y timeout 480s |
-| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag push (`{mc}-{semver}`) **o** `workflow_dispatch` (input `mc`) | Build celdas enabled de esa línea MC y crea/actualiza GitHub Release (JARs por loader en `platforms/{mc}/`) |
-| [`.github/workflows/publish-distribution.yml`](.github/workflows/publish-distribution.yml) | Tag push (`*`) **o** `workflow_dispatch` (input `mc`) | Upload JARs a Modrinth/CurseForge y Discord (environment `publish`); el dispatch usa el workflow de la rama, no el commit del tag |
+| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Push and pull request (omite markdown, imágenes, JSON/galería de tienda, LICENSE, `.gitignore`, `/run.sh`, `.cursor/**`) | Job **lint** (Spotless + `-Werror`) y luego build + smoke **aislados** por loader; reintento Maven 502 vía `ci-retry-gradle.sh`; smoke 1.21 con warm userdev y timeout 480s |
+| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag push (`{mc}-{semver}`) **o** `workflow_dispatch` (input `mc`, `loader` opcional) | Build celdas enabled de esa línea MC y crea/actualiza GitHub Release (JARs por loader en `platforms/{mc}/`). Un solo `loader` actualiza solo ese JAR |
+| [`.github/workflows/publish-distribution.yml`](.github/workflows/publish-distribution.yml) | Tag push (`*`) **o** `workflow_dispatch` (input `mc`, `loader` opcional) | Upload JARs a Modrinth/CurseForge y Discord (environment `publish`); el dispatch usa el workflow de la rama, no el commit del tag |
 
 #### GitHub environment `publish`
 
@@ -517,7 +520,7 @@ Gratis para descargar en CurseForge y Modrinth; la redistribución y los derivad
 - [GitHub repository](https://github.com/alanjmrt94/ConsoleFilterNext)
 - [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases) — tags `{mc}-4.2.0` (p. ej. [`1.20.1-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.20.1-4.2.0), [`1.19.2-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.19.2-4.2.0), [`1.21.4-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.21.4-4.2.0))
 - [Report issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues)
-- [Discord](https://discord.gg/CcUNTJjPD)
+- [Discord](https://discord.com/invite/rycbB7FnP5)
 - [ConsoleFilter by Matthew Czyr](https://github.com/MattCzyr/ConsoleFilter)
 - [Guía de migración](MIGRATION.md)
 

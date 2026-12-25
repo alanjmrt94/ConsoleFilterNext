@@ -38,9 +38,9 @@ An improved console log filter for Minecraft **Forge / Fabric / NeoForge** — b
 | **26.2** | Forge · Fabric · NeoForge (Java 25) | `26.2-4.2.0` |
 | **26.3** | Fabric · NeoForge (Java 25; NeoForge `26.3.0.8-beta`; sin Forge) | `26.3-4.2.0` |
 
-Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (publica desde la rama actual; ver [scripts/README.md](scripts/README.md)).
+Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (`loader` opcional; publica desde la rama actual; ver [scripts/README.md](scripts/README.md)).
 
-**Discord:** [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD)
+**Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 ## Downloads
 
@@ -94,7 +94,7 @@ Los tags `{mc}-4.2.0` están en `origin` para **todas** las líneas de la matriz
 | **License** | [CC BY-NC-SA 4.0](LICENSE.md) |
 
 Issues and pull requests: [github.com/alanjmrt94/ConsoleFilterNext](https://github.com/alanjmrt94/ConsoleFilterNext/issues)  
-Discord: [discord.gg/CcUNTJjPD](https://discord.gg/CcUNTJjPD)
+Discord: [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
 ---
 
@@ -421,9 +421,12 @@ If one step already succeeded, skip the rest:
 ```bash
 ./scripts/release.sh publish --skip-build --skip-github              # Modrinth + CurseForge only
 ./scripts/release.sh publish --skip-build --skip-github --skip-modrinth   # CurseForge only
+PUBLISH_MC=1.20.1 ./scripts/release.sh publish --loader fabric --skip-build --skip-github
 ```
 
-To republish from CI **without moving tags**: Actions → **Release** / **Publish distribution** → Run workflow → input `mc` (see [scripts/README.md](scripts/README.md)).
+`--loader` / `PUBLISH_LOADER` publica solo esa celda. El GitHub Release de ese tag tiene que existir: se reemplaza ese JAR y se conservan los otros assets.
+
+To republish from CI **without moving tags**: Actions → **Release** / **Publish distribution** → Run workflow → input `mc` (optional `loader`; see [scripts/README.md](scripts/README.md)).
 
 #### Modrinth draft projects
 
@@ -467,9 +470,9 @@ See `scripts/.release.local.example` for all variables (`CURSEFORGE_API_TOKEN`, 
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Push and pull request (skips markdown, images, `assets/**`, `.cursor/**`) | Job **lint** (Spotless + `-Werror`) then isolated build + smoke; Maven 502 retries via `ci-retry-gradle.sh`; 1.21 smoke warms userdev and uses a 480s timeout |
-| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag push (`{mc}-{semver}`) **or** `workflow_dispatch` (input `mc`) | Build enabled cells for that MC line and create/update the GitHub Release (JARs under `platforms/{mc}/`) |
-| [`.github/workflows/publish-distribution.yml`](.github/workflows/publish-distribution.yml) | Tag push (`*`) **or** `workflow_dispatch` (input `mc`) | Upload JARs to Modrinth/CurseForge and Discord (`publish` environment); dispatch uses the branch workflow, not the tag commit |
+| [`.github/workflows/build.yml`](.github/workflows/build.yml) | Push and pull request (skips markdown, images, store JSON/gallery, LICENSE, `.gitignore`, `/run.sh`, `.cursor/**`) | Job **lint** (Spotless + `-Werror`) then isolated build + smoke; Maven 502 retries via `ci-retry-gradle.sh`; 1.21 smoke warms userdev and uses a 480s timeout |
+| [`.github/workflows/release.yml`](.github/workflows/release.yml) | Tag push (`{mc}-{semver}`) **or** `workflow_dispatch` (input `mc`, optional `loader`) | Build enabled cells for that MC line and create/update the GitHub Release (JARs under `platforms/{mc}/`). A single `loader` updates that JAR only |
+| [`.github/workflows/publish-distribution.yml`](.github/workflows/publish-distribution.yml) | Tag push (`*`) **or** `workflow_dispatch` (input `mc`, optional `loader`) | Upload JARs to Modrinth/CurseForge and Discord (`publish` environment); dispatch uses the branch workflow, not the tag commit |
 
 #### GitHub environment `publish`
 
@@ -517,7 +520,7 @@ Free to download on CurseForge and Modrinth; redistribution and derivatives must
 - [GitHub repository](https://github.com/alanjmrt94/ConsoleFilterNext)
 - [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases) — tags `{mc}-4.2.0` (p. ej. [`1.20.1-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.20.1-4.2.0), [`1.19.2-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.19.2-4.2.0), [`1.21.4-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.21.4-4.2.0))
 - [Report issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues)
-- [Discord](https://discord.gg/CcUNTJjPD)
+- [Discord](https://discord.com/invite/rycbB7FnP5)
 - [ConsoleFilter by Matthew Czyr](https://github.com/MattCzyr/ConsoleFilter)
 - [Migration guide](MIGRATION.md)
 

@@ -10,7 +10,7 @@ Archivos usados al publicar en Modrinth (y referencia para otras plataformas).
 | `modrinth-version-changelog.md` | Changelog de la versión para Modrinth (solo código; usado al publicar el JAR). |
 | `modrinth-version-changelog.template.md` | Plantilla del changelog de versión; copiar/actualizar antes de cada release. |
 | `modrinth.template.json` | Plantilla documentada; copiar a `modrinth.json` si empezás de cero. |
-| `gallery/in-game-config-editor.png` | Captura para galería Modrinth (destacada) y CurseForge (panel web) |
+| `gallery/console-log.png` | Captura de consola para galería Modrinth (destacada) y CurseForge (panel web) |
 | `curseforge.json` | Social links, project links, changelog de versión y galería CurseForge |
 | `curseforge-body.md` | Descripción del proyecto CurseForge (pegar manual en Authors; API no lo sincroniza) |
 | `curseforge.template.json` | Plantilla documentada; copiar a `curseforge.json` si empezás de cero. |
@@ -45,17 +45,17 @@ La API de CurseForge **no permite** actualizar descripción, social links ni scr
 
 | Campo | URL resultante |
 |-------|----------------|
-| Discord | `https://discord.gg/CcUNTJjPD` (permanente, usos ilimitados) |
+| Discord | `https://discord.com/invite/rycbB7FnP5` (permanente, usos ilimitados) |
 | GitHub | `https://github.com/alanjmrt94` |
 | X | `https://x.com/alanjmrt94` |
 | Instagram | `https://instagram.com/alanjmrt94` |
 | Facebook | `https://facebook.com/alanjmrt94` |
 
-Panel: [Authors → proyecto → Links](https://authors.curseforge.com/#/projects/1257873/settings/links) → **Social Links** → Discord = `https://discord.gg/CcUNTJjPD`.
+Panel: [Authors → proyecto → Links](https://authors.curseforge.com/#/projects/1257873/settings/links) → **Social Links** → Discord = `https://discord.com/invite/rycbB7FnP5`.
 
-Galería: **Images** / **Gallery** → subir `assets/gallery/in-game-config-editor.png`.
+Galería: **Images** / **Gallery** → subir `assets/gallery/console-log.png`.
 
-**Loaders:** al subir, publicá **tres archivos** (Forge / Fabric / NeoForge) con el game version del loader correcto — no un solo JAR “NeoForge” para todos.
+**Loaders:** en un release nuevo, publicá **todos** los JARs enabled de esa MC (Forge / Fabric / NeoForge según la línea) con el game version del loader correcto — no un solo JAR “NeoForge” para todos. Para republicar un archivo puntual: `publish --loader …` (ver [scripts/README.md](../scripts/README.md)).
 
 ## Sincronizar solo metadatos
 

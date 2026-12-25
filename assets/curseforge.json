@@ -7,7 +7,7 @@
   "java_versions": ["Java 17", "Java 21", "Java 25"],
   "social_username": "alanjmrt94",
   "social_links": {
-    "discord": "https://discord.gg/CcUNTJjPD",
+    "discord": "https://discord.com/invite/rycbB7FnP5",
     "github": "https://github.com/{username}",
     "x": "https://x.com/{username}",
     "instagram": "https://instagram.com/{username}",
@@ -20,9 +20,9 @@
   },
   "gallery": [
     {
-      "file": "gallery/in-game-config-editor.png",
+      "file": "gallery/console-log.png",
       "title": "Console Filter Next",
-      "description": "In-game configuration editor (Options → Mods → Config)"
+      "description": "Dedicated server console log"
     }
   ]
 }
