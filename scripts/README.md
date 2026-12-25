@@ -14,13 +14,22 @@
 | `ci-retry-gradle.sh` | sí (NeoForge, matrices 1.19/1.20/1.21, warm smoke) | sí (vía `cf_gradle` / celdas) | sí (vía `cf_gradle` / celdas) | **sí** |
 | `ci-build-publish-jars.sh` | no | sí (JARs del tag / `mc` + `loader` opcional) | sí (igual) | **sí** |
 | `check-client-drift.sh` | sí (vía `lint.sh ci`) | no | no | **sí** |
-| `matrix.sh` | no | no | no | **sí** (local/dev; lanza cada wrapper con el JDK de launcher) |
+| `check-wrappers.sh` | sí (vía `lint.sh ci`) | no | no | **sí** |
+| `matrix.sh` | no | no | no | **nunca** (local; gitignored) |
+| `clean.sh` | no | no | no | **nunca** (local; gitignored) |
+| `verify-audit-fixes.sh` | no | no | no | **nunca** (debug local; gitignored) |
 | `.release.local.example` | no | no | no | **sí** (plantilla) |
 | `.release.local` | no | no | no | **nunca** (secretos; ya está en `.gitignore`) |
 
+Smoke (`server-smoke.sh`): acepta EULA en `runs/{mc}/{loader}`, `platforms/runs/{mc}/{loader}` y `run/`. Éxito = `Done (` de esa corrida. No espera a que `runServer` salga solo; corta ante EULA, crash o `FAILED TO BIND TO PORT`. Borra logs viejos para no reutilizar un `Done` anterior. Avisos de primer arranque (`server.properties` ausente, OSHI/`SystemReport` en Forge 26.4.1) no son fallo si después aparece `Done (`.
+
 `release.yml` y `publish-distribution.yml` construyen con `ci-build-publish-jars.sh` (`gradlew` / wrappers bajo `platforms/`) y reintentan fallos transitorios con `ci-retry-gradle.sh`. Los assets esperados son `*-forge.jar`, `*-fabric.jar` y `*-neoforge.jar` según la línea MC. En `workflow_dispatch`, el input `loader` (opcional) limita el build y la subida a esa celda.
 
-El job **`lint`** corre primero (`./scripts/lint.sh ci`) y debe pasar **sin warnings de Java ni errores** (Spotless en todo `platforms/*`, drift de `client/`, `-Xlint`/`-Werror` en common+Forge 1.20.1). No se usa `--warning-mode fail` porque ForgeGradle/Loom emiten deprecaciones de Gradle ajenas al proyecto. Los `-Werror` del resto de loaders viven en cada job de build.
+El job **`lint`** corre primero (`./scripts/lint.sh ci`) y debe pasar **sin warnings de Java ni errores** (wrappers Gradle, Spotless en todo `platforms/*`, drift de `client/`, `-Xlint`/`-Werror` en common+Forge 1.20.1). No se usa `--warning-mode fail` porque ForgeGradle/Loom emiten deprecaciones de Gradle ajenas al proyecto. Tampoco son fallo de lint: welcome de ForgeGradle, sugerencia de configuration cache, daemon de un solo uso (`--no-daemon`) ni el aviso `System::load` si el wrapper todavía no se regeneró en una máquina local con JDK 24+. Los `-Werror` del resto de loaders viven en cada job de build.
+
+### `check-wrappers.sh`
+
+Comprueba que cada celda (y el root) tenga `gradlew` + `gradle/wrapper`. Si Gradle ≥ 8.14, exige `gradle-wrapper.jar` con `Enable-Native-Access: ALL-UNNAMED` y que `gradlew` arranque con `-jar`. No pide la misma versión de Gradle entre loaders. Tras copiar un MDK o abrir un port: `./gradlew wrapper` y este check.
 
 ### `ci-retry-gradle.sh`
 
@@ -69,9 +78,11 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 - **`discord-notify.sh`**: aviso al canal del mod tras publicar.
 - **`server-smoke.sh`**: necesario para el job de smoke en `build.yml`.
 - **`lint.sh`**: gate de CI + autofix local.
+- **`check-wrappers.sh`**: wrappers modernos por celda (lint CI).
 - **`ci-retry-gradle.sh`**: reintentos Gradle ante 502/Maven transitorio en Build, Release y Publish.
 - **`ci-build-publish-jars.sh`**: build de publish por `PUBLISH_MC` (y `PUBLISH_LOADER` opcional) en Release / Publish distribution.
-- **`matrix.sh`**: orquestación local de la matriz MC×loader.
+
+Local, gitignored: `run.sh`, `clean.sh`, `matrix.sh`, `verify-audit-fixes.sh`, `versions/minecraft-meta/`.
 
 ## Comandos útiles
 
@@ -79,13 +90,14 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 ./run.sh                       # cliente 1.20.1 Forge (default; local, gitignored)
 ./run.sh --menu                # client / server / lint
 ./run.sh lint [check|fix|ci]   # atajo a ./scripts/lint.sh
+./run.sh clean light           # logs, runs/smoke, bin/out de IDE; hard también borra build/.gradle
 ./run.sh 1.21.4 fabric         # o: ./run.sh mc1.21-fabric / ./run.sh --server …
 ./run.sh list
-./scripts/lint.sh ci           # igual que CI (Spotless + drift client + -Werror 1.20.1)
+./scripts/lint.sh ci           # igual que CI (wrappers + Spotless + drift client + -Werror 1.20.1)
+./scripts/check-wrappers.sh    # wrappers Gradle por celda
 ./scripts/lint.sh fix          # quita imports no usados, trim, newlines
 ./scripts/lint.sh check
-./scripts/matrix.sh test
-./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | neoforge-1.20.6 | forge-26.1 | …
+./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | forge-1.7.10 | fabric-1.7.10 | forge-26.4.1 | fabric-26.4.1 | …
 ./scripts/release.sh cut --dry-run
 ./scripts/release.sh publish --dry-run --skip-build
 PUBLISH_MC=1.20.1 ./scripts/release.sh publish --dry-run --skip-build --loader fabric --skip-github

@@ -16,12 +16,14 @@
 
 ---
 
-## 4.2.0 · Minecraft 1.20.1, 26.1 y 26.2
+## 4.2.0 · Minecraft 1.20.1, 26.1, 26.2, 26.3 y 26.4.1
 
-- Editor in-game compartido (`platforms/{mc}/client/` (1.20.1, 26.1, 26.2, …)): Mod Menu (Fabric) / Mods → Config (Forge y NeoForge)
+- Editor in-game compartido (`platforms/{mc}/client/` (1.20.1, 26.1, 26.2, 26.3, 26.4.1, …)): Mod Menu (Fabric) / Mods → Config (Forge y NeoForge)
 - Mismos filtros y TOML `consolefilternext-common.toml` en los tres loaders
 - JARs con classifier por loader (`*-forge` / `*-fabric` / `*-neoforge`)
-- Forge 26.1 / 26.2 (EventBus 7) y Fabric 1.12.2 / 1.8.9 (Legacy Fabric; sin editor in-game)
+- Forge 26.1 / 26.2 / 26.3 / 26.4.1 (EventBus 7) y Fabric 1.12.2 / 1.8.9 (Legacy Fabric; sin editor in-game)
+- Minecraft 26.4.1: Forge + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
+- Minecraft 1.7.10: Forge + Fabric (Java 8; sin editor in-game)
 
 ---
 

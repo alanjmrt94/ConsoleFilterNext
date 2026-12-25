@@ -7,15 +7,19 @@
  - Licensed under CC BY-NC-SA 4.0; see LICENSE.md
 
 -----------------------------------------------------
- VERSION 4.2.0 - 1.19.x / 1.20.1–1.20.6 / 1.21.x / 26.1 / 26.2 / líneas extra
+ VERSION 4.2.0 - 1.7.10 / 1.19.x / 1.20.1–1.20.6 / 1.21.x / 26.1 / 26.2 / 26.3 / 26.4.1 / líneas extra
 -----------------------------------------------------
-1.20.1, 26.1, 26.2:
+1.20.1, 26.1, 26.2, 26.3:
  - Shared in-game config editor (platforms/{mc}/client/ on each MC line) on Forge, Fabric (Mod Menu), and NeoForge
  - Multi-JAR publish: GitHub / Modrinth TAG+loader / CurseForge per loader
  - JAR classifiers *-forge / *-fabric / *-neoforge; isolated CI lint + per-loader build/smoke
  - Docs and scripts aligned with the three-loader release path
- - Forge 26.1 / 26.2 (ForgeGradle 7, EventBus 7, Java 25)
- - Fabric 1.12.2 / 1.8.9 (Legacy Fabric Loom; filtro + TOML + comandos, sin editor in-game)
+ - Forge 26.1 / 26.2 / 26.3 (ForgeGradle 7, EventBus 7, Java 25)
+ - NeoForge 26.3 estable (`26.3.0.119`); el tag `26.3-4.2.0` no se mueve — el JAR Forge se suma al release existente
+ - Minecraft 26.4.1: Forge `68.0.2` + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
+ - Smoke de servidor: EULA de prueba, éxito = `Done (`, corte al ver el resultado o un fallo duro (`FAILED TO BIND TO PORT`, EULA, crash)
+ - Fabric 1.12.2 / 1.8.9 / 1.7.10 (Legacy Fabric Loom; filtro + TOML + comandos, sin editor in-game)
+ - Forge 1.7.10 (`10.13.4.1614`, FML `cpw.mods.fml`, Java 8)
  - Minors 1.20.2–1.20.6: Forge salvo 1.20.5; Fabric en todas; NeoForge en 1.20.4 y 1.20.6 (20.2/20.3/20.5 sin MDG bundle)
  - 1.19.2 / 1.19.4: Forge + Fabric (Java 17; filtro + TOML + comandos, sin editor: Screen API previa a GuiGraphics)
  - 1.21.2–1.21.11: Fabric en todas; Forge si hay promoción; NeoForge solo con release estable (sin *-beta). 1.21.2 solo Fabric
