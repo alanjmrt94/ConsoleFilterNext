@@ -1255,6 +1255,7 @@ PUBLICACIÓN DE RELEASES (opción 9 / publish + cut)
   Reintentos parciales:
     publish --skip-build --skip-github              # solo Modrinth + CurseForge (+ Discord)
     publish --skip-build --skip-github --skip-modrinth
+    PUBLISH_MC=1.20.1 publish --loader fabric --skip-build --skip-github
   CI: tag push → .github/workflows/release.yml (GitHub Release)
        tag push → .github/workflows/publish-distribution.yml (Modrinth + CurseForge + Discord)
        Secrets/vars en GitHub → Environments → publish

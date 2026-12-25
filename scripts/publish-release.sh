@@ -84,6 +84,14 @@ publish_release_mc() {
 	echo "${PUBLISH_MC:-$(get_prop minecraft_version "${GRADLE_PROPERTIES}")}"
 }
 
+# Loader único opcional. Vacío = todos los enabled de esa MC.
+# Override: PUBLISH_LOADER=fabric  o --loader fabric.
+publish_release_loader() {
+	local loader="${PUBLISH_LOADER:-}"
+	loader="$(printf '%s' "${loader}" | tr '[:upper:]' '[:lower:]')"
+	echo "${loader}"
+}
+
 publish_matrix_file() {
 	echo "${PROJECT_ROOT}/versions/matrix.yml"
 }
@@ -131,12 +139,59 @@ with open(path, encoding="utf-8") as fh:
 PY
 }
 
-publish_release_loaders() {
-	local mc loader
+# Celdas enabled de PUBLISH_MC, filtradas por PUBLISH_LOADER si está definido.
+publish_release_cells() {
+	local mc loader cell_loader
+	mc="${1:-$(publish_release_mc)}"
+	loader="$(publish_release_loader)"
+	while IFS='|' read -r id cell_mc cell_loader java project; do
+		if [[ -z "${loader}" || "${cell_loader}" == "${loader}" ]]; then
+			printf '%s|%s|%s|%s|%s\n' "${id}" "${cell_mc}" "${cell_loader}" "${java}" "${project}"
+		fi
+	done < <(publish_matrix_enabled_cells "${mc}")
+}
+
+publish_validate_publish_target() {
+	local mc loader cell_loader
+	local -a available=()
 	mc="$(publish_release_mc)"
+	loader="$(publish_release_loader)"
+
+	while IFS='|' read -r _ _ cell_loader _ _; do
+		[[ -n "${cell_loader}" ]] && available+=("${cell_loader}")
+	done < <(publish_matrix_enabled_cells "${mc}")
+
+	if [[ ${#available[@]} -eq 0 ]]; then
+		log_error "No hay celdas enabled en versions/matrix.yml para MC ${mc}"
+		return 1
+	fi
+
+	[[ -z "${loader}" ]] && return 0
+
+	case "${loader}" in
+		forge|fabric|neoforge) ;;
+		*)
+			log_error "Loader inválido '${loader}'. Usá forge, fabric o neoforge."
+			return 1
+			;;
+	esac
+
+	for cell_loader in "${available[@]}"; do
+		if [[ "${cell_loader}" == "${loader}" ]]; then
+			return 0
+		fi
+	done
+
+	log_error "MC ${mc} no tiene loader enabled '${loader}'"
+	log_info "Loaders de esa línea: ${available[*]}"
+	return 1
+}
+
+publish_release_loaders() {
+	local loader
 	while IFS='|' read -r _ _ loader _ _; do
 		[[ -n "${loader}" ]] && echo "${loader}"
-	done < <(publish_matrix_enabled_cells "${mc}")
+	done < <(publish_release_cells)
 }
 
 # Tag {mc}-{semver} → mc / semver (semver = segmento tras el último '-').
@@ -194,7 +249,7 @@ publish_list_artifacts() {
 		if [[ -n "${jar}" && -f "${jar}" ]]; then
 			printf '%s|%s\n' "${loader}" "${jar}"
 		fi
-	done < <(publish_matrix_enabled_cells "${mc}")
+	done < <(publish_release_cells "${mc}")
 }
 
 publish_find_jar_for_cell() {
@@ -248,7 +303,7 @@ publish_find_jar_for_loader() {
 			publish_find_jar_for_cell "${loader}" "${project}" "${mod_id}" "${version}"
 			return $?
 		fi
-	done < <(publish_matrix_enabled_cells "$(publish_release_mc)")
+	done < <(publish_release_cells "$(publish_release_mc)")
 	return 1
 }
 
@@ -265,6 +320,8 @@ publish_require_artifacts() {
 	local loader jar
 	local -a found=()
 
+	publish_validate_publish_target || return 1
+
 	while IFS= read -r loader; do
 		jar="$(publish_find_jar_for_loader "${loader}" || true)"
 		if [[ -n "${jar}" && -f "${jar}" ]]; then
@@ -277,6 +334,10 @@ publish_require_artifacts() {
 
 	if [[ "${missing}" -ne 0 ]]; then
 		log_error "Se esperan JARs para: $(publish_release_loaders | paste -sd', ' -)"
+		return 1
+	fi
+	if [[ ${#found[@]} -eq 0 ]]; then
+		log_error "No hay JARs para publicar (MC $(publish_release_mc))"
 		return 1
 	fi
 	log_ok "Artefactos: ${found[*]}"
@@ -340,7 +401,12 @@ publish_extract_curseforge_changelog() {
 publish_build_release() {
 	local mc project dir
 	mc="$(publish_release_mc)"
-	log_info "Compilando celdas enabled de la matriz para MC ${mc}..."
+	publish_validate_publish_target || return 1
+	if [[ -n "$(publish_release_loader)" ]]; then
+		log_info "Compilando solo ${mc} / $(publish_release_loader)..."
+	else
+		log_info "Compilando celdas enabled de la matriz para MC ${mc}..."
+	fi
 	load_local_config
 
 	local built_common=false
@@ -367,9 +433,9 @@ publish_build_release() {
 				return 1
 				;;
 		esac
-	done < <(publish_matrix_enabled_cells "${mc}")
+	done < <(publish_release_cells "${mc}")
 
-	log_ok "Compilación multi-loader exitosa (MC ${mc})"
+	log_ok "Compilación exitosa (MC ${mc}; loaders: $(publish_release_loaders | paste -sd', ' -))"
 	publish_require_artifacts || return 1
 	return 0
 }
@@ -744,9 +810,15 @@ publish_github_release() {
 
 	if gh release view "${tag}" --repo "${slug}" &>/dev/null; then
 		log_info "Actualizando GitHub Release existente..."
+		# --clobber reemplaza solo estos JARs; no borra assets de otros loaders.
 		gh release upload "${tag}" "${jars[@]}" --clobber --repo "${slug}"
 		gh release edit "${tag}" --notes "${notes}" --repo "${slug}"
 	else
+		if [[ -n "$(publish_release_loader)" ]]; then
+			log_error "No existe GitHub Release ${tag}. Un publish de un solo loader no crea un release incompleto."
+			log_info "Publicá primero la matriz completa de esa MC, o usá --skip-github."
+			return 1
+		fi
 		log_info "Creando GitHub Release con ${#jars[@]} asset(s)..."
 		gh release create "${tag}" "${jars[@]}" \
 			--title "Console Filter Next ${tag}" \
@@ -1406,9 +1478,17 @@ publish_release_full() {
 	echo "  Versión/tag  : ${tag}"
 	echo "  Minecraft    : ${mc_version}"
 	echo "  Loaders      : $(publish_release_loaders | awk '{printf sep$0; sep=", "}')"
+	if [[ -n "$(publish_release_loader)" ]]; then
+		echo "  Modo         : un solo loader ($(publish_release_loader))"
+	fi
 	echo "  Tipo         : ${RELEASE_TYPE}"
 	[[ "${dry_run}" == "true" ]] && echo -e "  ${YELLOW}Modo dry-run (sin subidas reales)${RESET}"
 	echo
+
+	if ! publish_validate_publish_target; then
+		pause
+		return 1
+	fi
 
 	if ! publish_check_prerequisites; then
 		log_error "Prerrequisitos incompletos"
@@ -1496,7 +1576,7 @@ publish_release_menu() {
 		echo "  1) Verificar prerequisitos y credenciales"
 		echo "  2) Publicar release completo (build + tag + subidas)"
 		echo "  3) Dry-run (simular sin subir)"
-		echo "  4) Solo compilar JARs de release (línea MC vía PUBLISH_MC; default gradle.properties)"
+		echo "  4) Solo compilar JARs de release (PUBLISH_MC / PUBLISH_LOADER; default gradle.properties)"
 		echo "  5) Cut: verificar CI verde y pushear tag (dispara Actions + Discord)"
 		echo "  0) Volver"
 		echo
@@ -1532,6 +1612,17 @@ publish_release_cli() {
 		case "$1" in
 			--dry-run) dry_run=true ;;
 			--skip-build) skip_build=true ;;
+			--loader)
+				if [[ $# -lt 2 ]]; then
+					log_error "Falta valor para --loader (forge|fabric|neoforge)"
+					return 1
+				fi
+				PUBLISH_LOADER="$2"
+				shift
+				;;
+			--loader=*)
+				PUBLISH_LOADER="${1#--loader=}"
+				;;
 			--no-push-branch) push_branch=false ;;
 			--push-branch) push_branch=true ;;
 			--skip-github) SKIP_GITHUB=true ;;
@@ -1553,6 +1644,8 @@ Uso: $(basename "$0") publish [opciones]
 
   --dry-run           Simular sin git push ni subidas
   --skip-build        Usar JARs existentes (platforms/{mc}/{loader}/build/libs)
+  --loader NAME       Solo ese loader (forge|fabric|neoforge). Default: todos los de la MC
+                      También: PUBLISH_LOADER=fabric  PUBLISH_MC=1.21.4
   --push-branch       Subir la rama actual antes del tag (default en menú opción 2)
   --no-push-branch    No subir la rama
   --skip-github       Omitir tag y GitHub Release
@@ -1568,11 +1661,13 @@ También: $(basename "$0") cut [--dry-run]
   Verifica que Build CI esté verde en HEAD, crea el tag mod_version y lo pushea.
   El tag dispara release.yml + publish-distribution.yml (Modrinth/CF + Discord).
 
-Publica un tag `{mc}-{semver}` con los JARs de esa línea (3 en 1.20.1; 2 en 26.x Fabric+NeoForge):
-  • GitHub Release: forge + fabric + neoforge como assets
+Publica un tag {mc}-{semver} con los JARs de esa línea (3 en 1.20.1; 2 en 26.x Fabric+NeoForge).
+Con --loader / PUBLISH_LOADER solo esa celda (útil para republicar un JAR):
+  • GitHub Release: assets de esa línea; un solo loader actualiza ese JAR sin borrar los demás
   • Modrinth: una versión por loader (version_number = TAG+loader)
   • CurseForge: un archivo por loader con gameVersions del loader correcto
   • Discord: webhook del canal del mod (DISCORD_WEBHOOK_URL)
+  • Un solo loader no crea un GitHub Release nuevo: el tag tiene que existir, o usá --skip-github
 
 Configura tokens en scripts/.release.local (ver .release.local.example)
 Metadatos Modrinth: assets/modrinth.json, assets/modrinth-body.md, assets/icon.png
