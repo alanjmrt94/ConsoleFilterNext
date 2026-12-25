@@ -9,6 +9,7 @@
 - NeoForge 26.3 estable; tag `26.3-4.2.0` (el JAR Forge se publica sobre el release existente)
 - Minecraft 26.4.1: Forge + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
 - Minecraft 1.7.10: Forge + Fabric (Java 8; sin editor in-game)
+- Minecraft 1.9.4: Forge + Fabric (Java 8; sin editor in-game)
 
 ---
 

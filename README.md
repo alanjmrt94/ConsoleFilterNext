@@ -28,19 +28,31 @@ An improved console log filter for Minecraft **Forge / Fabric / NeoForge** — b
 | **1.21.9** | Forge · Fabric (NeoForge solo beta) | `1.21.9-4.2.0` |
 | **1.21.10** | Forge · Fabric · NeoForge | `1.21.10-4.2.0` |
 | **1.21.11** | Forge · Fabric · NeoForge | `1.21.11-4.2.0` |
+| **1.21** | Forge · Fabric · NeoForge (Java 21, con editor) | `1.21-4.2.0` |
+| **1.20** | Forge · Fabric (Java 17, con editor) | `1.20-4.2.0` |
 | **1.19.2** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.2-4.2.0` |
+| **1.19.3** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.3-4.2.0` |
 | **1.19.4** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.4-4.2.0` |
+| **1.18.2** | Forge · Fabric (Java 17, sin editor in-game) | `1.18.2-4.2.0` |
+| **1.17.1** | Forge · Fabric (Java 16, sin editor in-game) | `1.17.1-4.2.0` |
 | **1.16.5** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.5-4.2.0` |
+| **1.16.4** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.4-4.2.0` |
 | **1.16.1** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.1-4.2.0` |
+| **1.15.2** | Forge · Fabric (Java 8, sin editor in-game) | `1.15.2-4.2.0` |
+| **1.14.4** | Forge · Fabric (Java 8, sin editor in-game) | `1.14.4-4.2.0` |
 | **1.12.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.12.2-4.2.0` |
+| **1.11.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.11.2-4.2.0` |
+| **1.10.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.10.2-4.2.0` |
+| **1.9.4** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.9.4-4.2.0` |
 | **1.8.9** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.8.9-4.2.0` |
 | **1.7.10** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.7.10-4.2.0` |
 | **26.1** | Forge · Fabric · NeoForge (Java 25) | `26.1-4.2.0` |
 | **26.2** | Forge · Fabric · NeoForge (Java 25) | `26.2-4.2.0` |
 | **26.3** | Forge · Fabric · NeoForge (Java 25) | `26.3-4.2.0` |
+| **26.4** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4-4.2.0` |
 | **26.4.1** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4.1-4.2.0` |
 
-Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (`loader` opcional; publica desde la rama actual; ver [scripts/README.md](scripts/README.md)). El tag `26.3-4.2.0` se mantiene; el JAR Forge 26.3 se suma a ese release (`mc=26.3`, `loader=forge`). `26.4.1-4.2.0` y `1.7.10-4.2.0` todavía no están publicados.
+Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub Release, Modrinth y CurseForge se disparan con el push del tag. Si un archivo quedó mal o faltó en las tiendas, **no retaguees**: en Actions usá **Run workflow** en `release.yml` / `publish-distribution.yml` con input `mc` (`loader` opcional; publica desde la rama actual; ver [scripts/README.md](scripts/README.md)). El tag `26.3-4.2.0` se mantiene; el JAR Forge 26.3 se suma a ese release (`mc=26.3`, `loader=forge`). `26.4.1-4.2.0`, `1.9.4-4.2.0` y `1.7.10-4.2.0` todavía no están publicados.
 
 **Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
 
@@ -65,7 +77,7 @@ Los tags `{mc}-4.2.0` están en `origin` para las líneas ya publicadas. GitHub 
 |-----|------|
 | **CurseForge** (proyecto) | [consolefilternext](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) |
 | **Modrinth** (proyecto) | [consolefilternext](https://modrinth.com/mod/consolefilternext) |
-| **GitHub Releases** | tags `{mc}-4.2.0` (`1.19.x`, `1.20.1`–`1.20.6`, `1.21.1`–`1.21.11`, `1.16.x`, `1.12.2`, `1.8.9`, `1.7.10`, `26.1`, `26.2`, `26.3`, `26.4.1`) |
+| **GitHub Releases** | tags `{mc}-4.2.0` (`1.19.x`, `1.20.1`–`1.20.6`, `1.21.1`–`1.21.11`, `1.16.x`, `1.12.2`, `1.9.4`, `1.8.9`, `1.7.10`, `26.1`, `26.2`, `26.3`, `26.4.1`) |
 | **Source & issues** | [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext) |
 
 > **Developers:** run `./scripts/release.sh` for environment setup, builds, and publishing (GitHub + CurseForge + Modrinth).
@@ -309,9 +321,9 @@ If **any** of the conditions match, the message will be **filtered out**.
 
 | | |
 |---|---|
-| **Minecraft** | 1.19.2 / 1.19.4 (Forge/Fabric) · 1.20.1–1.20.4 (Forge/Fabric; NeoForge en 1.20.1 y 1.20.4) · 1.20.5 (Fabric) · 1.20.6 y 1.21.x (Forge/Fabric; NeoForge donde hay release estable) · 1.16.5 y 1.16.1 (Forge/Fabric, Java 8) · 1.12.2, 1.8.9 y 1.7.10 (Forge + Fabric, Java 8) · 26.1 / 26.2 / 26.3 (Forge/Fabric/NeoForge, Java 25) · 26.4.1 (Forge/Fabric, Java 25) |
-| **Mod loaders** | Forge 64+ (26.x) · Forge 47–61 (1.20.x / 1.21.x) · Forge 43–45 (1.19.x) · Forge 36 (1.16.5) · Forge 14 (1.12.2) · Forge 11 (1.8.9) · Forge 10 (1.7.10) · Fabric · Legacy Fabric (1.12.2 / 1.8.9 / 1.7.10) · NeoForge |
-| **Java (runtime)** | 8 (MC 1.16.x / 1.12.2 / 1.8.9 / 1.7.10) · 17 (MC 1.19.x / 1.20.1–1.20.4) · 21 (MC 1.20.5 / 1.20.6 / 1.21.x) · 25 (MC 26.x) |
+| **Minecraft** | 1.19.2 / 1.19.3 / 1.19.4 (Forge/Fabric) · 1.20 / 1.20.1–1.20.4 (Forge/Fabric; NeoForge en 1.20.1 y 1.20.4) · 1.20.5 (Fabric) · 1.20.6 y 1.21.x (Forge/Fabric; NeoForge donde hay release estable) · 1.18.2 (Forge/Fabric, Java 17) · 1.17.1 (Forge/Fabric, Java 16) · 1.16.5 / 1.16.4 / 1.16.1 / 1.15.2 / 1.14.4 (Forge/Fabric, Java 8) · 1.12.2, 1.11.2, 1.10.2, 1.9.4, 1.8.9 y 1.7.10 (Forge + Fabric, Java 8) · 26.1 / 26.2 / 26.3 (Forge/Fabric/NeoForge, Java 25) · 26.4 / 26.4.1 (Forge/Fabric, Java 25) |
+| **Mod loaders** | Forge 64+ (26.x) · Forge 47–61 (1.20.x / 1.21.x) · Forge 43–45 (1.19.x) · Forge 40 (1.18.2) · Forge 37 (1.17.1) · Forge 28–36 (1.14–1.16) · Forge 14 (1.12.2) · Forge 13 (1.11.2) · Forge 12 (1.10.2 / 1.9.4) · Forge 11 (1.8.9) · Forge 10 (1.7.10) · Fabric · Legacy Fabric (1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · NeoForge |
+| **Java (runtime)** | 8 (MC 1.16.x / 1.15.2 / 1.14.4 / 1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · 16 (MC 1.17.1) · 17 (MC 1.18.2 / 1.19.x / 1.20–1.20.4) · 21 (MC 1.20.5 / 1.20.6 / 1.21.x) · 25 (MC 26.x) |
 | **Side** | **Client and dedicated server** — install on either or both; filters apply on both sides |
 | **Downloads** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) · [Modrinth](https://modrinth.com/mod/consolefilternext) · tags `{mc}-4.2.0` en GitHub |
 
@@ -327,17 +339,24 @@ If **any** of the conditions match, the message will be **filtered out**.
 | **1.20.5** | Java 21 | `cd platforms/1.20.5/fabric && ./gradlew build` |
 | **1.20.6** | Java 21 | `cd platforms/1.20.6/{forge,fabric,neoforge} && ./gradlew build` |
 | **1.21.1–1.21.11** | Java 21 | `cd platforms/1.21.4/{forge,fabric,neoforge} && ./gradlew build` (celdas según matriz; 1.21.2 solo Fabric) |
-| **1.19.2 / 1.19.4** | Java 17 (Gradle launcher JDK 21) | `cd platforms/1.19.2/{forge,fabric} && ./gradlew build` (igual `1.19.4`) |
+| **1.21** | Java 21 | `cd platforms/1.21/{forge,fabric,neoforge} && ./gradlew build` |
+| **1.20** | Java 17 | `cd platforms/1.20/{forge,fabric} && ./gradlew build` |
+| **1.19.2 / 1.19.3 / 1.19.4** | Java 17 (Gradle launcher JDK 21) | `cd platforms/1.19.2/{forge,fabric} && ./gradlew build` (igual `1.19.3` / `1.19.4`) |
+| **1.18.2** | Java 17 | `cd platforms/1.18.2/{forge,fabric} && ./gradlew build` |
+| **1.17.1** | Java 16 (Gradle launcher JDK 17+) | `cd platforms/1.17.1/{forge,fabric} && ./gradlew build` |
 | **1.16.5** | Java 8 (Gradle con JDK 17) | `cd platforms/1.16.5/forge && ./gradlew build` · `cd platforms/1.16.5/fabric && ./gradlew build` |
+| **1.16.4 / 1.15.2 / 1.14.4** | Java 8 (Gradle con JDK 17; smoke Forge con JDK 8u312) | `cd platforms/1.16.4/{forge,fabric} && ./gradlew build` (igual `1.15.2` / `1.14.4`) |
 | **1.16.1** | Java 8 (el servidor Forge 32 necesita JDK 8; Gradle puede ir en 17) | `JAVA8_HOME=… cd platforms/1.16.1/forge && ./gradlew build` · `cd platforms/1.16.1/fabric && ./gradlew build` |
 | **1.12.2** | Java 8 (Forge: Gradle/RFG con JDK 25; Fabric: Gradle 9 + JDK 21, bytecode 8) | `cd platforms/1.12.2/forge && ./gradlew build` · `cd platforms/1.12.2/fabric && ./gradlew build` |
+| **1.11.2 / 1.10.2 / 1.9.4** | Java 8 (ForgeGradle 2.2 exige JDK 8; Fabric Loom con Gradle 9 + JDK 21) | `cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace build` · `cd platforms/1.10.2/fabric && ./gradlew build` (igual `1.11.2` / `1.9.4`) |
 | **1.8.9** | Java 8 (ForgeGradle 2.1 exige JDK 8; Fabric Loom con Gradle 9 + JDK 21) | `cd platforms/1.8.9/forge && ./gradlew setupCiWorkspace build` · `cd platforms/1.8.9/fabric && ./gradlew build` |
 | **1.7.10** | Java 8 (ForgeGradle 1.2 / GTNH exige JDK 8; Fabric Loom con Gradle 9 + JDK 21) | `cd platforms/1.7.10/forge && ./gradlew setupDecompWorkspace build` · `cd platforms/1.7.10/fabric && ./gradlew build` |
 | **26.1 / 26.2** | Java 25 | `cd platforms/26.1/{forge,fabric,neoforge} && ./gradlew build` (igual `platforms/26.2/*`) |
 | **26.3** | Java 25 | `cd platforms/26.3/{forge,fabric,neoforge} && ./gradlew build` |
+| **26.4** | Java 25 | `cd platforms/26.4/{forge,fabric} && ./gradlew build` |
 | **26.4.1** | Java 25 | `cd platforms/26.4.1/{forge,fabric} && ./gradlew build` |
 
-Launcher JDK 17/21 OK para 1.20.1; Forge **1.19.x** uses launcher JDK 21. For 26.x prefer JDK 25 (Gradle 9.5+). If Mojang is unreachable: `USE_BMCL_MIRROR=1` (+ local BMCL metadata HTTP if needed).
+Launcher JDK 17/21 OK para 1.20.1; Forge **1.19.x** uses launcher JDK 21. For 26.x prefer JDK 25 (Gradle 9.5+; Forge 26.x uses 9.9.4). After copying a cell, regenerate the wrapper with `./gradlew wrapper` and run `./scripts/check-wrappers.sh`. If Mojang is unreachable: `USE_BMCL_MIRROR=1` (+ local BMCL metadata HTTP if needed).
 
 ```bash
 git clone https://github.com/alanjmrt94/ConsoleFilterNext.git
@@ -346,7 +365,7 @@ cd ConsoleFilterNext
 ./gradlew :forge:build
 cd platforms/1.20.1/fabric && ./gradlew build
 cd ../neoforge && ./gradlew build
-./scripts/server-smoke.sh forge   # también: fabric | neoforge | forge-26.1 | forge-26.4.1 | fabric-26.4.1 | fabric-1.12.2 | fabric-1.8.9 | forge-1.7.10 | forge-1.20.4 | …
+./scripts/server-smoke.sh forge   # también: fabric | neoforge | forge-26.1 | forge-26.4.1 | fabric-26.4.1 | fabric-1.12.2 | fabric-1.8.9 | forge-1.7.10 | forge-1.9.4 | forge-1.20.4 | …
 ./scripts/lint.sh fix             # autofix imports no usados / whitespace
 ```
 JARs: `platforms/{mc}/{loader}/build/libs/*-{forge,fabric,neoforge}.jar` (Forge 1.20.1 también vía `./gradlew :forge:build`).

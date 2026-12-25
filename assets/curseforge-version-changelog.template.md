@@ -24,6 +24,7 @@
 - Forge 26.1 / 26.2 / 26.3 / 26.4.1 (EventBus 7) y Fabric 1.12.2 / 1.8.9 (Legacy Fabric; sin editor in-game)
 - Minecraft 26.4.1: Forge + Fabric (Java 25). NeoForge 26.4.1 sigue en beta
 - Minecraft 1.7.10: Forge + Fabric (Java 8; sin editor in-game)
+- Minecraft 1.9.4: Forge + Fabric (Java 8; sin editor in-game)
 
 ---
 

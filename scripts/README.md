@@ -25,7 +25,7 @@ Smoke (`server-smoke.sh`): acepta EULA en `runs/{mc}/{loader}`, `platforms/runs/
 
 `release.yml` y `publish-distribution.yml` construyen con `ci-build-publish-jars.sh` (`gradlew` / wrappers bajo `platforms/`) y reintentan fallos transitorios con `ci-retry-gradle.sh`. Los assets esperados son `*-forge.jar`, `*-fabric.jar` y `*-neoforge.jar` según la línea MC. En `workflow_dispatch`, el input `loader` (opcional) limita el build y la subida a esa celda.
 
-El job **`lint`** corre primero (`./scripts/lint.sh ci`) y debe pasar **sin warnings de Java ni errores** (wrappers Gradle, Spotless en todo `platforms/*`, drift de `client/`, `-Xlint`/`-Werror` en common+Forge 1.20.1). No se usa `--warning-mode fail` porque ForgeGradle/Loom emiten deprecaciones de Gradle ajenas al proyecto. Tampoco son fallo de lint: welcome de ForgeGradle, sugerencia de configuration cache, daemon de un solo uso (`--no-daemon`) ni el aviso `System::load` si el wrapper todavía no se regeneró en una máquina local con JDK 24+. Los `-Werror` del resto de loaders viven en cada job de build.
+El job **`lint`** corre primero (`./scripts/lint.sh ci`) y debe pasar **sin warnings de Java ni errores** (wrappers Gradle, Spotless en todo `platforms/*`, drift de `client/`, `-Xlint`/`-Werror` en common+Forge 1.20.1). No se usa `--warning-mode fail` porque ForgeGradle/Loom emiten deprecaciones de Gradle ajenas al proyecto. Tampoco son fallo de lint: welcome de ForgeGradle, sugerencia de configuration cache (salvo celdas que ya lo activaron), daemon de un solo uso (`--no-daemon`). El aviso `System::load` con JDK 24+ indica un wrapper viejo; `check-wrappers.sh` lo trata como error. Los `-Werror` del resto de loaders viven en cada job de build.
 
 ### `check-wrappers.sh`
 
@@ -97,7 +97,7 @@ Local, gitignored: `run.sh`, `clean.sh`, `matrix.sh`, `verify-audit-fixes.sh`, `
 ./scripts/check-wrappers.sh    # wrappers Gradle por celda
 ./scripts/lint.sh fix          # quita imports no usados, trim, newlines
 ./scripts/lint.sh check
-./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | forge-1.7.10 | fabric-1.7.10 | forge-26.4.1 | fabric-26.4.1 | …
+./scripts/server-smoke.sh forge   # fabric | neoforge | forge-1.20.4 | forge-1.7.10 | fabric-1.7.10 | forge-1.9.4 | fabric-1.9.4 | forge-26.4.1 | fabric-26.4.1 | …
 ./scripts/release.sh cut --dry-run
 ./scripts/release.sh publish --dry-run --skip-build
 PUBLISH_MC=1.20.1 ./scripts/release.sh publish --dry-run --skip-build --loader fabric --skip-github

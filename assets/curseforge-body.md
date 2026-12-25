@@ -24,7 +24,7 @@ Works on the **client and dedicated server** (optional on each side). Download t
 
 Not every loader exists on every Minecraft version. Pick the file that matches your game + loader.
 
-- **1.7.10 / 1.8.9 / 1.12.2** — Forge · Fabric (Java 8; no in-game editor)
+- **1.7.10 / 1.8.9 / 1.9.4 / 1.12.2** — Forge · Fabric (Java 8; no in-game editor)
 - **1.16.1 / 1.16.5** — Forge · Fabric (Java 8)
 - **1.19.2 / 1.19.4** — Forge · Fabric (Java 17; no in-game editor)
 - **1.20.1 / 1.20.4 / 1.20.6** — Forge · Fabric · NeoForge

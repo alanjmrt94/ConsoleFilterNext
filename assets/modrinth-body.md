@@ -79,7 +79,7 @@ If **any** filter matches, the message is **filtered out** (unless whitelist mod
 
 Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Tags are `{mc}-4.2.0`.
 
-- **1.7.10 / 1.8.9 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
+- **1.7.10 / 1.8.9 / 1.9.4 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
 - **1.16.1 / 1.16.5** — Forge · Fabric (Java 8)
 - **1.19.2 / 1.19.4** — Forge · Fabric (Java 17; no in-game editor)
 - **1.20.1 / 1.20.4 / 1.20.6** — Forge · Fabric · NeoForge
@@ -93,7 +93,7 @@ Not every loader exists on every Minecraft version. Pick the file that matches y
 
 | | |
 |---|---|
-| **Java** | 8 (1.16 / 1.12.2 / 1.8.9 / 1.7.10) · 17 (1.19 / 1.20.1–1.20.4) · 21 (1.20.5+ / 1.21.x) · 25 (26.x) |
+| **Java** | 8 (1.16 / 1.12.2 / 1.9.4 / 1.8.9 / 1.7.10) · 17 (1.19 / 1.20.1–1.20.4) · 21 (1.20.5+ / 1.21.x) · 25 (26.x) |
 | **Side** | Client and dedicated server (optional on each) |
 
 Migrating from the original ConsoleFilter? See [MIGRATION.md](https://github.com/alanjmrt94/ConsoleFilterNext/blob/master/MIGRATION.md).
