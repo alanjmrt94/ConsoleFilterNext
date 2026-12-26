@@ -107,9 +107,10 @@ public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 	}
 
 	public boolean persistActiveProfile(String profile) {
-		String normalized = profile == null || Strings.isBlank(profile)
-			? ConsoleFilterConfig.PROFILE_DEFAULT
-			: profile;
+		if (profile != null && !Strings.isBlank(profile) && !FilterProfiles.isKnown(profile)) {
+			return false;
+		}
+		String normalized = FilterProfiles.sanitize(profile);
 
 		Optional<java.nio.file.Path> configPath = getConfigPath();
 		if (configPath.isPresent()) {

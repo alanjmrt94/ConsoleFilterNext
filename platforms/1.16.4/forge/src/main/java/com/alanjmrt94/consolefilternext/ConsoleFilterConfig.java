@@ -20,6 +20,16 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	private ForgeConfigSpec.ConfigValue<Boolean> whitelistMode;
 	private ForgeConfigSpec.ConfigValue<Boolean> filterLatestLog;
 	private ForgeConfigSpec.ConfigValue<Boolean> skipMessagesWithStackTrace;
+	private ForgeConfigSpec.ConfigValue<Boolean> enabled;
+	private ForgeConfigSpec.ConfigValue<Boolean> hideStackContinuations;
+	private ForgeConfigSpec.ConfigValue<Boolean> filterSystemStreams;
+	private ForgeConfigSpec.ConfigValue<Boolean> allowFileCommands;
+	private ForgeConfigSpec.ConfigValue<Boolean> protectErrorLogs;
+	private ForgeConfigSpec.ConfigValue<Integer> maxRegexLength;
+	private ForgeConfigSpec.ConfigValue<Integer> maxFiltersPerList;
+	private ForgeConfigSpec.ConfigValue<Long> maxImportBytes;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> neverFilters;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> modIdContainsFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> basicFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> regexFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> levelFilters;
@@ -73,6 +83,44 @@ public class ConsoleFilterConfig implements FilterConfigView {
 			.comment("When true, messages with an attached exception/stack trace are never filtered.")
 			.define("skipMessagesWithStackTrace", false);
 
+		enabled = builder
+			.comment("When false, Console Filter Next does not hide any messages.")
+			.define("enabled", true);
+
+		hideStackContinuations = builder
+			.comment("When true, stack continuation lines after a hidden message are also hidden.")
+			.define("hideStackContinuations", true);
+
+		filterSystemStreams = builder
+			.comment("When true, System.out and System.err lines are filtered.")
+			.define("filterSystemStreams", true);
+
+		allowFileCommands = builder
+			.comment("When true, /consolefilter export and import may use paths outside config/. When false, those commands stay inside config/.")
+			.define("allowFileCommands", true);
+
+		protectErrorLogs = builder
+			.comment("When true, ERROR and FATAL messages are never hidden.")
+			.define("protectErrorLogs", false);
+
+		maxRegexLength = builder
+			.comment("Maximum length of a regex filter. Longer patterns are ignored.")
+			.defineInRange("maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH, 1, 4096);
+
+		maxFiltersPerList = builder
+			.comment("Maximum entries loaded from each filter list.")
+			.defineInRange("maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST, 1, 4096);
+
+		maxImportBytes = builder
+			.comment("Maximum size in bytes of a file imported by command or editor.")
+			.defineInRange("maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES, 1L, 16_777_216L);
+
+		neverFilters = defineFilterList(builder, "neverFilters",
+			"Messages containing any of these strings are never hidden.");
+
+		modIdContainsFilters = defineFilterList(builder, "modIdContainsFilters",
+			"Debug: hide messages whose logger/source contains any of these fragments.");
+
 		basicFilters = defineFilterList(builder, "basicFilters",
 			"Any console messages containing any of these strings will be hidden (unless whitelistMode is enabled).");
 		regexFilters = defineFilterList(builder, "regexFilters",
@@ -123,14 +171,27 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	}
 
 	public void load() {
+		persistSanitizedActiveProfile();
 		FilterLists lists = resolveActiveLists();
 		engine.reload(
 			lists,
-			ignoreCase.get(),
-			whitelistMode.get(),
-			filterLatestLog.get(),
-			skipMessagesWithStackTrace.get(),
-			getEffectiveProfile()
+			FilterSettings.builder()
+				.enabled(enabled.get())
+				.ignoreCase(ignoreCase.get())
+				.whitelistMode(whitelistMode.get())
+				.filterLatestLog(filterLatestLog.get())
+				.skipMessagesWithStackTrace(skipMessagesWithStackTrace.get())
+				.hideStackContinuations(hideStackContinuations.get())
+				.filterSystemStreams(filterSystemStreams.get())
+				.allowFileCommands(allowFileCommands.get())
+				.protectErrorLogs(protectErrorLogs.get())
+				.maxRegexLength(maxRegexLength.get())
+				.maxFiltersPerList(maxFiltersPerList.get())
+				.maxImportBytes(maxImportBytes.get())
+				.neverFilters(copyList(neverFilters.get()))
+				.modIdContainsFilters(copyList(modIdContainsFilters.get()))
+				.activeProfile(getEffectiveProfile())
+				.build()
 		);
 	}
 
@@ -209,7 +270,7 @@ public class ConsoleFilterConfig implements FilterConfigView {
 		if (profile == null || Strings.isBlank(profile) || PROFILE_DEFAULT.equals(profile)) {
 			profileOverride = null;
 		} else {
-			profileOverride = profile;
+			profileOverride = FilterProfiles.sanitize(profile);
 		}
 		load();
 	}
@@ -218,12 +279,21 @@ public class ConsoleFilterConfig implements FilterConfigView {
 		profileOverride = null;
 	}
 
+
+	private void persistSanitizedActiveProfile() {
+		String configured = activeProfile.get();
+		String sanitized = ConfigFileHelper.sanitizeProfileValue(configured);
+		if (configured == null || !sanitized.equals(configured)) {
+			activeProfile.set(sanitized);
+		}
+	}
+
 	public String getEffectiveProfile() {
 		if (profileOverride != null) {
-			return profileOverride;
+			return FilterProfiles.sanitize(profileOverride);
 		}
 		String configured = activeProfile.get();
-		return configured == null || Strings.isBlank(configured) ? PROFILE_DEFAULT : configured;
+		return FilterProfiles.sanitize(configured);
 	}
 
 	public int filterCount() {
@@ -246,6 +316,26 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	@Override
 	public boolean isSkipMessagesWithStackTrace() {
 		return engine.isSkipMessagesWithStackTrace();
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return engine.isEnabled();
+	}
+
+	@Override
+	public boolean isFilterSystemStreams() {
+		return engine.isFilterSystemStreams();
+	}
+
+	@Override
+	public boolean isAllowFileCommands() {
+		return engine.isAllowFileCommands();
+	}
+
+	@Override
+	public long getMaxImportBytes() {
+		return engine.getMaxImportBytes();
 	}
 
 	public int countNonEmpty(List<? extends String> values) {

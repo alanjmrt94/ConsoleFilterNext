@@ -36,6 +36,7 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 	public void reloadFromDisk() {
 		if (fileConfig != null) {
 			fileConfig.load();
+			ConfigFileHelper.sanitizeActiveProfile(fileConfig);
 		}
 		profileOverride = null;
 		reloadEngine();
@@ -45,20 +46,42 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 		FilterLists lists = resolveActiveLists();
 		engine.reload(
 			lists,
-			getBoolean("general.ignoreCase", false),
-			getBoolean("general.whitelistMode", false),
-			getBoolean("general.filterLatestLog", true),
-			getBoolean("general.skipMessagesWithStackTrace", false),
-			getEffectiveProfile()
+			FilterSettings.builder()
+				.enabled(getBoolean("general.enabled", true))
+				.ignoreCase(getBoolean("general.ignoreCase", false))
+				.whitelistMode(getBoolean("general.whitelistMode", false))
+				.filterLatestLog(getBoolean("general.filterLatestLog", true))
+				.skipMessagesWithStackTrace(getBoolean("general.skipMessagesWithStackTrace", false))
+				.hideStackContinuations(getBoolean("general.hideStackContinuations", true))
+				.filterSystemStreams(getBoolean("general.filterSystemStreams", true))
+				.allowFileCommands(getBoolean("general.allowFileCommands", true))
+				.protectErrorLogs(getBoolean("general.protectErrorLogs", false))
+				.maxRegexLength(getInt("general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH))
+				.maxFiltersPerList(getInt("general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST))
+				.maxImportBytes(getLong("general.maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES))
+				.neverFilters(copyList(getStringList("general.neverFilters")))
+				.modIdContainsFilters(copyList(getStringList("general.modIdContainsFilters")))
+				.activeProfile(getEffectiveProfile())
+				.build()
 		);
 	}
 
 	private static void ensureDefaults(CommentedConfig config) {
-		config.set("general.activeProfile", config.getOrElse("general.activeProfile", PROFILE_DEFAULT));
+		ConfigFileHelper.sanitizeActiveProfile(config);
 		config.set("general.ignoreCase", config.getOrElse("general.ignoreCase", false));
 		config.set("general.whitelistMode", config.getOrElse("general.whitelistMode", false));
 		config.set("general.filterLatestLog", config.getOrElse("general.filterLatestLog", true));
 		config.set("general.skipMessagesWithStackTrace", config.getOrElse("general.skipMessagesWithStackTrace", false));
+		config.set("general.enabled", config.getOrElse("general.enabled", true));
+		config.set("general.hideStackContinuations", config.getOrElse("general.hideStackContinuations", true));
+		config.set("general.filterSystemStreams", config.getOrElse("general.filterSystemStreams", true));
+		config.set("general.allowFileCommands", config.getOrElse("general.allowFileCommands", true));
+		config.set("general.protectErrorLogs", config.getOrElse("general.protectErrorLogs", false));
+		config.set("general.maxRegexLength", config.getOrElse("general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH));
+		config.set("general.maxFiltersPerList", config.getOrElse("general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST));
+		config.set("general.maxImportBytes", config.getOrElse("general.maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES));
+		ensureList(config, "general.neverFilters");
+		ensureList(config, "general.modIdContainsFilters");
 		ensureList(config, "general.basicFilters");
 		ensureList(config, "general.regexFilters");
 		ensureList(config, "general.levelFilters");
@@ -125,6 +148,17 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 		return value != null ? value : fallback;
 	}
 
+	private int getInt(String path, int fallback) {
+		Object value = fileConfig.get(path);
+		return value instanceof Number number ? number.intValue() : fallback;
+	}
+
+	private long getLong(String path, long fallback) {
+		Object value = fileConfig.get(path);
+		return value instanceof Number number ? number.longValue() : fallback;
+	}
+
+
 	@Override
 	public FilterEvaluation evaluate(LogMessage message) {
 		return engine.evaluate(message);
@@ -150,6 +184,26 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 		return engine.isSkipMessagesWithStackTrace();
 	}
 
+	@Override
+	public boolean isEnabled() {
+		return engine.isEnabled();
+	}
+
+	@Override
+	public boolean isFilterSystemStreams() {
+		return engine.isFilterSystemStreams();
+	}
+
+	@Override
+	public boolean isAllowFileCommands() {
+		return engine.isAllowFileCommands();
+	}
+
+	@Override
+	public long getMaxImportBytes() {
+		return engine.getMaxImportBytes();
+	}
+
 	public boolean shouldFilterPlain(String text) {
 		return engine.shouldFilterPlain(text);
 	}
@@ -158,7 +212,7 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 		if (profile == null || profile.isBlank() || PROFILE_DEFAULT.equals(profile)) {
 			profileOverride = null;
 		} else {
-			profileOverride = profile;
+			profileOverride = FilterProfiles.sanitize(profile);
 		}
 		reloadEngine();
 	}
@@ -169,10 +223,10 @@ public final class NeoForgeConsoleFilterConfig implements FilterConfigView {
 
 	public String getEffectiveProfile() {
 		if (profileOverride != null) {
-			return profileOverride;
+			return FilterProfiles.sanitize(profileOverride);
 		}
 		String configured = fileConfig.get("general.activeProfile");
-		return configured == null || configured.isBlank() ? PROFILE_DEFAULT : configured;
+		return FilterProfiles.sanitize(configured);
 	}
 
 	public int filterCount() {

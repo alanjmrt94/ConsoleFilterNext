@@ -68,9 +68,10 @@ public final class ConsoleFilterFabric implements ModInitializer, FilterHost, Co
 	}
 
 	public boolean persistActiveProfile(String profile) {
-		String normalized = profile == null || Strings.isBlank(profile)
-			? LegacyConsoleFilterConfig.PROFILE_DEFAULT
-			: profile;
+		if (profile != null && !Strings.isBlank(profile) && !FilterProfiles.isKnown(profile)) {
+			return false;
+		}
+		String normalized = FilterProfiles.sanitize(profile);
 		try {
 			ConfigFileHelper.setActiveProfile(configPath, normalized);
 			return reloadConfigFromDisk();

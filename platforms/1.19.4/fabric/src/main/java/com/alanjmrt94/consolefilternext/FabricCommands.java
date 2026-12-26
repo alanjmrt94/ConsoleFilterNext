@@ -115,7 +115,11 @@ final class FabricCommands {
 		}
 		Path target = Path.of(pathString);
 		try {
-			ConfigFileHelper.exportConfig(configPath.get(), target);
+			if (mod.getConfig().isAllowFileCommands()) {
+				ConfigFileHelper.exportConfigAnywhere(configPath.get(), target);
+			} else {
+				ConfigFileHelper.exportConfig(configPath.get(), target);
+			}
 			source.sendSuccess(Component.literal("Exported config to " + target), true);
 			return 1;
 		} catch (IOException exception) {
@@ -131,7 +135,12 @@ final class FabricCommands {
 		}
 		Path sourcePath = Path.of(pathString);
 		try {
-			ConfigFileHelper.importConfig(sourcePath, mod.getConfigPath().get());
+			long maxImportBytes = mod.getConfig().getMaxImportBytes();
+			if (mod.getConfig().isAllowFileCommands()) {
+				ConfigFileHelper.importConfigAnywhere(sourcePath, mod.getConfigPath().get(), maxImportBytes);
+			} else {
+				ConfigFileHelper.importConfig(sourcePath, mod.getConfigPath().get(), maxImportBytes);
+			}
 			mod.reloadConfigFromDisk();
 			FilterSummary summary = mod.getConfig().getSummary();
 			source.sendSuccess(

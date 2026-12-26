@@ -16,11 +16,13 @@ public final class Log4jAppenderFilters {
 
 	public static void apply(Logger rootLogger, Log4jFilter filter, boolean filterLatestLog) {
 		for (Appender appender : rootLogger.getAppenders().values()) {
-			if (!shouldAttachFilter(appender, filterLatestLog)) {
+			if (!(appender instanceof AbstractFilterable)) {
 				continue;
 			}
-			if (appender instanceof AbstractFilterable) {
-				((AbstractFilterable) appender).addFilter(filter);
+			AbstractFilterable filterable = (AbstractFilterable) appender;
+			filterable.removeFilter(filter);
+			if (shouldAttachFilter(appender, filterLatestLog)) {
+				filterable.addFilter(filter);
 			}
 		}
 	}

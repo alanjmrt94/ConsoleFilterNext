@@ -145,7 +145,11 @@ public class ConsoleFilterCommands {
 
 		Path target = Paths.get(pathString);
 		try {
-			ConfigFileHelper.exportConfig(configPath.get(), target);
+			if (mod.getConfig().isAllowFileCommands()) {
+				ConfigFileHelper.exportConfigAnywhere(configPath.get(), target);
+			} else {
+				ConfigFileHelper.exportConfig(configPath.get(), target);
+			}
 			source.sendSuccess(text("Exported config to " + target), true);
 			return 1;
 		} catch (IOException exception) {
@@ -167,7 +171,12 @@ public class ConsoleFilterCommands {
 
 		Path sourcePath = Paths.get(pathString);
 		try {
-			ConfigFileHelper.importConfig(sourcePath, mod.getConfigPath().get());
+			long maxImportBytes = mod.getConfig().getMaxImportBytes();
+			if (mod.getConfig().isAllowFileCommands()) {
+				ConfigFileHelper.importConfigAnywhere(sourcePath, mod.getConfigPath().get(), maxImportBytes);
+			} else {
+				ConfigFileHelper.importConfig(sourcePath, mod.getConfigPath().get(), maxImportBytes);
+			}
 			mod.reloadConfigFromDisk();
 			FilterSummary summary = mod.getConfig().getSummary();
 			source.sendSuccess(text("Imported config from " + sourcePath + " (" + summary.total() + " filter(s))."), true);

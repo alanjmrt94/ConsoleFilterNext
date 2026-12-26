@@ -35,7 +35,7 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 
 	public static final String MODID = "consolefilternext";
-	public static final String VERSION = "1.7.10-4.2.0";
+	public static final String VERSION = "1.7.10-4.5.18";
 	private static final Pattern LOG_PATTERN = Pattern.compile("\\[(.*?)\\] \\[(.*?)/(.*?)\\] \\[(.*?)\\]: (.*)");
 	private static final Logger LOGGER = LogManager.getLogger("ConsoleFilterNext");
 
@@ -85,9 +85,10 @@ public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 	}
 
 	public boolean persistActiveProfile(String profile) {
-		String normalized = profile == null || Strings.isBlank(profile)
-			? LegacyConsoleFilterConfig.PROFILE_DEFAULT
-			: profile;
+		if (profile != null && !Strings.isBlank(profile) && !FilterProfiles.isKnown(profile)) {
+			return false;
+		}
+		String normalized = FilterProfiles.sanitize(profile);
 		try {
 			ConfigFileHelper.setActiveProfile(configPath, normalized);
 			return reloadConfigFromDisk();

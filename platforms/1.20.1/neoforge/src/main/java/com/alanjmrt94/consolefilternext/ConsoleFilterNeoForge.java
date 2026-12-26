@@ -78,9 +78,10 @@ public final class ConsoleFilterNeoForge implements FilterHost, ConfigScreenHost
 	}
 
 	public boolean persistActiveProfile(String profile) {
-		String normalized = profile == null || profile.isBlank()
-			? NeoForgeConsoleFilterConfig.PROFILE_DEFAULT
-			: profile;
+		if (profile != null && !profile.isBlank() && !FilterProfiles.isKnown(profile)) {
+			return false;
+		}
+		String normalized = FilterProfiles.sanitize(profile);
 		try {
 			ConfigFileHelper.setActiveProfile(configPath, normalized);
 			return reloadConfigFromDisk();
