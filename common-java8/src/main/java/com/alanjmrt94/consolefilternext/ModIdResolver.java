@@ -16,7 +16,7 @@ public final class ModIdResolver {
 	}
 
 	/**
-	 * Match de debug: el fragmento puede aparecer en cualquier parte del logger.
+	 * Coincidencia por substring: el fragmento puede aparecer en cualquier parte del logger.
 	 */
 	public static boolean messageContainsModId(String source, String fragment) {
 		if (source == null || fragment == null || Strings.isBlank(fragment)) {

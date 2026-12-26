@@ -13,6 +13,9 @@ public final class RegexValidator {
 		if (pattern == null || pattern.isBlank()) {
 			return Optional.empty();
 		}
+		if (looksCatastrophic(pattern)) {
+			return Optional.of("nested quantifiers");
+		}
 		try {
 			int flags = ignoreCase ? Pattern.CASE_INSENSITIVE : 0;
 			Pattern.compile(pattern, flags);
@@ -29,4 +32,12 @@ public final class RegexValidator {
 	public static String describeError(String pattern, boolean ignoreCase) {
 		return validate(pattern, ignoreCase).orElse("");
 	}
+
+	static boolean looksCatastrophic(String pattern) {
+		return pattern != null && NESTED_QUANTIFIER.matcher(pattern).find();
+	}
+
+	private static final Pattern NESTED_QUANTIFIER = Pattern.compile(
+		"\\((?:[^()\\\\]|\\\\.)*[+*](?:[^()\\\\]|\\\\.)*\\)[+*{]"
+	);
 }

@@ -24,7 +24,14 @@ abstract class FilteringPrintStream extends PrintStream {
 	private int emittedPrefix;
 
 	FilteringPrintStream(OutputStream out, FilterHost host) {
-		this(out, host, ConsoleCharset.detect(out));
+		this(out, host, ConsoleCharset.detect(out, charsetOverride(host)));
+	}
+
+	private static String charsetOverride(FilterHost host) {
+		if (host == null || host.getConfig() == null) {
+			return "";
+		}
+		return host.getConfig().getConsoleCharset();
 	}
 
 	FilteringPrintStream(OutputStream out, FilterHost host, Charset streamCharset) {

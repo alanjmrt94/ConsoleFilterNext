@@ -6,7 +6,11 @@ import java.util.regex.Pattern;
 public interface FilterEntry {
 
 	public static FilterEntry regex(Pattern pattern) {
-		return message -> pattern.matcher(message.getFullMessage()).find();
+		return regex(pattern, FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS);
+	}
+
+	public static FilterEntry regex(Pattern pattern, long timeoutMillis) {
+		return message -> TimedRegex.find(pattern, message.getFullMessage(), timeoutMillis);
 	}
 
 	public static FilterEntry regex(String regex, boolean ignoreCase) {

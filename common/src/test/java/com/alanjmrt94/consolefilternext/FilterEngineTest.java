@@ -211,6 +211,56 @@ class FilterEngineTest {
 	}
 
 	@Test
+	void dryRunDoesNotArmContinuationHide() {
+		FilterEngine engine = new FilterEngine();
+		engine.reload(
+			lists(Collections.singletonList("boom"), Collections.emptyList()),
+			false,
+			false,
+			true,
+			false,
+			FilterProfiles.DEFAULT
+		);
+		assertTrue(engine.evaluatePlainDryRun("boom failed").filtered());
+		assertFalse(engine.evaluatePlain("\tat net.minecraft.server.MinecraftServer.run(MinecraftServer.java:1)").filtered());
+		assertTrue(engine.evaluatePlain("boom failed").filtered());
+		assertTrue(engine.evaluatePlain("\tat net.minecraft.server.MinecraftServer.run(MinecraftServer.java:1)").filtered());
+	}
+
+	@Test
+	void skipWithAttachedThrowableClearsContinuationHide() {
+		FilterEngine engine = new FilterEngine();
+		engine.reload(
+			lists(Collections.singletonList("boom"), Collections.emptyList()),
+			FilterSettings.builder().skipMessagesWithStackTrace(true).hideStackContinuations(true).build()
+		);
+		assertTrue(engine.evaluate(message("boom failed")).filtered());
+		assertFalse(engine.evaluate(new LogMessage(
+			"0",
+			"Server thread",
+			"ERROR",
+			"test",
+			"boom exploded",
+			true
+		)).filtered());
+		assertFalse(engine.evaluate(message("\tat net.minecraft.server.MinecraftServer.run(MinecraftServer.java:1)")).filtered());
+	}
+
+	@Test
+	void numericCapsAreClamped() {
+		FilterSettings settings = FilterSettings.builder()
+			.maxRegexLength(99_999)
+			.maxFiltersPerList(99_999)
+			.maxImportBytes(99_999_999L)
+			.regexMatchTimeoutMillis(99_999L)
+			.build();
+		assertEquals(FilterSettings.MAX_MAX_REGEX_LENGTH, settings.maxRegexLength());
+		assertEquals(FilterSettings.MAX_MAX_FILTERS_PER_LIST, settings.maxFiltersPerList());
+		assertEquals(FilterSettings.MAX_MAX_IMPORT_BYTES, settings.maxImportBytes());
+		assertEquals(FilterSettings.MAX_REGEX_MATCH_TIMEOUT_MILLIS, settings.regexMatchTimeoutMillis());
+	}
+
+	@Test
 	void skipMessagesWithStackTraceKeepsContinuation() {
 		FilterEngine engine = new FilterEngine();
 		engine.reload(
@@ -223,6 +273,43 @@ class FilterEngineTest {
 		);
 		assertFalse(engine.evaluate(message("boom\n\tat net.minecraft.Foo.bar()")).filtered());
 		assertFalse(engine.evaluatePlain("Caused by: java.lang.RuntimeException").filtered());
+	}
+
+	@Test
+	void protectStartupLogsKeepsDoneLine() {
+		FilterEngine engine = new FilterEngine();
+		engine.reload(
+			lists(Collections.singletonList("Done"), Collections.emptyList()),
+			FilterSettings.builder().protectStartupLogs(true).build()
+		);
+		assertFalse(engine.evaluatePlain("Done (3.2s)! For help, type \"help\"").filtered());
+		engine.reload(
+			lists(Collections.singletonList("Done"), Collections.emptyList()),
+			FilterSettings.builder().protectStartupLogs(false).build()
+		);
+		assertTrue(engine.evaluatePlain("Done (3.2s)! For help, type \"help\"").filtered());
+	}
+
+	@Test
+	void skipsCatastrophicRegex() {
+		FilterEngine engine = new FilterEngine();
+		engine.reload(
+			lists(Collections.emptyList(), List.of("(a+)+")),
+			FilterSettings.DEFAULTS
+		);
+		assertEquals(0, engine.filterCount());
+	}
+
+	@Test
+	void mergeListsKeepsGeneralAndProfileEntries() {
+		assertEquals(List.of("keep", "debug"), FilterSettings.mergeLists(List.of("keep"), List.of("debug")));
+	}
+
+	@Test
+	void defaultFilterLatestLogIsFalseOnlyOnDedicated() {
+		assertTrue(FilterSettings.defaultFilterLatestLog(false));
+		assertFalse(FilterSettings.defaultFilterLatestLog(true));
+		assertTrue(FilterSettings.DEFAULTS.filterLatestLog());
 	}
 
 	private static LogMessage message(String text) {

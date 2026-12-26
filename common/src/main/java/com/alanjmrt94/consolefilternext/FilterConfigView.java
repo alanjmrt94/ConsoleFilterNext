@@ -11,6 +11,8 @@ public interface FilterConfigView {
 
 	FilterEvaluation evaluatePlain(String text);
 
+	FilterEvaluation evaluatePlainDryRun(String text);
+
 	boolean isFilterLatestLog();
 
 	boolean isSkipMessagesWithStackTrace();
@@ -29,5 +31,13 @@ public interface FilterConfigView {
 
 	default long getMaxImportBytes() {
 		return FilterSettings.DEFAULT_MAX_IMPORT_BYTES;
+	}
+
+	default int getCommandPermissionLevel() {
+		return CommandAccess.DEFAULT_PERMISSION_LEVEL;
+	}
+
+	default String getConsoleCharset() {
+		return "";
 	}
 }

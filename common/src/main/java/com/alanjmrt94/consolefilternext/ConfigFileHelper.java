@@ -4,14 +4,46 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Logger;
 
 import com.electronwill.nightconfig.core.Config;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
+import com.electronwill.nightconfig.core.io.ParsingException;
 
 public final class ConfigFileHelper {
 
 	private static final Logger LOGGER = Logger.getLogger("ConsoleFilterNext");
+	private static final List<String> KNOWN_GENERAL_KEYS = Arrays.asList(
+		"activeProfile",
+		"ignoreCase",
+		"whitelistMode",
+		"filterLatestLog",
+		"skipMessagesWithStackTrace",
+		"enabled",
+		"hideStackContinuations",
+		"filterSystemStreams",
+		"allowFileCommands",
+		"protectErrorLogs",
+		"protectStartupLogs",
+		"maxRegexLength",
+		"maxFiltersPerList",
+		"maxImportBytes",
+		"regexMatchTimeoutMillis",
+		"commandPermissionLevel",
+		"consoleCharset",
+		"neverFilters",
+		"modIdContainsFilters",
+		"basicFilters",
+		"regexFilters",
+		"levelFilters",
+		"threadFilters",
+		"sourceFilters",
+		"loggerFilters",
+		"modIdFilters"
+	);
 
 	private ConfigFileHelper() {
 	}
@@ -35,7 +67,7 @@ public final class ConfigFileHelper {
 		if (Files.exists(confined) && Files.size(confined) > maxBytes) {
 			throw new IOException("Import file exceeds maxImportBytes (" + maxBytes + ")");
 		}
-		copyFile(confined, target);
+		importValidated(confined, target);
 	}
 
 	/**
@@ -56,7 +88,178 @@ public final class ConfigFileHelper {
 		if (source != null && Files.exists(source) && Files.size(source) > maxBytes) {
 			throw new IOException("Import file exceeds maxImportBytes (" + maxBytes + ")");
 		}
+		importValidated(source, target);
+	}
+
+	public static void validateImportedConfig(Path source) throws IOException {
+		if (source == null || !Files.exists(source)) {
+			throw new IOException("File not found: " + source);
+		}
+		CommentedFileConfig imported = CommentedFileConfig.builder(source).build();
+		try {
+			imported.load();
+			Object general = imported.get("general");
+			if (!(general instanceof Config)) {
+				throw new IOException("Import file is not a Console Filter Next config");
+			}
+			Config table = (Config) general;
+			boolean known = false;
+			for (String key : KNOWN_GENERAL_KEYS) {
+				if (table.contains(key)) {
+					known = true;
+					break;
+				}
+			}
+			if (!known) {
+				throw new IOException("Import file is not a Console Filter Next config");
+			}
+		} catch (ParsingException exception) {
+			throw new IOException("Import file is not valid TOML", exception);
+		} finally {
+			imported.close();
+		}
+	}
+
+	private static void importValidated(Path source, Path target) throws IOException {
+		validateImportedConfig(source);
+		if (target != null && Files.exists(target)) {
+			Files.copy(target, backupPath(target), StandardCopyOption.REPLACE_EXISTING);
+		}
 		copyFile(source, target);
+		upgradeLegacyConfigIfNeeded(target, false);
+	}
+
+	static Path backupPath(Path target) {
+		return target.resolveSibling(target.getFileName().toString() + ".bak");
+	}
+
+	/**
+	 * Completa un TOML 4.2.0: backup, claves nuevas y compatibilidad de salida.
+	 * {@code hideStackContinuations} y {@code protectStartupLogs} ausentes quedan en {@code false}.
+	 */
+	public static boolean upgradeLegacyConfigIfNeeded(Path configPath) throws IOException {
+		return upgradeLegacyConfigIfNeeded(configPath, true);
+	}
+
+	public static boolean upgradeLegacyConfigIfNeeded(Path configPath, boolean backup) throws IOException {
+		if (configPath == null || !Files.exists(configPath) || Files.size(configPath) == 0L) {
+			return false;
+		}
+		try (CommentedFileConfig config = CommentedFileConfig.builder(configPath).build()) {
+			config.load();
+			if (!needsLegacyUpgrade(config)) {
+				return false;
+			}
+			if (backup) {
+				Files.copy(configPath, backupPath(configPath), StandardCopyOption.REPLACE_EXISTING);
+			}
+			completeLegacyConfig(config);
+			config.save();
+			LOGGER.info("Upgraded Console Filter Next config; previous file saved as .bak when requested");
+			return true;
+		}
+	}
+
+	public static boolean readBoolean(Config config, String path, boolean fallback) {
+		if (config == null) {
+			return fallback;
+		}
+		Object value = config.get(path);
+		return value instanceof Boolean bool ? bool : fallback;
+	}
+
+	public static int readInt(Config config, String path, int fallback) {
+		if (config == null) {
+			return fallback;
+		}
+		Object value = config.get(path);
+		return value instanceof Number number ? number.intValue() : fallback;
+	}
+
+	public static long readLong(Config config, String path, long fallback) {
+		if (config == null) {
+			return fallback;
+		}
+		Object value = config.get(path);
+		return value instanceof Number number ? number.longValue() : fallback;
+	}
+
+	public static String readString(Config config, String path, String fallback) {
+		if (config == null) {
+			return fallback;
+		}
+		Object value = config.get(path);
+		return value instanceof String str ? str : fallback;
+	}
+
+	private static boolean needsLegacyUpgrade(CommentedFileConfig config) {
+		Object general = config.get("general");
+		if (!(general instanceof Config table)) {
+			return false;
+		}
+		boolean looksLegacy = table.contains("basicFilters")
+			|| table.contains("ignoreCase")
+			|| table.contains("whitelistMode")
+			|| table.contains("filterLatestLog")
+			|| table.contains("skipMessagesWithStackTrace")
+			|| table.contains("activeProfile");
+		if (!looksLegacy) {
+			return false;
+		}
+		return !table.contains("hideStackContinuations")
+			|| !table.contains("protectStartupLogs")
+			|| !table.contains("enabled")
+			|| !table.contains("neverFilters")
+			|| !table.contains("modIdContainsFilters")
+			|| !table.contains("commandPermissionLevel");
+	}
+
+	private static void completeLegacyConfig(CommentedFileConfig config) {
+		sanitizeActiveProfile(config);
+		putIfMissing(config, "general.enabled", true);
+		putIfMissing(config, "general.hideStackContinuations", false);
+		putIfMissing(config, "general.filterSystemStreams", true);
+		putIfMissing(config, "general.allowFileCommands", true);
+		putIfMissing(config, "general.protectErrorLogs", false);
+		putIfMissing(config, "general.protectStartupLogs", false);
+		putIfMissing(config, "general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH);
+		putIfMissing(config, "general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST);
+		putIfMissing(config, "general.maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES);
+		putIfMissing(config, "general.regexMatchTimeoutMillis", FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS);
+		putIfMissing(config, "general.commandPermissionLevel", CommandAccess.DEFAULT_PERMISSION_LEVEL);
+		putIfMissing(config, "general.consoleCharset", "");
+		ensureEmptyList(config, "general.neverFilters");
+		ensureEmptyList(config, "general.modIdContainsFilters");
+		ensureEmptyList(config, "general.basicFilters");
+		ensureEmptyList(config, "general.regexFilters");
+		ensureEmptyList(config, "general.levelFilters");
+		ensureEmptyList(config, "general.threadFilters");
+		ensureEmptyList(config, "general.sourceFilters");
+		ensureEmptyList(config, "general.loggerFilters");
+		ensureEmptyList(config, "general.modIdFilters");
+		for (String profile : List.of(FilterProfiles.DEBUG, FilterProfiles.PRODUCTION)) {
+			ensureEmptyList(config, "profiles." + profile + ".basicFilters");
+			ensureEmptyList(config, "profiles." + profile + ".regexFilters");
+			ensureEmptyList(config, "profiles." + profile + ".levelFilters");
+			ensureEmptyList(config, "profiles." + profile + ".threadFilters");
+			ensureEmptyList(config, "profiles." + profile + ".sourceFilters");
+			ensureEmptyList(config, "profiles." + profile + ".loggerFilters");
+			ensureEmptyList(config, "profiles." + profile + ".modIdFilters");
+			ensureEmptyList(config, "profiles." + profile + ".neverFilters");
+			ensureEmptyList(config, "profiles." + profile + ".modIdContainsFilters");
+		}
+	}
+
+	private static void putIfMissing(CommentedFileConfig config, String path, Object value) {
+		if (!config.contains(path)) {
+			config.set(path, value);
+		}
+	}
+
+	private static void ensureEmptyList(CommentedFileConfig config, String path) {
+		if (!config.contains(path)) {
+			config.set(path, new ArrayList<String>());
+		}
 	}
 
 	public static String relativeConfigPathMessage() {

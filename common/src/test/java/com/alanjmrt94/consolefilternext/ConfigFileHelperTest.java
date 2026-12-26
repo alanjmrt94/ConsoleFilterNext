@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,10 +43,12 @@ class ConfigFileHelperTest {
 		Path target = configDir.resolve(FilterProfiles.CONFIG_FILE_NAME);
 		Files.writeString(target, "old");
 		Path incoming = configDir.resolve("incoming.toml");
-		Files.writeString(incoming, "new-config", StandardCharsets.UTF_8);
+		String imported = "[general]\nactiveProfile = \"default\"\n";
+		Files.writeString(incoming, imported, StandardCharsets.UTF_8);
 
 		ConfigFileHelper.importConfig(incoming, target);
-		assertEquals("new-config", Files.readString(target));
+		assertTrue(Files.readString(target).contains("activeProfile = \"default\""));
+		assertEquals("old", Files.readString(ConfigFileHelper.backupPath(target)));
 
 		Path outside = tempDir.resolve("outside.toml");
 		Files.writeString(outside, "nope");
@@ -63,9 +66,10 @@ class ConfigFileHelperTest {
 		ConfigFileHelper.exportConfigAnywhere(source, exported);
 		assertEquals("server-config", Files.readString(exported));
 
-		Files.writeString(exported, "imported-from-outside");
+		String imported = "[general]\nenabled = true\n";
+		Files.writeString(exported, imported);
 		ConfigFileHelper.importConfigAnywhere(exported, source);
-		assertEquals("imported-from-outside", Files.readString(source));
+		assertEquals(imported, Files.readString(source));
 	}
 
 	@Test
@@ -132,5 +136,70 @@ class ConfigFileHelperTest {
 		assertEquals(FilterProfiles.DEBUG, FilterProfiles.sanitize(FilterProfiles.DEBUG));
 		assertFalse(FilterProfiles.isKnown("foo"));
 		assertTrue(FilterProfiles.isKnown(FilterProfiles.PRODUCTION));
+	}
+
+	@Test
+	void rejectsGarbageImportAndKeepsCurrentConfig() throws IOException {
+		Path configDir = tempDir.resolve("config");
+		Files.createDirectories(configDir);
+		Path target = configDir.resolve(FilterProfiles.CONFIG_FILE_NAME);
+		Files.writeString(target, "[general]\nactiveProfile = \"default\"\n");
+		Path incoming = configDir.resolve("garbage.toml");
+		Files.writeString(incoming, "not a config");
+
+		assertThrows(IOException.class, () -> ConfigFileHelper.importConfig(incoming, target));
+		assertEquals("[general]\nactiveProfile = \"default\"\n", Files.readString(target));
+	}
+
+	@Test
+	void upgrades420ConfigWithoutLosingFilters() throws IOException {
+		Path configPath = tempDir.resolve(FilterProfiles.CONFIG_FILE_NAME);
+		Files.writeString(configPath, """
+			[general]
+			activeProfile = "default"
+			ignoreCase = false
+			whitelistMode = false
+			filterLatestLog = true
+			skipMessagesWithStackTrace = false
+			basicFilters = ["noise"]
+			regexFilters = []
+			levelFilters = []
+			threadFilters = []
+			sourceFilters = []
+			loggerFilters = []
+			modIdFilters = []
+			""");
+
+		assertTrue(ConfigFileHelper.upgradeLegacyConfigIfNeeded(configPath));
+		assertTrue(Files.exists(ConfigFileHelper.backupPath(configPath)));
+		assertTrue(Files.readString(ConfigFileHelper.backupPath(configPath)).contains("basicFilters = [\"noise\"]"));
+
+		CommentedFileConfig loaded = CommentedFileConfig.builder(configPath).build();
+		try {
+			loaded.load();
+			assertEquals(List.of("noise"), loaded.get("general.basicFilters"));
+			assertEquals(Boolean.FALSE, loaded.get("general.hideStackContinuations"));
+			assertEquals(Boolean.FALSE, loaded.get("general.protectStartupLogs"));
+			assertEquals(Boolean.TRUE, loaded.get("general.enabled"));
+			assertEquals(Boolean.TRUE, loaded.get("general.filterLatestLog"));
+		} finally {
+			loaded.close();
+		}
+
+		assertFalse(ConfigFileHelper.upgradeLegacyConfigIfNeeded(configPath));
+	}
+
+	@Test
+	void readBooleanIgnoresWrongTypes() {
+		CommentedFileConfig config = CommentedFileConfig.builder(tempDir.resolve("types.toml")).build();
+		try {
+			config.set("general.enabled", "true");
+			assertTrue(ConfigFileHelper.readBoolean(config, "general.enabled", true));
+			assertFalse(ConfigFileHelper.readBoolean(config, "general.enabled", false));
+			config.set("general.enabled", true);
+			assertTrue(ConfigFileHelper.readBoolean(config, "general.enabled", false));
+		} finally {
+			config.close();
+		}
 	}
 }

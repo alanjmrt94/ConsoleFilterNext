@@ -5,8 +5,17 @@ import java.util.regex.Pattern;
 
 public interface FilterEntry {
 
-	public static FilterEntry regex(Pattern pattern) {
-		return message -> pattern.matcher(message.getFullMessage()).find();
+	public static FilterEntry regex(final Pattern pattern) {
+		return regex(pattern, FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS);
+	}
+
+	public static FilterEntry regex(final Pattern pattern, final long timeoutMillis) {
+		return new FilterEntry() {
+			@Override
+			public boolean shouldFilter(LogMessage message) {
+				return TimedRegex.find(pattern, message.getFullMessage(), timeoutMillis);
+			}
+		};
 	}
 
 	public static FilterEntry regex(String regex, boolean ignoreCase) {

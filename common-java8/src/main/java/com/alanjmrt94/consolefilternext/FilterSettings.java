@@ -2,6 +2,7 @@ package com.alanjmrt94.consolefilternext;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 /**
@@ -10,8 +11,13 @@ import java.util.List;
 public final class FilterSettings {
 
 	public static final int DEFAULT_MAX_REGEX_LENGTH = 512;
+	public static final int MAX_MAX_REGEX_LENGTH = 4096;
 	public static final int DEFAULT_MAX_FILTERS_PER_LIST = 512;
-	public static final long DEFAULT_MAX_IMPORT_BYTES = 1048576L;
+	public static final int MAX_MAX_FILTERS_PER_LIST = 4096;
+	public static final long DEFAULT_MAX_IMPORT_BYTES = 1_048_576L;
+	public static final long MAX_MAX_IMPORT_BYTES = 16_777_216L;
+	public static final long DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS = 50L;
+	public static final long MAX_REGEX_MATCH_TIMEOUT_MILLIS = 5_000L;
 
 	public static final FilterSettings DEFAULTS = builder().build();
 
@@ -24,9 +30,13 @@ public final class FilterSettings {
 	private final boolean filterSystemStreams;
 	private final boolean allowFileCommands;
 	private final boolean protectErrorLogs;
+	private final boolean protectStartupLogs;
 	private final int maxRegexLength;
 	private final int maxFiltersPerList;
 	private final long maxImportBytes;
+	private final long regexMatchTimeoutMillis;
+	private final int commandPermissionLevel;
+	private final String consoleCharset;
 	private final List<String> neverFilters;
 	private final List<String> modIdContainsFilters;
 	private final String activeProfile;
@@ -41,16 +51,28 @@ public final class FilterSettings {
 		this.filterSystemStreams = builder.filterSystemStreams;
 		this.allowFileCommands = builder.allowFileCommands;
 		this.protectErrorLogs = builder.protectErrorLogs;
+		this.protectStartupLogs = builder.protectStartupLogs;
 		this.maxRegexLength = builder.maxRegexLength;
 		this.maxFiltersPerList = builder.maxFiltersPerList;
 		this.maxImportBytes = builder.maxImportBytes;
-		this.neverFilters = Collections.unmodifiableList(new ArrayList<String>(builder.neverFilters));
-		this.modIdContainsFilters = Collections.unmodifiableList(new ArrayList<String>(builder.modIdContainsFilters));
+		this.regexMatchTimeoutMillis = builder.regexMatchTimeoutMillis;
+		this.commandPermissionLevel = builder.commandPermissionLevel;
+		this.consoleCharset = builder.consoleCharset;
+		this.neverFilters = Collections.unmodifiableList(new ArrayList<>(builder.neverFilters));
+		this.modIdContainsFilters = Collections.unmodifiableList(new ArrayList<>(builder.modIdContainsFilters));
 		this.activeProfile = FilterProfiles.sanitize(builder.activeProfile);
 	}
 
 	public static Builder builder() {
 		return new Builder();
+	}
+
+	/**
+	 * Default de {@code filterLatestLog}: {@code true} en cliente, {@code false} en dedicated.
+	 * Un valor ya persistido en el TOML no se pisa.
+	 */
+	public static boolean defaultFilterLatestLog(boolean dedicatedServer) {
+		return !dedicatedServer;
 	}
 
 	public static FilterSettings legacy(
@@ -66,6 +88,24 @@ public final class FilterSettings {
 			.skipMessagesWithStackTrace(skipMessagesWithStackTrace)
 			.activeProfile(activeProfile)
 			.build();
+	}
+
+	public static List<String> mergeLists(List<String> general, List<String> profile) {
+		LinkedHashSet<String> merged = new LinkedHashSet<>();
+		addAll(merged, general);
+		addAll(merged, profile);
+		return new ArrayList<>(merged);
+	}
+
+	private static void addAll(LinkedHashSet<String> target, List<String> values) {
+		if (values == null) {
+			return;
+		}
+		for (String value : values) {
+			if (value != null && !value.isEmpty()) {
+				target.add(value);
+			}
+		}
 	}
 
 	public boolean enabled() {
@@ -104,6 +144,10 @@ public final class FilterSettings {
 		return protectErrorLogs;
 	}
 
+	public boolean protectStartupLogs() {
+		return protectStartupLogs;
+	}
+
 	public int maxRegexLength() {
 		return maxRegexLength;
 	}
@@ -114,6 +158,18 @@ public final class FilterSettings {
 
 	public long maxImportBytes() {
 		return maxImportBytes;
+	}
+
+	public long regexMatchTimeoutMillis() {
+		return regexMatchTimeoutMillis;
+	}
+
+	public int commandPermissionLevel() {
+		return commandPermissionLevel;
+	}
+
+	public String consoleCharset() {
+		return consoleCharset;
 	}
 
 	public List<String> neverFilters() {
@@ -138,11 +194,15 @@ public final class FilterSettings {
 		private boolean filterSystemStreams = true;
 		private boolean allowFileCommands = true;
 		private boolean protectErrorLogs;
+		private boolean protectStartupLogs = true;
 		private int maxRegexLength = DEFAULT_MAX_REGEX_LENGTH;
 		private int maxFiltersPerList = DEFAULT_MAX_FILTERS_PER_LIST;
 		private long maxImportBytes = DEFAULT_MAX_IMPORT_BYTES;
-		private List<String> neverFilters = Collections.emptyList();
-		private List<String> modIdContainsFilters = Collections.emptyList();
+		private long regexMatchTimeoutMillis = DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS;
+		private int commandPermissionLevel = CommandAccess.DEFAULT_PERMISSION_LEVEL;
+		private String consoleCharset = "";
+		private List<String> neverFilters = Collections.<String>emptyList();
+		private List<String> modIdContainsFilters = Collections.<String>emptyList();
 		private String activeProfile = FilterProfiles.DEFAULT;
 
 		public Builder enabled(boolean value) {
@@ -190,18 +250,38 @@ public final class FilterSettings {
 			return this;
 		}
 
+		public Builder protectStartupLogs(boolean value) {
+			this.protectStartupLogs = value;
+			return this;
+		}
+
 		public Builder maxRegexLength(int value) {
-			this.maxRegexLength = value > 0 ? value : DEFAULT_MAX_REGEX_LENGTH;
+			this.maxRegexLength = clampInt(value, DEFAULT_MAX_REGEX_LENGTH, MAX_MAX_REGEX_LENGTH);
 			return this;
 		}
 
 		public Builder maxFiltersPerList(int value) {
-			this.maxFiltersPerList = value > 0 ? value : DEFAULT_MAX_FILTERS_PER_LIST;
+			this.maxFiltersPerList = clampInt(value, DEFAULT_MAX_FILTERS_PER_LIST, MAX_MAX_FILTERS_PER_LIST);
 			return this;
 		}
 
 		public Builder maxImportBytes(long value) {
-			this.maxImportBytes = value > 0 ? value : DEFAULT_MAX_IMPORT_BYTES;
+			this.maxImportBytes = clampLong(value, DEFAULT_MAX_IMPORT_BYTES, MAX_MAX_IMPORT_BYTES);
+			return this;
+		}
+
+		public Builder regexMatchTimeoutMillis(long value) {
+			this.regexMatchTimeoutMillis = clampLong(value, DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS, MAX_REGEX_MATCH_TIMEOUT_MILLIS);
+			return this;
+		}
+
+		public Builder commandPermissionLevel(int value) {
+			this.commandPermissionLevel = CommandAccess.sanitizePermissionLevel(value);
+			return this;
+		}
+
+		public Builder consoleCharset(String value) {
+			this.consoleCharset = value != null ? value.trim() : "";
 			return this;
 		}
 
@@ -222,6 +302,20 @@ public final class FilterSettings {
 
 		public FilterSettings build() {
 			return new FilterSettings(this);
+		}
+
+		private static int clampInt(int value, int fallback, int max) {
+			if (value <= 0) {
+				return fallback;
+			}
+			return Math.min(value, max);
+		}
+
+		private static long clampLong(long value, long fallback, long max) {
+			if (value <= 0L) {
+				return fallback;
+			}
+			return Math.min(value, max);
 		}
 	}
 }

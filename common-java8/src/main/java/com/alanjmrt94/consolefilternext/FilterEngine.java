@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -15,6 +16,13 @@ import com.alanjmrt94.consolefilternext.filter.Log4jFilter;
  * Motor de evaluación de filtros independiente del loader.
  */
 public final class FilterEngine implements FilterConfigView {
+
+	private static final Logger LOGGER = Logger.getLogger("ConsoleFilterNext");
+	private static final String[] STARTUP_MARKERS = {
+		"Done (",
+		"Starting minecraft server",
+		"Loading properties"
+	};
 
 	private volatile Snapshot snapshot = Snapshot.EMPTY;
 	private final ConcurrentHashMap<String, Boolean> hideFollowingStack = new ConcurrentHashMap<String, Boolean>();
@@ -36,9 +44,11 @@ public final class FilterEngine implements FilterConfigView {
 	}
 
 	public void reload(FilterLists lists, FilterSettings settings) {
-		this.snapshot = Snapshot.build(lists, settings != null ? settings : FilterSettings.DEFAULTS);
+		FilterSettings safeSettings = settings != null ? settings : FilterSettings.DEFAULTS;
+		this.snapshot = Snapshot.build(lists, safeSettings);
 		hideFollowingStack.clear();
 		Log4jFilter.reapplyInstalled();
+		warnIfWhitelistMaySilence(safeSettings);
 	}
 
 	@Override
@@ -56,15 +66,12 @@ public final class FilterEngine implements FilterConfigView {
 
 	@Override
 	public FilterEvaluation evaluatePlain(String text) {
-		if (text == null || text.isEmpty()) {
-			Snapshot current = snapshot;
-			setHideFollowing(resolveThreadKey(null), false);
-			if (!current.enabled) {
-				return FilterEvaluation.passThrough();
-			}
-			return new FilterEvaluation(applyFilterMode(false, current.whitelistMode), null);
-		}
-		return evaluatePlainText(text);
+		return evaluatePlainText(text, true);
+	}
+
+	@Override
+	public FilterEvaluation evaluatePlainDryRun(String text) {
+		return evaluatePlainText(text, false);
 	}
 
 	public boolean shouldFilterPlain(String text) {
@@ -106,23 +113,38 @@ public final class FilterEngine implements FilterConfigView {
 		return new FilterEvaluation(filtered, matchType.orElse(null));
 	}
 
-	private FilterEvaluation evaluatePlainText(String text) {
+	private FilterEvaluation evaluatePlainText(String text, boolean mutateContinuation) {
 		Snapshot current = snapshot;
 		String threadKey = resolveThreadKey(null);
+		if (text == null || text.isEmpty()) {
+			if (mutateContinuation) {
+				setHideFollowing(threadKey, false);
+			}
+			if (!current.enabled) {
+				return FilterEvaluation.passThrough();
+			}
+			return new FilterEvaluation(applyFilterMode(false, current.whitelistMode), null);
+		}
 		boolean continuation = current.hideStackContinuations && StackTraceDetector.isContinuationLine(text);
 
 		if (!current.enabled) {
-			setHideFollowing(threadKey, false);
+			if (mutateContinuation) {
+				setHideFollowing(threadKey, false);
+			}
 			return FilterEvaluation.passThrough();
 		}
 
-		if (matchesNeverFilter(current, text)) {
-			setHideFollowing(threadKey, false);
+		if (matchesNeverFilter(current, text) || isStartupProtected(current, text)) {
+			if (mutateContinuation) {
+				setHideFollowing(threadKey, false);
+			}
 			return FilterEvaluation.passThrough();
 		}
 
 		if (current.skipMessagesWithStackTrace && StackTraceDetector.looksLikeStackTrace(text)) {
-			setHideFollowing(threadKey, false);
+			if (mutateContinuation) {
+				setHideFollowing(threadKey, false);
+			}
 			return FilterEvaluation.passThrough();
 		}
 
@@ -157,7 +179,7 @@ public final class FilterEngine implements FilterConfigView {
 
 		if (!matches) {
 			for (int i = 0; i < current.compiledRegexPatterns.size(); i++) {
-				if (current.compiledRegexPatterns.get(i).matcher(text).find()) {
+				if (TimedRegex.find(current.compiledRegexPatterns.get(i), text, current.regexMatchTimeoutMillis)) {
 					matches = true;
 					matchType = current.compiledRegexTypes.get(i);
 					break;
@@ -166,10 +188,12 @@ public final class FilterEngine implements FilterConfigView {
 		}
 
 		boolean filtered = applyFilterMode(matches, current.whitelistMode);
-		if (!continuation) {
-			setHideFollowing(threadKey, filtered);
-		} else if (!filtered) {
-			setHideFollowing(threadKey, false);
+		if (mutateContinuation) {
+			if (!continuation) {
+				setHideFollowing(threadKey, filtered);
+			} else if (!filtered) {
+				setHideFollowing(threadKey, false);
+			}
 		}
 		return new FilterEvaluation(filtered, matchType);
 	}
@@ -178,7 +202,30 @@ public final class FilterEngine implements FilterConfigView {
 		if (current.protectErrorLogs && isErrorLevel(message.getLevel())) {
 			return true;
 		}
+		if (isStartupProtected(current, text) || isStartupProtected(current, message.getFullMessage())) {
+			return true;
+		}
 		return matchesNeverFilter(current, text) || matchesNeverFilter(current, message.getFullMessage());
+	}
+
+	private static boolean isStartupProtected(Snapshot current, String text) {
+		if (!current.protectStartupLogs || text == null || text.isEmpty()) {
+			return false;
+		}
+		for (int i = 0; i < STARTUP_MARKERS.length; i++) {
+			if (text.contains(STARTUP_MARKERS[i])) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void warnIfWhitelistMaySilence(FilterSettings settings) {
+		if (settings.whitelistMode() && snapshot.filterList.isEmpty()) {
+			LOGGER.warning("whitelistMode is on and no filters are active; the console may show almost nothing.");
+		} else if (settings.whitelistMode() && !settings.protectErrorLogs() && settings.neverFilters().isEmpty()) {
+			LOGGER.warning("whitelistMode is on without neverFilters or protectErrorLogs; broad filters can silence the console.");
+		}
 	}
 
 	private static boolean isErrorLevel(String level) {
@@ -266,6 +313,16 @@ public final class FilterEngine implements FilterConfigView {
 		return snapshot.maxImportBytes;
 	}
 
+	@Override
+	public int getCommandPermissionLevel() {
+		return snapshot.commandPermissionLevel;
+	}
+
+	@Override
+	public String getConsoleCharset() {
+		return snapshot.consoleCharset;
+	}
+
 	public boolean isIgnoreCase() {
 		return snapshot.ignoreCase;
 	}
@@ -349,9 +406,13 @@ public final class FilterEngine implements FilterConfigView {
 		private final boolean filterSystemStreams;
 		private final boolean allowFileCommands;
 		private final boolean protectErrorLogs;
+		private final boolean protectStartupLogs;
 		private final int maxRegexLength;
 		private final int maxFiltersPerList;
 		private final long maxImportBytes;
+		private final long regexMatchTimeoutMillis;
+		private final int commandPermissionLevel;
+		private final String consoleCharset;
 		private final List<String> neverFilters;
 		private final String activeProfile;
 
@@ -374,9 +435,13 @@ public final class FilterEngine implements FilterConfigView {
 			this.filterSystemStreams = settings.filterSystemStreams();
 			this.allowFileCommands = settings.allowFileCommands();
 			this.protectErrorLogs = settings.protectErrorLogs();
+			this.protectStartupLogs = settings.protectStartupLogs();
 			this.maxRegexLength = settings.maxRegexLength();
 			this.maxFiltersPerList = settings.maxFiltersPerList();
 			this.maxImportBytes = settings.maxImportBytes();
+			this.regexMatchTimeoutMillis = settings.regexMatchTimeoutMillis();
+			this.commandPermissionLevel = settings.commandPermissionLevel();
+			this.consoleCharset = settings.consoleCharset();
 			this.neverFilters = settings.neverFilters();
 			this.activeProfile = settings.activeProfile();
 		}
@@ -387,6 +452,7 @@ public final class FilterEngine implements FilterConfigView {
 			boolean ignoreCase = safeSettings.ignoreCase();
 			int maxFilters = safeSettings.maxFiltersPerList();
 			int maxRegexLength = safeSettings.maxRegexLength();
+			long regexTimeout = safeSettings.regexMatchTimeoutMillis();
 			List<ActiveFilter> filterList = new ArrayList<ActiveFilter>();
 			List<Pattern> compiledRegexPatterns = new ArrayList<Pattern>();
 			List<FilterType> compiledRegexTypes = new ArrayList<FilterType>();
@@ -401,13 +467,14 @@ public final class FilterEngine implements FilterConfigView {
 
 			added = 0;
 			for (String entry : safeList(safeLists.regexFilters())) {
-				if (entry != null && !entry.isEmpty() && added < maxFilters && entry.length() <= maxRegexLength) {
+				if (entry != null && !entry.isEmpty() && added < maxFilters && entry.length() <= maxRegexLength
+						&& RegexValidator.isValid(entry, ignoreCase)) {
 					try {
 						int flags = ignoreCase ? Pattern.CASE_INSENSITIVE : 0;
 						Pattern pattern = Pattern.compile(entry, flags);
 						compiledRegexPatterns.add(pattern);
 						compiledRegexTypes.add(FilterType.REGEX);
-						filterList.add(new ActiveFilter(FilterType.REGEX, FilterEntry.regex(pattern)));
+						filterList.add(new ActiveFilter(FilterType.REGEX, FilterEntry.regex(pattern, regexTimeout)));
 						added++;
 					} catch (PatternSyntaxException ignored) {
 						// Expresión inválida en config; se omite

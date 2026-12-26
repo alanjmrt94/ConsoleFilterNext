@@ -45,7 +45,7 @@ public class JavaFilter implements Filter, CustomFilter {
 			record.getLoggerName(),
 			record.getMessage()
 		);
-		return !shouldFilter(logMessage);
+		return !host.recordAndShouldFilter(logMessage);
 	}
 
 	/**

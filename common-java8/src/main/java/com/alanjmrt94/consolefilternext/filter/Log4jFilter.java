@@ -49,19 +49,18 @@ public class Log4jFilter extends AbstractFilter implements CustomFilter {
 	public Result filter(LogEvent event) {
 		ensureAppendersMatchConfig();
 		String formatted = formattedMessage(event);
-		if (config.isSkipMessagesWithStackTrace()
-				&& (event.getThrown() != null || StackTraceDetector.looksLikeStackTrace(formatted))) {
-			return Result.NEUTRAL;
-		}
+		boolean stackTraceAttached = event.getThrown() != null
+			|| StackTraceDetector.looksLikeStackTrace(formatted);
 
 		LogMessage logMessage = new LogMessage(
 			event.getTimeMillis() + "",
 			event.getThreadName(),
 			event.getLevel() != null ? event.getLevel().name() : "",
 			event.getLoggerName(),
-			formatted
+			formatted,
+			stackTraceAttached
 		);
-		return shouldFilter(logMessage) ? Result.DENY : Result.NEUTRAL;
+		return host.recordAndShouldFilter(logMessage) ? Result.DENY : Result.NEUTRAL;
 	}
 
 	@Override

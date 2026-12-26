@@ -17,6 +17,14 @@ final class ConsoleCharset {
 	}
 
 	static Charset detect(OutputStream out) {
+		return detect(out, null);
+	}
+
+	static Charset detect(OutputStream out, String override) {
+		Charset forced = charsetFromName(override);
+		if (forced != null) {
+			return forced;
+		}
 		if (out instanceof PrintStream printStream) {
 			Charset fromStream = charsetOf(printStream);
 			if (fromStream != null) {
@@ -49,12 +57,15 @@ final class ConsoleCharset {
 	}
 
 	private static Charset charsetFromProperty(String key) {
-		String name = System.getProperty(key);
+		return charsetFromName(System.getProperty(key));
+	}
+
+	private static Charset charsetFromName(String name) {
 		if (name == null || name.isBlank()) {
 			return null;
 		}
 		try {
-			return Charset.forName(name);
+			return Charset.forName(name.trim());
 		} catch (IllegalCharsetNameException | UnsupportedCharsetException ignored) {
 			return null;
 		}

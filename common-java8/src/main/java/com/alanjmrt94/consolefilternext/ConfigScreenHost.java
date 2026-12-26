@@ -11,4 +11,11 @@ public interface ConfigScreenHost {
 	Optional<Path> getConfigPath();
 
 	boolean reloadConfigFromDisk();
+
+	default void resetStats() {
+	}
+
+	default long getFilteredCount() {
+		return 0L;
+	}
 }
