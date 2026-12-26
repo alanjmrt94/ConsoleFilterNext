@@ -24,7 +24,7 @@ Si el commit solo toca `platforms/{mc}/` o `versions/{mc}.properties`, `detect-c
 | `.release.local.example` | no | no | no | **sí** (plantilla) |
 | `.release.local` | no | no | no | **nunca** (secretos; ya está en `.gitignore`) |
 
-Smoke (`server-smoke.sh`): acepta EULA en `runs/{mc}/{loader}`, `platforms/runs/{mc}/{loader}` y `run/`. Éxito = `Done (` de esa corrida. No espera a que `runServer` salga solo; corta ante EULA, crash o `FAILED TO BIND TO PORT`. Borra logs viejos para no reutilizar un `Done` anterior. Avisos de primer arranque (`server.properties` ausente, OSHI/`SystemReport` en Forge 26.4.1) no son fallo si después aparece `Done (`.
+Smoke (`server-smoke.sh`): acepta EULA en `runs/{mc}/{loader}`, `platforms/runs/{mc}/{loader}` y `run/`. Éxito = `Done (` de esa corrida. Corre Gradle con `--console=plain` y el server Forge con `-Dterminal.jline=false -Dterminal.ansi=false` para que el log capturado no se llene de `>` ni de códigos ANSI. No espera a que `runServer` salga solo; corta ante EULA, crash o `FAILED TO BIND TO PORT`. Borra logs viejos para no reutilizar un `Done` anterior. Avisos de primer arranque (`server.properties` ausente, OSHI/`SystemReport` en Forge 26.4.1) no son fallo si después aparece `Done (`.
 
 `release.yml` y `publish-distribution.yml` construyen con `ci-build-publish-jars.sh` (`gradlew` / wrappers bajo `platforms/`) y reintentan fallos transitorios con `ci-retry-gradle.sh`. Los assets esperados son `*-forge.jar`, `*-fabric.jar` y `*-neoforge.jar` según la línea MC. En `workflow_dispatch`, el input `loader` (opcional) limita el build y la subida a esa celda.
 
@@ -96,6 +96,7 @@ Local, gitignored: `run.sh`, `clean.sh`, `matrix.sh`, `verify-audit-fixes.sh`, `
 ./run.sh                       # cliente 1.20.1 Forge (default; local, gitignored)
 ./run.sh --menu                # client / server / lint
 ./run.sh lint [check|fix|ci]   # atajo a ./scripts/lint.sh
+./run.sh format                # local, gitignored: igual que ./run.sh lint fix
 ./run.sh clean light           # logs, runs/smoke, bin/out de IDE; hard también borra build/.gradle
 ./run.sh 1.21.4 fabric         # o: ./run.sh mc1.21-fabric / ./run.sh --server …
 ./run.sh list

@@ -306,10 +306,13 @@ stop_smoke_server() {
 }
 
 set +e
+# Forge/JLine redibuja el prompt `>` y colorea el log; en un archivo eso inunda la captura.
+# terminal.jline=false cae al reader plano (sin prompt). No cierra stdin: EOF puede cortar el server.
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+${JAVA_TOOL_OPTIONS} }-Dterminal.jline=false -Dterminal.ansi=false"
 if [[ "${LOADER}" == "forge" ]]; then
-	setsid timeout --signal=INT "${SMOKE_TIMEOUT_SECONDS}" ./gradlew :forge:runServer --no-daemon >>"${LOG_FILE}" 2>&1 &
+	setsid timeout --signal=INT "${SMOKE_TIMEOUT_SECONDS}" ./gradlew :forge:runServer --no-daemon --console=plain >>"${LOG_FILE}" 2>&1 &
 else
-	setsid timeout --signal=INT "${SMOKE_TIMEOUT_SECONDS}" bash -c "cd '${ROOT}/${PROJECT_DIR}' && ./gradlew runServer --no-daemon" >>"${LOG_FILE}" 2>&1 &
+	setsid timeout --signal=INT "${SMOKE_TIMEOUT_SECONDS}" bash -c "cd '${ROOT}/${PROJECT_DIR}' && ./gradlew runServer --no-daemon --console=plain" >>"${LOG_FILE}" 2>&1 &
 fi
 SMOKE_PID=$!
 TIMED_OUT=0
