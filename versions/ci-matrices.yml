@@ -1,0 +1,69 @@
+# Celdas de los jobs matrix de .github/workflows/build.yml.
+# scripts/ci-detect-changes.sh filtra estas listas cuando el diff es de una MC.
+# Si agregás o sacás una fila en build.yml, actualizá también este archivo.
+
+build-1-20-minors:
+  - { mc: "1.20.2", loader: forge, java: 17 }
+  - { mc: "1.20.2", loader: fabric, java: 21 }
+  - { mc: "1.20.3", loader: forge, java: 17 }
+  - { mc: "1.20.3", loader: fabric, java: 21 }
+  - { mc: "1.20.4", loader: forge, java: 17 }
+  - { mc: "1.20.4", loader: fabric, java: 21 }
+  - { mc: "1.20.4", loader: neoforge, java: 17 }
+  - { mc: "1.20.5", loader: fabric, java: 21 }
+  - { mc: "1.20.6", loader: forge, java: 21 }
+  - { mc: "1.20.6", loader: fabric, java: 21 }
+  - { mc: "1.20.6", loader: neoforge, java: 21 }
+
+build-1-19:
+  - { mc: "1.19.2", loader: forge, java: 17 }
+  - { mc: "1.19.2", loader: fabric, java: 21 }
+  - { mc: "1.19.4", loader: forge, java: 17 }
+  - { mc: "1.19.4", loader: fabric, java: 21 }
+
+build-1-21-minors:
+  - { mc: "1.21.2", loader: fabric, java: 21 }
+  - { mc: "1.21.3", loader: forge, java: 21 }
+  - { mc: "1.21.3", loader: fabric, java: 21 }
+  - { mc: "1.21.3", loader: neoforge, java: 21 }
+  - { mc: "1.21.4", loader: forge, java: 21 }
+  - { mc: "1.21.4", loader: fabric, java: 21 }
+  - { mc: "1.21.4", loader: neoforge, java: 21 }
+  - { mc: "1.21.5", loader: forge, java: 21 }
+  - { mc: "1.21.5", loader: fabric, java: 21 }
+  - { mc: "1.21.5", loader: neoforge, java: 21 }
+  - { mc: "1.21.6", loader: forge, java: 21 }
+  - { mc: "1.21.6", loader: fabric, java: 21 }
+  - { mc: "1.21.7", loader: forge, java: 21 }
+  - { mc: "1.21.7", loader: fabric, java: 21 }
+  - { mc: "1.21.8", loader: forge, java: 21 }
+  - { mc: "1.21.8", loader: fabric, java: 21 }
+  - { mc: "1.21.8", loader: neoforge, java: 21 }
+  - { mc: "1.21.9", loader: forge, java: 21 }
+  - { mc: "1.21.9", loader: fabric, java: 21 }
+  - { mc: "1.21.10", loader: forge, java: 21 }
+  - { mc: "1.21.10", loader: fabric, java: 21 }
+  - { mc: "1.21.10", loader: neoforge, java: 21 }
+  - { mc: "1.21.11", loader: forge, java: 21 }
+  - { mc: "1.21.11", loader: fabric, java: 21 }
+  - { mc: "1.21.11", loader: neoforge, java: 21 }
+
+server-smoke-1-20-minors:
+  - { mc: "1.20.4", loader: forge, java: 17 }
+  - { mc: "1.20.4", loader: fabric, java: 21 }
+  - { mc: "1.20.4", loader: neoforge, java: 17 }
+  - { mc: "1.20.6", loader: forge, java: 21 }
+  - { mc: "1.20.6", loader: fabric, java: 21 }
+  - { mc: "1.20.6", loader: neoforge, java: 21 }
+
+server-smoke-1-19:
+  - { mc: "1.19.2", loader: forge, java: 17 }
+  - { mc: "1.19.4", loader: fabric, java: 21 }
+
+server-smoke-1-21-minors:
+  - { mc: "1.21.4", loader: forge, java: 21 }
+  - { mc: "1.21.4", loader: fabric, java: 21 }
+  - { mc: "1.21.4", loader: neoforge, java: 21 }
+  - { mc: "1.21.11", loader: forge, java: 21 }
+  - { mc: "1.21.11", loader: fabric, java: 21 }
+  - { mc: "1.21.11", loader: neoforge, java: 21 }

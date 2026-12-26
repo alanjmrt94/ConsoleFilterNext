@@ -1248,7 +1248,7 @@ PUBLICACIÓN DE RELEASES (opción 9 / publish + cut)
   Flujo recomendado:
     1) Push a master → Build CI verde
     2) ./scripts/release.sh cut   → tag (mod_version) + push
-    3) Actions: release.yml (GitHub) + publish-distribution.yml (Modrinth/CF + Discord)
+    3) Actions: release.yml (GitHub) + publish-distribution.yml (Modrinth/CF + Discord; 4.3+ un aviso por semver)
   Publish local completo: clean build → tag → GitHub → Modrinth → CurseForge → Discord
   Dry-run: ./scripts/release.sh publish --dry-run
            ./scripts/release.sh cut --dry-run

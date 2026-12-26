@@ -1677,7 +1677,7 @@ Con --loader / PUBLISH_LOADER solo esa celda (útil para republicar un JAR):
   • GitHub Release: assets de esa línea; un solo loader actualiza ese JAR sin borrar los demás
   • Modrinth: una versión por loader (version_number = TAG+loader)
   • CurseForge: un archivo por loader con gameVersions del loader correcto
-  • Discord: webhook del canal del mod (DISCORD_WEBHOOK_URL)
+  • Discord: webhook del canal del mod (DISCORD_WEBHOOK_URL). Hasta 4.2.x un aviso por tag; desde 4.3.0 un aviso por semver cuando están todos los GitHub Releases
   • Un solo loader no crea un GitHub Release nuevo: el tag tiene que existir, o usá --skip-github
 
 Configura tokens en scripts/.release.local (ver .release.local.example)

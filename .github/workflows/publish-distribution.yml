@@ -85,7 +85,7 @@ jobs:
           cache: gradle
 
       - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
+        run: sudo apt-get update && sudo apt-get install -y jq python3
 
       - name: Grant execute permission
         run: |
@@ -136,6 +136,7 @@ jobs:
           CURSEFORGE_PROJECT_SLUG: ${{ vars.CURSEFORGE_PROJECT_SLUG }}
           RELEASE_TYPE: ${{ vars.RELEASE_TYPE }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "${MODRINTH_TOKEN}" ] && [ -z "${CURSEFORGE_API_TOKEN}" ] && [ -z "${CURSEFORGE_AUTHOR_TOKEN}" ]; then
             echo "No distribution secrets configured; skipping Modrinth and CurseForge upload."

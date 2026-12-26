@@ -2,7 +2,9 @@
 
 ## Qué necesita el CI de GitHub
 
-**Build** (`push` / PR) ignora docs y listados de tienda (`paths-ignore` en `build.yml`): `*.md` / `*.txt`, imágenes, `assets/*.json` + `assets/gallery/**`, LICENSE, `.gitattributes`, `.editorconfig`, `.gitignore`, `/run.sh`. Un archivo nuevo bajo `assets/` que no matchee esos globs **sí** dispara Build. **Release / Publish / Discord** solo con tag o `workflow_dispatch` (no con commits de docs).
+**Build** (`push` / PR) ignora docs y listados de tienda (`paths-ignore` en `build.yml`): `*.md` / `*.txt`, imágenes, `assets/*.json` + `assets/gallery/**`, LICENSE, `.gitattributes`, `.editorconfig`, `.gitignore`, `/run.sh`, y también scripts/workflows de publish (`discord-notify.sh`, `publish-release.sh`, `release.sh`, `ci-build-publish-jars.sh`, `.release.local.example`, `release.yml`, `publish-distribution.yml`). Un archivo nuevo bajo `assets/` que no matchee esos globs **sí** dispara Build. **Release / Publish / Discord** solo con tag o `workflow_dispatch` (no con commits de docs).
+
+Si el commit solo toca `platforms/{mc}/` o `versions/{mc}.properties`, `detect-changes` corre lint y únicamente los build/smoke de esas líneas (las matrices 1.19 / 1.20-minors / 1.21-minors se filtran con `versions/ci-matrices.yml`). Cambios en `common/`, `common-java8/`, `legacy-common/`, `versions/matrix.yml`, scripts de CI o Gradle raíz siguen disparando la matriz completa.
 
 | Script | `build.yml` | `release.yml` | `publish-distribution.yml` | ¿Commitear? |
 |--------|:-----------:|:-------------:|:--------------------------:|:-----------:|
@@ -10,6 +12,7 @@
 | `release.sh` | no | no | sí (`publish`) | **sí** |
 | `publish-release.sh` | no | no | sí (incluido por `release.sh`) | **sí** |
 | `discord-notify.sh` | no | no | sí (vía `publish`) | **sí** |
+| `ci-detect-changes.sh` | **sí** (`detect-changes`) | no | no | **sí** |
 | `lint.sh` | **sí** (`lint`) | no | no | **sí** |
 | `ci-retry-gradle.sh` | sí (NeoForge, matrices 1.19/1.20/1.21, warm smoke) | sí (vía `cf_gradle` / celdas) | sí (vía `cf_gradle` / celdas) | **sí** |
 | `ci-build-publish-jars.sh` | no | sí (JARs del tag / `mc` + `loader` opcional) | sí (igual) | **sí** |
@@ -46,6 +49,8 @@ Reintenta `./gradlew` en una celda `platforms/{mc}/{loader}` (por defecto 3 inte
 # Actions (tag push):
 #   release.yml              → GitHub Release + JARs
 #   publish-distribution.yml → Modrinth + CurseForge + Discord webhook
+#   Discord 4.2.x: un aviso por tag {mc}-{semver}
+#   Discord 4.3+: un aviso por semver cuando existen todos los GitHub Releases
 ```
 
 ### Republicar sin mover tags (`workflow_dispatch`)
@@ -54,7 +59,7 @@ Si un tag ya se publicó con un workflow viejo (paths Forge incorrectos, loader 
 
 1. Merge/push a `master` con el workflow y el código correctos; esperá **Build** verde.
 2. Actions → **Release** → Run workflow → input `mc` (p. ej. `1.20.1`) — reconstruye JARs desde la rama actual y actualiza el GitHub Release del tag `{mc}-{semver}` (`allowUpdates` + `replacesArtifacts`). Input opcional `loader` (`forge`\|`fabric`\|`neoforge`): sube solo ese JAR con `--clobber` y **no** borra los otros assets. El release tiene que existir.
-3. Actions → **Publish distribution** → Run workflow → mismo `mc` — publica Modrinth/CurseForge/Discord desde la rama actual (lee `mod_version` de `versions/{mc}.properties` o `gradle.properties` para 1.20.1). Input opcional `loader` para republicar un solo JAR.
+3. Actions → **Publish distribution** → Run workflow → mismo `mc` — publica Modrinth/CurseForge desde la rama actual (lee `mod_version` de `versions/{mc}.properties` o `gradle.properties` para 1.20.1). Input opcional `loader` para republicar un solo JAR. Desde 4.3.0, `workflow_dispatch` no reenvía Discord.
 
 Líneas que suelen necesitar republicar tras el arreglo 4.2.0: `1.20.1`, `1.21.1`, `1.16.5`, `1.16.1`, `1.12.2`, `1.8.9`.
 
@@ -75,7 +80,8 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 ## Qué no quitar del repo
 
 - **`release.sh` + `publish-release.sh`**: necesarios para publicar a Modrinth/CurseForge en CI y en local.
-- **`discord-notify.sh`**: aviso al canal del mod tras publicar.
+- **`discord-notify.sh`**: aviso al canal del mod tras publicar. Hasta 4.2.x, un mensaje por tag. Desde 4.3.0, un mensaje por semver con el listado agrupado de MC y loaders.
+- **`ci-detect-changes.sh`**: acota Build a las líneas MC tocadas; si el diff es compartido, deja la matriz completa.
 - **`server-smoke.sh`**: necesario para el job de smoke en `build.yml`.
 - **`lint.sh`**: gate de CI + autofix local.
 - **`check-wrappers.sh`**: wrappers modernos por celda (lint CI).
@@ -102,4 +108,6 @@ Local, gitignored: `run.sh`, `clean.sh`, `matrix.sh`, `verify-audit-fixes.sh`, `
 ./scripts/release.sh publish --dry-run --skip-build
 PUBLISH_MC=1.20.1 ./scripts/release.sh publish --dry-run --skip-build --loader fabric --skip-github
 ./scripts/discord-notify.sh --dry-run 1.20.1-4.2.0
+./scripts/discord-notify.sh --dry-run 4.3.0
+CI_CHANGED_FILES='platforms/1.9.4/forge/build.gradle' ./scripts/ci-detect-changes.sh --print
 ```
