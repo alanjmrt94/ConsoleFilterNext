@@ -25,6 +25,7 @@ class FabricConsoleFilterConfigTest {
 		assertTrue(Files.exists(configPath));
 		assertEquals(FabricConsoleFilterConfig.PROFILE_DEFAULT, config.getEffectiveProfile());
 		assertEquals(0, config.filterCount());
+		assertTrue(config.isFilterLatestLog());
 
 		Files.writeString(configPath, """
 			[general]

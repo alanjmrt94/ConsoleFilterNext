@@ -129,6 +129,15 @@ public final class ConsoleFilterNeoForge implements FilterHost, ConfigScreenHost
 	}
 
 	@Override
+	public void resetStats() {
+		stats.reset();
+	}
+
+	@Override
+	public long getFilteredCount() {
+		return stats.getFilteredCount();
+	}
+
 	public FilterStats getStats() {
 		return stats;
 	}

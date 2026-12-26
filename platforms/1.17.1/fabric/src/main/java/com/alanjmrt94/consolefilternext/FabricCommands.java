@@ -31,13 +31,18 @@ final class FabricCommands {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> buildRoot(ConsoleFilterFabric mod) {
 		return Commands.literal("consolefilter")
-			.requires(source -> source.hasPermission(2))
+			.requires(source -> source.hasPermission(permissionLevel(source)))
 			.then(Commands.literal("reload")
 				.executes(ctx -> reload(ctx.getSource(), mod)))
 			.then(Commands.literal("list")
 				.executes(ctx -> list(ctx.getSource(), mod)))
 			.then(Commands.literal("status")
-				.executes(ctx -> status(ctx.getSource(), mod)))
+				.executes(ctx -> status(ctx.getSource(), mod))
+				.then(Commands.literal("reset")
+					.executes(ctx -> resetStatus(ctx.getSource(), mod))))
+			.then(Commands.literal("test")
+				.then(Commands.argument("text", StringArgumentType.greedyString())
+					.executes(ctx -> test(ctx.getSource(), mod, StringArgumentType.getString(ctx, "text")))))
 			.then(Commands.literal("export")
 				.then(Commands.argument("path", StringArgumentType.greedyString())
 					.executes(ctx -> export(ctx.getSource(), mod, StringArgumentType.getString(ctx, "path")))))
@@ -109,6 +114,10 @@ final class FabricCommands {
 	}
 
 	private static int export(CommandSourceStack source, ConsoleFilterFabric mod, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(new TextComponent("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		Optional<Path> configPath = mod.getConfigPath();
 		if (!configPath.isPresent()) {
 			source.sendFailure(new TextComponent("Config path is not available."));
@@ -130,6 +139,10 @@ final class FabricCommands {
 	}
 
 	private static int importConfig(CommandSourceStack source, ConsoleFilterFabric mod, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(new TextComponent("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		if (!mod.getConfigPath().isPresent()) {
 			source.sendFailure(new TextComponent("Config path is not available."));
 			return 0;
@@ -166,5 +179,37 @@ final class FabricCommands {
 			true
 		);
 		return 1;
+	}
+
+	private static int resetStatus(CommandSourceStack source, ConsoleFilterFabric mod) {
+		mod.getStats().reset();
+		source.sendSuccess(new TextComponent("Console Filter Next statistics reset."), false);
+		return 1;
+	}
+
+	private static int test(CommandSourceStack source, ConsoleFilterFabric mod, String sample) {
+		FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
+		String verdict = evaluation.filtered() ? "hidden" : "shown";
+		source.sendSuccess(new TextComponent("Test — " + verdict + ": " + sample), false);
+		return 1;
+	}
+
+	private static int permissionLevel(CommandSourceStack source) {
+		return CommandAccess.sanitizePermissionLevel(modPermission(source));
+	}
+
+	private static int modPermission(CommandSourceStack source) {
+		ConsoleFilterFabric mod = ConsoleFilterFabric.getInstance();
+		if (mod == null || mod.getConfig() == null) {
+			return CommandAccess.DEFAULT_PERMISSION_LEVEL;
+		}
+		return mod.getConfig().getCommandPermissionLevel();
+	}
+
+	private static boolean canUseFileCommands(CommandSourceStack source) {
+		Object entity = source.getEntity();
+		boolean entityPresent = entity != null;
+		boolean player = entityPresent && entity.getClass().getName().toLowerCase(java.util.Locale.ROOT).contains("player");
+		return CommandAccess.allowsFileCommands(player, entityPresent);
 	}
 }

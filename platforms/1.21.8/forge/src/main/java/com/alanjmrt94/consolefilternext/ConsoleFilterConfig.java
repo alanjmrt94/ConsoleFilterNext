@@ -7,6 +7,9 @@ import java.util.List;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+
 /**
  * Adaptador NightConfig/TOML → {@link FilterEngine} (mismo esquema que Forge/Fabric).
  */
@@ -20,8 +23,15 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 	private final FilterEngine engine = new FilterEngine();
 	private CommentedFileConfig fileConfig;
 	private String profileOverride;
+	private java.nio.file.Path configPath;
 
 	public void loadFrom(java.nio.file.Path configPath) {
+		this.configPath = configPath;
+		try {
+			ConfigFileHelper.upgradeLegacyConfigIfNeeded(configPath);
+		} catch (java.io.IOException exception) {
+			// Si el upgrade falla, se sigue con el archivo original.
+		}
 		fileConfig = CommentedFileConfig.builder(configPath)
 			.sync()
 			.autosave()
@@ -34,9 +44,17 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 	}
 
 	public void reloadFromDisk() {
+		if (configPath != null) {
+			try {
+				ConfigFileHelper.upgradeLegacyConfigIfNeeded(configPath);
+			} catch (java.io.IOException exception) {
+				// Si el upgrade falla, se recarga el archivo original.
+			}
+		}
 		if (fileConfig != null) {
 			fileConfig.load();
-			ConfigFileHelper.sanitizeActiveProfile(fileConfig);
+			ensureDefaults(fileConfig);
+			fileConfig.save();
 		}
 		profileOverride = null;
 		reloadEngine();
@@ -50,17 +68,21 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 				.enabled(getBoolean("general.enabled", true))
 				.ignoreCase(getBoolean("general.ignoreCase", false))
 				.whitelistMode(getBoolean("general.whitelistMode", false))
-				.filterLatestLog(getBoolean("general.filterLatestLog", true))
+				.filterLatestLog(getBoolean("general.filterLatestLog", defaultFilterLatestLog()))
 				.skipMessagesWithStackTrace(getBoolean("general.skipMessagesWithStackTrace", false))
 				.hideStackContinuations(getBoolean("general.hideStackContinuations", true))
 				.filterSystemStreams(getBoolean("general.filterSystemStreams", true))
 				.allowFileCommands(getBoolean("general.allowFileCommands", true))
 				.protectErrorLogs(getBoolean("general.protectErrorLogs", false))
+				.protectStartupLogs(getBoolean("general.protectStartupLogs", true))
 				.maxRegexLength(getInt("general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH))
 				.maxFiltersPerList(getInt("general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST))
 				.maxImportBytes(getLong("general.maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES))
-				.neverFilters(copyList(getStringList("general.neverFilters")))
-				.modIdContainsFilters(copyList(getStringList("general.modIdContainsFilters")))
+				.regexMatchTimeoutMillis(getLong("general.regexMatchTimeoutMillis", FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS))
+				.commandPermissionLevel(getInt("general.commandPermissionLevel", CommandAccess.DEFAULT_PERMISSION_LEVEL))
+				.consoleCharset(getString("general.consoleCharset", ""))
+				.neverFilters(FilterSettings.mergeLists(copyList(getStringList("general.neverFilters")), profileList("neverFilters")))
+				.modIdContainsFilters(FilterSettings.mergeLists(copyList(getStringList("general.modIdContainsFilters")), profileList("modIdContainsFilters")))
 				.activeProfile(getEffectiveProfile())
 				.build()
 		);
@@ -70,7 +92,7 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 		ConfigFileHelper.sanitizeActiveProfile(config);
 		config.set("general.ignoreCase", config.getOrElse("general.ignoreCase", false));
 		config.set("general.whitelistMode", config.getOrElse("general.whitelistMode", false));
-		config.set("general.filterLatestLog", config.getOrElse("general.filterLatestLog", true));
+		config.set("general.filterLatestLog", config.getOrElse("general.filterLatestLog", defaultFilterLatestLog()));
 		config.set("general.skipMessagesWithStackTrace", config.getOrElse("general.skipMessagesWithStackTrace", false));
 		config.set("general.enabled", config.getOrElse("general.enabled", true));
 		config.set("general.hideStackContinuations", config.getOrElse("general.hideStackContinuations", true));
@@ -80,6 +102,10 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 		config.set("general.maxRegexLength", config.getOrElse("general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH));
 		config.set("general.maxFiltersPerList", config.getOrElse("general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST));
 		config.set("general.maxImportBytes", config.getOrElse("general.maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES));
+		config.set("general.protectStartupLogs", config.getOrElse("general.protectStartupLogs", true));
+		config.set("general.regexMatchTimeoutMillis", config.getOrElse("general.regexMatchTimeoutMillis", FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS));
+		config.set("general.commandPermissionLevel", config.getOrElse("general.commandPermissionLevel", CommandAccess.DEFAULT_PERMISSION_LEVEL));
+		config.set("general.consoleCharset", config.getOrElse("general.consoleCharset", ""));
 		ensureList(config, "general.neverFilters");
 		ensureList(config, "general.modIdContainsFilters");
 		ensureList(config, "general.basicFilters");
@@ -97,6 +123,8 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 			ensureList(config, "profiles." + profile + ".sourceFilters");
 			ensureList(config, "profiles." + profile + ".loggerFilters");
 			ensureList(config, "profiles." + profile + ".modIdFilters");
+			ensureList(config, "profiles." + profile + ".neverFilters");
+			ensureList(config, "profiles." + profile + ".modIdContainsFilters");
 		}
 	}
 
@@ -144,18 +172,19 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 	}
 
 	private boolean getBoolean(String path, boolean fallback) {
-		Boolean value = fileConfig.get(path);
-		return value != null ? value : fallback;
+		return ConfigFileHelper.readBoolean(fileConfig, path, fallback);
 	}
 
 	private int getInt(String path, int fallback) {
-		Object value = fileConfig.get(path);
-		return value instanceof Number number ? number.intValue() : fallback;
+		return ConfigFileHelper.readInt(fileConfig, path, fallback);
+	}
+
+	private String getString(String path, String fallback) {
+		return ConfigFileHelper.readString(fileConfig, path, fallback);
 	}
 
 	private long getLong(String path, long fallback) {
-		Object value = fileConfig.get(path);
-		return value instanceof Number number ? number.longValue() : fallback;
+		return ConfigFileHelper.readLong(fileConfig, path, fallback);
 	}
 
 
@@ -172,6 +201,11 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 	@Override
 	public FilterEvaluation evaluatePlain(String text) {
 		return engine.evaluatePlain(text);
+	}
+
+	@Override
+	public FilterEvaluation evaluatePlainDryRun(String text) {
+		return engine.evaluatePlainDryRun(text);
 	}
 
 	@Override
@@ -203,6 +237,25 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 	public long getMaxImportBytes() {
 		return engine.getMaxImportBytes();
 	}
+
+	@Override
+	public int getCommandPermissionLevel() {
+		return engine.getCommandPermissionLevel();
+	}
+
+	@Override
+	public String getConsoleCharset() {
+		return engine.getConsoleCharset();
+	}
+
+	private List<String> profileList(String key) {
+		String profile = getEffectiveProfile();
+		if (FilterProfiles.DEFAULT.equals(profile)) {
+			return java.util.Collections.emptyList();
+		}
+		return copyList(getStringList("profiles." + profile + "." + key));
+	}
+
 
 	public boolean shouldFilterPlain(String text) {
 		return engine.shouldFilterPlain(text);
@@ -243,5 +296,13 @@ public final class ConsoleFilterConfig implements FilterConfigView {
 
 	public CommentedFileConfig getFileConfig() {
 		return fileConfig;
+	}
+
+	private static boolean defaultFilterLatestLog() {
+		try {
+			return FilterSettings.defaultFilterLatestLog(FMLEnvironment.dist == Dist.DEDICATED_SERVER);
+		} catch (Throwable ignored) {
+			return true;
+		}
 	}
 }

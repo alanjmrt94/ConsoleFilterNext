@@ -49,6 +49,13 @@ public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 
 		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::commonSetup);
 		FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onConfigEvent);
+		try {
+			ConfigFileHelper.upgradeLegacyConfigIfNeeded(
+				net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("consolefilternext-common.toml")
+			);
+		} catch (IOException exception) {
+			LOGGER.warn("No se pudo actualizar el config 4.2.0: {}", exception.getMessage());
+		}
 		ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, config.getSpec(), "consolefilternext-common.toml");
 	}
 
@@ -93,6 +100,13 @@ public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 	public boolean reloadConfigFromDisk() {
 		if (commonModConfig != null && commonModConfig.getConfigData() instanceof CommentedFileConfig) {
 			CommentedFileConfig fileConfig = (CommentedFileConfig) commonModConfig.getConfigData();
+			try {
+				ConfigFileHelper.upgradeLegacyConfigIfNeeded(
+					net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("consolefilternext-common.toml")
+				);
+			} catch (IOException exception) {
+				LOGGER.warn("No se pudo actualizar el config 4.2.0: {}", exception.getMessage());
+			}
 			fileConfig.load();
 			config.clearProfileOverride();
 			config.load();
@@ -166,6 +180,15 @@ public class ConsoleFilter implements FilterHost, ConfigScreenHost {
 	}
 
 	@Override
+	public void resetStats() {
+		stats.reset();
+	}
+
+	@Override
+	public long getFilteredCount() {
+		return stats.getFilteredCount();
+	}
+
 	public FilterStats getStats() {
 		return stats;
 	}

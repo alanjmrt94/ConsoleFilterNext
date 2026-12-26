@@ -33,12 +33,12 @@ final class ConsoleFilterCommand extends AbstractCommand {
 
 	@Override
 	public String getUsageTranslationKey(CommandSource source) {
-		return "/consolefilter <reload|list|status|profile|export|import>";
+		return "/consolefilter <reload|list|status|test|profile|export|import>";
 	}
 
 	@Override
 	public int getPermissionLevel() {
-		return 2;
+		return mod.getConfig().getCommandPermissionLevel();
 	}
 
 	@Override
@@ -69,6 +69,21 @@ final class ConsoleFilterCommand extends AbstractCommand {
 				Integer.valueOf(summary.modId()),
 				Integer.valueOf(summary.total())
 			)));
+			return;
+		}
+		if ("status".equals(action) && args.length > 1 && "reset".equalsIgnoreCase(args[1])) {
+			mod.getStats().reset();
+			source.sendMessage(new LiteralText("Console Filter Next statistics reset."));
+			return;
+		}
+		if ("test".equals(action)) {
+			if (args.length < 2) {
+				throw new CommandException("/consolefilter test <text>");
+			}
+			String sample = joinArgs(args, 1);
+			FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
+			String verdict = evaluation.filtered() ? "hidden" : "shown";
+			source.sendMessage(new LiteralText("Test — " + verdict + ": " + sample));
 			return;
 		}
 		if ("status".equals(action)) {
@@ -106,6 +121,9 @@ final class ConsoleFilterCommand extends AbstractCommand {
 			return;
 		}
 		if ("export".equals(action)) {
+			if (!allowsFileCommands(source)) {
+				throw new CommandException("Export/import is limited to players and the server console.");
+			}
 			if (args.length < 2) {
 				throw new CommandException("/consolefilter export <path>");
 			}
@@ -127,6 +145,9 @@ final class ConsoleFilterCommand extends AbstractCommand {
 			return;
 		}
 		if ("import".equals(action)) {
+			if (!allowsFileCommands(source)) {
+				throw new CommandException("Export/import is limited to players and the server console.");
+			}
 			if (args.length < 2) {
 				throw new CommandException("/consolefilter import <path>");
 			}
@@ -156,7 +177,10 @@ final class ConsoleFilterCommand extends AbstractCommand {
 	@Override
 	public List method_3276(CommandSource source, String[] args) {
 		if (args.length == 1) {
-			return method_2894(args, "reload", "list", "status", "profile", "export", "import");
+			return method_2894(args, "reload", "list", "status", "test", "profile", "export", "import");
+		}
+		if (args.length == 2 && "status".equalsIgnoreCase(args[0])) {
+			return getListOfStringsMatchingLastWord(args, "reset");
 		}
 		if (args.length == 2 && "profile".equalsIgnoreCase(args[0])) {
 			return method_2894(args, "default", "debug", "production");
@@ -181,5 +205,11 @@ final class ConsoleFilterCommand extends AbstractCommand {
 			builder.append(args[i]);
 		}
 		return builder.toString();
+	}
+
+	private static boolean allowsFileCommands(CommandSource source) {
+		Object entity = source.getCommandSourceEntity();
+		boolean player = entity != null && entity.getClass().getName().toLowerCase(Locale.ROOT).contains("player");
+		return CommandAccess.allowsFileCommands(player, entity != null);
 	}
 }

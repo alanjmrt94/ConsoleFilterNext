@@ -29,13 +29,18 @@ public class ConsoleFilterCommands {
 
 	private static LiteralArgumentBuilder<CommandSource> buildRoot() {
 		return Commands.literal("consolefilter")
-			.requires(source -> source.hasPermission(2))
+			.requires(source -> source.hasPermission(permissionLevel(source)))
 			.then(Commands.literal("reload")
 				.executes(ctx -> reload(ctx.getSource())))
 			.then(Commands.literal("list")
 				.executes(ctx -> list(ctx.getSource())))
 			.then(Commands.literal("status")
-				.executes(ctx -> status(ctx.getSource())))
+				.executes(ctx -> status(ctx.getSource()))
+				.then(Commands.literal("reset")
+					.executes(ctx -> resetStatus(ctx.getSource()))))
+			.then(Commands.literal("test")
+				.then(Commands.argument("text", StringArgumentType.greedyString())
+					.executes(ctx -> test(ctx.getSource(), StringArgumentType.getString(ctx, "text")))))
 			.then(Commands.literal("export")
 				.then(Commands.argument("path", StringArgumentType.greedyString())
 					.executes(ctx -> export(ctx.getSource(), StringArgumentType.getString(ctx, "path")))))
@@ -132,6 +137,10 @@ public class ConsoleFilterCommands {
 	}
 
 	private static int export(CommandSource source, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(text("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		ConsoleFilter mod = requireMod(source);
 		if (mod == null) {
 			return 0;
@@ -159,6 +168,10 @@ public class ConsoleFilterCommands {
 	}
 
 	private static int importConfig(CommandSource source, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(text("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		ConsoleFilter mod = requireMod(source);
 		if (mod == null) {
 			return 0;
@@ -201,5 +214,41 @@ public class ConsoleFilterCommands {
 		FilterSummary summary = mod.getConfig().getSummary();
 		source.sendSuccess(text("Active profile set to '" + summary.activeProfile() + "' (" + summary.total() + " filter(s), saved to TOML)."), true);
 		return 1;
+	}
+
+	private static int resetStatus(CommandSource source) {
+		ConsoleFilter mod = requireMod(source);
+		if (mod == null) {
+			return 0;
+		}
+		mod.getStats().reset();
+		source.sendSuccess(text("Console Filter Next statistics reset."), false);
+		return 1;
+	}
+
+	private static int test(CommandSource source, String sample) {
+		ConsoleFilter mod = requireMod(source);
+		if (mod == null) {
+			return 0;
+		}
+		FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
+		String verdict = evaluation.filtered() ? "hidden" : "shown";
+		source.sendSuccess(text("Test — " + verdict + ": " + sample), false);
+		return 1;
+	}
+
+	private static int permissionLevel(CommandSource source) {
+		ConsoleFilter mod = ConsoleFilter.getInstance();
+		if (mod == null || mod.getConfig() == null) {
+			return CommandAccess.DEFAULT_PERMISSION_LEVEL;
+		}
+		return mod.getConfig().getCommandPermissionLevel();
+	}
+
+	private static boolean canUseFileCommands(CommandSource source) {
+		Object entity = source.getEntity();
+		boolean entityPresent = entity != null;
+		boolean player = entityPresent && entity.getClass().getName().toLowerCase(java.util.Locale.ROOT).contains("player");
+		return CommandAccess.allowsFileCommands(player, entityPresent);
 	}
 }

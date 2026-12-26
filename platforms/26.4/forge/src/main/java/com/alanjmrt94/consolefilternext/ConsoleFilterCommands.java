@@ -29,13 +29,18 @@ public final class ConsoleFilterCommands {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> buildRoot() {
 		return Commands.literal("consolefilter")
-			.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+			.requires(Commands.hasPermission(CONFIGURED_PERMISSION))
 			.then(Commands.literal("reload")
 				.executes(ctx -> reload(ctx.getSource())))
 			.then(Commands.literal("list")
 				.executes(ctx -> list(ctx.getSource())))
 			.then(Commands.literal("status")
-				.executes(ctx -> status(ctx.getSource())))
+				.executes(ctx -> status(ctx.getSource()))
+				.then(Commands.literal("reset")
+					.executes(ctx -> resetStatus(ctx.getSource()))))
+			.then(Commands.literal("test")
+				.then(Commands.argument("text", StringArgument.greedyString())
+					.executes(ctx -> test(ctx.getSource(), StringArgument.getString(ctx, "text")))))
 			.then(Commands.literal("export")
 				.then(Commands.argument("path", StringArgument.greedyString())
 					.executes(ctx -> export(ctx.getSource(), StringArgument.getString(ctx, "path")))))
@@ -127,6 +132,10 @@ public final class ConsoleFilterCommands {
 	}
 
 	private static int export(CommandSourceStack source, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(Component.literal("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		ConsoleFilter mod = requireMod(source);
 		if (mod == null) {
 			return 0;
@@ -152,6 +161,10 @@ public final class ConsoleFilterCommands {
 	}
 
 	private static int importConfig(CommandSourceStack source, String pathString) {
+		if (!canUseFileCommands(source)) {
+			source.sendFailure(Component.literal("Export/import is limited to players and the server console."));
+			return 0;
+		}
 		ConsoleFilter mod = requireMod(source);
 		if (mod == null) {
 			return 0;
@@ -196,5 +209,64 @@ public final class ConsoleFilterCommands {
 			true
 		);
 		return 1;
+	}
+
+	private static int resetStatus(CommandSourceStack source) {
+		ConsoleFilter mod = requireMod(source);
+		if (mod == null) {
+			return 0;
+		}
+		mod.getStats().reset();
+		source.sendSuccess(() -> Component.literal("Console Filter Next statistics reset."), false);
+		return 1;
+	}
+
+	private static int test(CommandSourceStack source, String sample) {
+		ConsoleFilter mod = requireMod(source);
+		if (mod == null) {
+			return 0;
+		}
+		FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
+		String verdict = evaluation.filtered() ? "hidden" : "shown";
+		source.sendSuccess(() -> Component.literal("Test — " + verdict + ": " + sample), false);
+		return 1;
+	}
+
+	private static final net.minecraft.server.permissions.PermissionCheck CONFIGURED_PERMISSION =
+		new net.minecraft.server.permissions.PermissionCheck() {
+			@Override
+			public boolean check(net.minecraft.server.permissions.PermissionSet permissions) {
+				return permissionCheck(null).check(permissions);
+			}
+
+			@Override
+			public com.mojang.serialization.MapCodec<? extends net.minecraft.server.permissions.PermissionCheck> codec() {
+				return permissionCheck(null).codec();
+			}
+		};
+
+	private static net.minecraft.server.permissions.PermissionCheck permissionCheck(CommandSourceStack source) {
+		return switch (permissionLevel(source)) {
+			case 0 -> CommandPermissionLevels.LEVEL_ALL;
+			case 1 -> CommandPermissionLevels.LEVEL_MODERATORS;
+			case 3 -> CommandPermissionLevels.LEVEL_ADMINS;
+			case 4 -> CommandPermissionLevels.LEVEL_OWNERS;
+			default -> CommandPermissionLevels.LEVEL_GAMEMASTERS;
+		};
+	}
+
+	private static int permissionLevel(CommandSourceStack source) {
+		ConsoleFilter mod = ConsoleFilter.getInstance();
+		if (mod == null || mod.getConfig() == null) {
+			return CommandAccess.DEFAULT_PERMISSION_LEVEL;
+		}
+		return mod.getConfig().getCommandPermissionLevel();
+	}
+
+	private static boolean canUseFileCommands(CommandSourceStack source) {
+		Object entity = source.getEntity();
+		boolean entityPresent = entity != null;
+		boolean player = entityPresent && entity.getClass().getName().toLowerCase(java.util.Locale.ROOT).contains("player");
+		return CommandAccess.allowsFileCommands(player, entityPresent);
 	}
 }

@@ -132,6 +132,15 @@ public final class ConsoleFilter implements FilterHost, ConfigScreenHost {
 	}
 
 	@Override
+	public void resetStats() {
+		stats.reset();
+	}
+
+	@Override
+	public long getFilteredCount() {
+		return stats.getFilteredCount();
+	}
+
 	public FilterStats getStats() {
 		return stats;
 	}

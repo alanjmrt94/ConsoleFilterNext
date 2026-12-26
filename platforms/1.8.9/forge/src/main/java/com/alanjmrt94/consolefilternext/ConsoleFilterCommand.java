@@ -32,12 +32,12 @@ final class ConsoleFilterCommand extends CommandBase {
 
 	@Override
 	public String getCommandUsage(ICommandSender sender) {
-		return "/consolefilter <reload|list|status|profile|export|import>";
+		return "/consolefilter <reload|list|status|test|profile|export|import>";
 	}
 
 	@Override
 	public int getRequiredPermissionLevel() {
-		return 2;
+		return mod.getConfig().getCommandPermissionLevel();
 	}
 
 	@Override
@@ -68,6 +68,21 @@ final class ConsoleFilterCommand extends CommandBase {
 				Integer.valueOf(summary.modId()),
 				Integer.valueOf(summary.total())
 			)));
+			return;
+		}
+		if ("status".equals(action) && args.length > 1 && "reset".equalsIgnoreCase(args[1])) {
+			mod.getStats().reset();
+			sender.addChatMessage(new ChatComponentText("Console Filter Next statistics reset."));
+			return;
+		}
+		if ("test".equals(action)) {
+			if (args.length < 2) {
+				throw new CommandException("/consolefilter test <text>");
+			}
+			String sample = joinArgs(args, 1);
+			FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
+			String verdict = evaluation.filtered() ? "hidden" : "shown";
+			sender.addChatMessage(new ChatComponentText("Test — " + verdict + ": " + sample));
 			return;
 		}
 		if ("status".equals(action)) {
@@ -105,6 +120,9 @@ final class ConsoleFilterCommand extends CommandBase {
 			return;
 		}
 		if ("export".equals(action)) {
+			if (!allowsFileCommands(sender)) {
+				throw new CommandException("Export/import is limited to players and the server console.");
+			}
 			if (args.length < 2) {
 				throw new CommandException("/consolefilter export <path>");
 			}
@@ -126,6 +144,9 @@ final class ConsoleFilterCommand extends CommandBase {
 			return;
 		}
 		if ("import".equals(action)) {
+			if (!allowsFileCommands(sender)) {
+				throw new CommandException("Export/import is limited to players and the server console.");
+			}
 			if (args.length < 2) {
 				throw new CommandException("/consolefilter import <path>");
 			}
@@ -155,7 +176,10 @@ final class ConsoleFilterCommand extends CommandBase {
 	@Override
 	public List<String> addTabCompletionOptions(ICommandSender sender, String[] args, BlockPos pos) {
 		if (args.length == 1) {
-			return getListOfStringsMatchingLastWord(args, "reload", "list", "status", "profile", "export", "import");
+			return getListOfStringsMatchingLastWord(args, "reload", "list", "status", "test", "profile", "export", "import");
+		}
+		if (args.length == 2 && "status".equalsIgnoreCase(args[0])) {
+			return getListOfStringsMatchingLastWord(args, "reset");
 		}
 		if (args.length == 2 && "profile".equalsIgnoreCase(args[0])) {
 			return getListOfStringsMatchingLastWord(args, "default", "debug", "production");
@@ -172,5 +196,11 @@ final class ConsoleFilterCommand extends CommandBase {
 			builder.append(args[i]);
 		}
 		return builder.toString();
+	}
+
+	private static boolean allowsFileCommands(ICommandSender sender) {
+		Object entity = sender.getCommandSenderEntity();
+		boolean player = entity != null && entity.getClass().getName().toLowerCase(Locale.ROOT).contains("player");
+		return CommandAccess.allowsFileCommands(player, entity != null);
 	}
 }

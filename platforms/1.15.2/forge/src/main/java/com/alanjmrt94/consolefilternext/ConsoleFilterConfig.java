@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /**
  * Adaptador ForgeConfigSpec → {@link FilterEngine}.
@@ -30,6 +32,10 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	private ForgeConfigSpec.ConfigValue<Long> maxImportBytes;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> neverFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> modIdContainsFilters;
+	private ForgeConfigSpec.ConfigValue<Boolean> protectStartupLogs;
+	private ForgeConfigSpec.ConfigValue<Long> regexMatchTimeoutMillis;
+	private ForgeConfigSpec.ConfigValue<Integer> commandPermissionLevel;
+	private ForgeConfigSpec.ConfigValue<String> consoleCharset;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> basicFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> regexFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> levelFilters;
@@ -45,6 +51,8 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> debugSourceFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> debugLoggerFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> debugModIdFilters;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> debugNeverFilters;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> debugModIdContainsFilters;
 
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionBasicFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionRegexFilters;
@@ -53,10 +61,16 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionSourceFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionLoggerFilters;
 	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionModIdFilters;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionNeverFilters;
+	private ForgeConfigSpec.ConfigValue<List<? extends String>> productionModIdContainsFilters;
 
 	private ForgeConfigSpec spec;
 	private final FilterEngine engine = new FilterEngine();
 	private String profileOverride;
+
+	private static boolean defaultFilterLatestLog() {
+		return FilterSettings.defaultFilterLatestLog(FMLEnvironment.dist == Dist.DEDICATED_SERVER);
+	}
 
 	public void init() {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -76,8 +90,8 @@ public class ConsoleFilterConfig implements FilterConfigView {
 			.define("whitelistMode", false);
 
 		filterLatestLog = builder
-			.comment("When true, filters also apply to latest.log and other Log4j file appenders. When false, only console output is filtered.")
-			.define("filterLatestLog", true);
+			.comment("When true, filters also apply to latest.log and other Log4j file appenders. Default true on client, false on dedicated server. When false, only console output is filtered.")
+			.define("filterLatestLog", defaultFilterLatestLog());
 
 		skipMessagesWithStackTrace = builder
 			.comment("When true, messages with an attached exception/stack trace are never filtered.")
@@ -115,11 +129,27 @@ public class ConsoleFilterConfig implements FilterConfigView {
 			.comment("Maximum size in bytes of a file imported by command or editor.")
 			.defineInRange("maxImportBytes", FilterSettings.DEFAULT_MAX_IMPORT_BYTES, 1L, 16_777_216L);
 
+		protectStartupLogs = builder
+			.comment("When true, startup lines such as Done ( and Starting minecraft server are never hidden.")
+			.define("protectStartupLogs", true);
+
+		regexMatchTimeoutMillis = builder
+			.comment("Maximum milliseconds a regex match may run. A timeout leaves the line visible.")
+			.defineInRange("regexMatchTimeoutMillis", FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS, 1L, 5_000L);
+
+		commandPermissionLevel = builder
+			.comment("Permission level required for /consolefilter. Default 2.")
+			.defineInRange("commandPermissionLevel", CommandAccess.DEFAULT_PERMISSION_LEVEL, 0, 4);
+
+		consoleCharset = builder
+			.comment("Optional charset override for System.out/System.err. Empty uses PrintStream or stdout encoding.")
+			.define("consoleCharset", "");
+
 		neverFilters = defineFilterList(builder, "neverFilters",
 			"Messages containing any of these strings are never hidden.");
 
 		modIdContainsFilters = defineFilterList(builder, "modIdContainsFilters",
-			"Debug: hide messages whose logger/source contains any of these fragments.");
+			"Hide messages whose logger/source contains any of these fragments.");
 
 		basicFilters = defineFilterList(builder, "basicFilters",
 			"Any console messages containing any of these strings will be hidden (unless whitelistMode is enabled).");
@@ -148,6 +178,8 @@ public class ConsoleFilterConfig implements FilterConfigView {
 		debugSourceFilters = defineFilterList(builder, "sourceFilters", "Debug profile source filters.");
 		debugLoggerFilters = defineFilterList(builder, "loggerFilters", "Debug profile logger filters.");
 		debugModIdFilters = defineFilterList(builder, "modIdFilters", "Debug profile mod id filters.");
+		debugNeverFilters = defineFilterList(builder, "neverFilters", "Debug profile never filters. Merged with general.neverFilters.");
+		debugModIdContainsFilters = defineFilterList(builder, "modIdContainsFilters", "Debug profile mod id contains filters. Merged with general.modIdContainsFilters.");
 		builder.pop();
 
 		builder.push(PROFILE_PRODUCTION);
@@ -158,6 +190,8 @@ public class ConsoleFilterConfig implements FilterConfigView {
 		productionSourceFilters = defineFilterList(builder, "sourceFilters", "Production profile source filters.");
 		productionLoggerFilters = defineFilterList(builder, "loggerFilters", "Production profile logger filters.");
 		productionModIdFilters = defineFilterList(builder, "modIdFilters", "Production profile mod id filters.");
+		productionNeverFilters = defineFilterList(builder, "neverFilters", "Production profile never filters. Merged with general.neverFilters.");
+		productionModIdContainsFilters = defineFilterList(builder, "modIdContainsFilters", "Production profile mod id contains filters. Merged with general.modIdContainsFilters.");
 		builder.pop();
 
 		builder.pop();
@@ -167,7 +201,7 @@ public class ConsoleFilterConfig implements FilterConfigView {
 
 	private static ForgeConfigSpec.ConfigValue<List<? extends String>> defineFilterList(
 			ForgeConfigSpec.Builder builder, String name, String comment) {
-		return builder.comment(comment).defineList(name, Collections.emptyList(), obj -> true);
+		return builder.comment(comment).defineList(name, Collections.emptyList(), obj -> obj instanceof String);
 	}
 
 	public void load() {
@@ -185,11 +219,15 @@ public class ConsoleFilterConfig implements FilterConfigView {
 				.filterSystemStreams(filterSystemStreams.get())
 				.allowFileCommands(allowFileCommands.get())
 				.protectErrorLogs(protectErrorLogs.get())
+				.protectStartupLogs(protectStartupLogs.get())
 				.maxRegexLength(maxRegexLength.get())
 				.maxFiltersPerList(maxFiltersPerList.get())
 				.maxImportBytes(maxImportBytes.get())
-				.neverFilters(copyList(neverFilters.get()))
-				.modIdContainsFilters(copyList(modIdContainsFilters.get()))
+				.regexMatchTimeoutMillis(regexMatchTimeoutMillis.get())
+				.commandPermissionLevel(commandPermissionLevel.get())
+				.consoleCharset(consoleCharset.get())
+				.neverFilters(FilterSettings.mergeLists(copyList(neverFilters.get()), profileNeverFilters()))
+				.modIdContainsFilters(FilterSettings.mergeLists(copyList(modIdContainsFilters.get()), profileModIdContainsFilters()))
 				.activeProfile(getEffectiveProfile())
 				.build()
 		);
@@ -233,9 +271,12 @@ public class ConsoleFilterConfig implements FilterConfigView {
 
 	private static List<String> copyList(List<? extends String> values) {
 		List<String> copy = new ArrayList<>();
-		for (String value : values) {
-			if (value != null) {
-				copy.add(value);
+		if (values == null) {
+			return copy;
+		}
+		for (Object value : values) {
+			if (value instanceof String) {
+				copy.add((String) value);
 			}
 		}
 		return copy;
@@ -254,6 +295,11 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	@Override
 	public FilterEvaluation evaluatePlain(String text) {
 		return engine.evaluatePlain(text);
+	}
+
+	@Override
+	public FilterEvaluation evaluatePlainDryRun(String text) {
+		return engine.evaluatePlainDryRun(text);
 	}
 
 	public boolean shouldFilterPlain(String text) {
@@ -337,6 +383,39 @@ public class ConsoleFilterConfig implements FilterConfigView {
 	public long getMaxImportBytes() {
 		return engine.getMaxImportBytes();
 	}
+
+	@Override
+	public int getCommandPermissionLevel() {
+		return engine.getCommandPermissionLevel();
+	}
+
+	@Override
+	public String getConsoleCharset() {
+		return engine.getConsoleCharset();
+	}
+
+	private List<String> profileNeverFilters() {
+		String profile = getEffectiveProfile();
+		if (FilterProfiles.DEBUG.equals(profile)) {
+			return copyList(debugNeverFilters.get());
+		}
+		if (FilterProfiles.PRODUCTION.equals(profile)) {
+			return copyList(productionNeverFilters.get());
+		}
+		return java.util.Collections.emptyList();
+	}
+
+	private List<String> profileModIdContainsFilters() {
+		String profile = getEffectiveProfile();
+		if (FilterProfiles.DEBUG.equals(profile)) {
+			return copyList(debugModIdContainsFilters.get());
+		}
+		if (FilterProfiles.PRODUCTION.equals(profile)) {
+			return copyList(productionModIdContainsFilters.get());
+		}
+		return java.util.Collections.emptyList();
+	}
+
 
 	public int countNonEmpty(List<? extends String> values) {
 		return FilterEngine.countNonEmpty(values);

@@ -119,6 +119,15 @@ public final class ConsoleFilterFabric implements ModInitializer, FilterHost, Co
 	}
 
 	@Override
+	public void resetStats() {
+		stats.reset();
+	}
+
+	@Override
+	public long getFilteredCount() {
+		return stats.getFilteredCount();
+	}
+
 	public FilterStats getStats() {
 		return stats;
 	}
