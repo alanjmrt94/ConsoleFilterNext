@@ -8,6 +8,7 @@ import java.util.List;
 import com.alanjmrt94.consolefilternext.ConfigFileHelper;
 import com.alanjmrt94.consolefilternext.ConfigPreset;
 import com.alanjmrt94.consolefilternext.FilterProfiles;
+import com.alanjmrt94.consolefilternext.FilterSettings;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 
 public class ConfigEditorModel {
@@ -21,11 +22,14 @@ public class ConfigEditorModel {
 		"threadFilters",
 		"sourceFilters",
 		"loggerFilters",
-		"modIdFilters"
+		"modIdFilters",
+		"modIdContainsFilters",
+		"neverFilters"
 	);
 
 	private final CommentedFileConfig fileConfig;
 	private String editingProfile = FilterProfiles.DEFAULT;
+	private String profileNotice = "";
 
 	public ConfigEditorModel(CommentedFileConfig fileConfig) {
 		this.fileConfig = fileConfig;
@@ -39,7 +43,19 @@ public class ConfigEditorModel {
 	public static ConfigEditorModel load(Path configPath) {
 		CommentedFileConfig config = CommentedFileConfig.builder(configPath).sync().build();
 		config.load();
-		return new ConfigEditorModel(config);
+		Object raw = config.get("general.activeProfile");
+		String configured = raw == null ? null : String.valueOf(raw);
+		ConfigFileHelper.sanitizeActiveProfile(config);
+		ConfigEditorModel model = new ConfigEditorModel(config);
+		if (configured != null && !configured.equals(FilterProfiles.sanitize(configured))) {
+			config.save();
+			model.profileNotice = ConfigFileHelper.unknownProfileNotice(configured);
+		}
+		return model;
+	}
+
+	public String getProfileNotice() {
+		return profileNotice;
 	}
 
 	public void applyPreset(ConfigPreset preset, Path configPath) throws IOException {
@@ -49,14 +65,22 @@ public class ConfigEditorModel {
 	}
 
 	public void importFrom(Path sourcePath, Path configPath) throws IOException {
-		ConfigFileHelper.importConfig(sourcePath, configPath);
+		if (isAllowFileCommands() && sourcePath.isAbsolute()) {
+			ConfigFileHelper.importConfigAnywhere(sourcePath, configPath, getMaxImportBytes());
+		} else {
+			ConfigFileHelper.importConfig(sourcePath, configPath, getMaxImportBytes());
+		}
 		fileConfig.load();
 		editingProfile = getActiveProfile();
 	}
 
 	public void exportTo(Path targetPath, Path configPath) throws IOException {
 		save(configPath);
-		ConfigFileHelper.exportConfig(configPath, targetPath);
+		if (isAllowFileCommands() && targetPath.isAbsolute()) {
+			ConfigFileHelper.exportConfigAnywhere(configPath, targetPath);
+		} else {
+			ConfigFileHelper.exportConfig(configPath, targetPath);
+		}
 	}
 
 	public String getEditingProfile() {
@@ -112,8 +136,49 @@ public class ConfigEditorModel {
 		fileConfig.set("general.skipMessagesWithStackTrace", value);
 	}
 
+	public boolean isEnabled() {
+		return getBoolean("general.enabled", true);
+	}
+
+	public void setEnabled(boolean value) {
+		fileConfig.set("general.enabled", value);
+	}
+
+	public boolean isHideStackContinuations() {
+		return getBoolean("general.hideStackContinuations", true);
+	}
+
+	public void setHideStackContinuations(boolean value) {
+		fileConfig.set("general.hideStackContinuations", value);
+	}
+
+	public boolean isFilterSystemStreams() {
+		return getBoolean("general.filterSystemStreams", true);
+	}
+
+	public void setFilterSystemStreams(boolean value) {
+		fileConfig.set("general.filterSystemStreams", value);
+	}
+
+	public boolean isAllowFileCommands() {
+		return getBoolean("general.allowFileCommands", true);
+	}
+
+	public void setAllowFileCommands(boolean value) {
+		fileConfig.set("general.allowFileCommands", value);
+	}
+
+	public boolean isProtectErrorLogs() {
+		return getBoolean("general.protectErrorLogs", false);
+	}
+
+	public void setProtectErrorLogs(boolean value) {
+		fileConfig.set("general.protectErrorLogs", value);
+	}
+
+
 	public String getActiveProfile() {
-		return getString("general.activeProfile", FilterProfiles.DEFAULT);
+		return FilterProfiles.sanitize(getString("general.activeProfile", FilterProfiles.DEFAULT));
 	}
 
 	public void setActiveProfile(String profile) {
@@ -141,7 +206,7 @@ public class ConfigEditorModel {
 	}
 
 	public static String resolveListPath(String profile, String listKey) {
-		if (FilterProfiles.DEFAULT.equals(profile)) {
+		if ("neverFilters".equals(listKey) || "modIdContainsFilters".equals(listKey) || FilterProfiles.DEFAULT.equals(profile)) {
 			return "general." + listKey;
 		}
 		return "profiles." + profile + "." + listKey;
@@ -156,12 +221,20 @@ public class ConfigEditorModel {
 			case "sourceFilters" -> "Source filters";
 			case "loggerFilters" -> "Logger filters";
 			case "modIdFilters" -> "Mod id filters";
+			case "modIdContainsFilters" -> "Mod id contains (debug)";
+			case "neverFilters" -> "Never filters";
 			default -> listKey;
 		};
 	}
 
 	public static boolean isRegexList(String listKey) {
 		return "regexFilters".equals(listKey);
+	}
+
+
+	private long getMaxImportBytes() {
+		Object value = fileConfig.get("general.maxImportBytes");
+		return value instanceof Number number ? number.longValue() : FilterSettings.DEFAULT_MAX_IMPORT_BYTES;
 	}
 
 	private boolean getBoolean(String path, boolean defaultValue) {

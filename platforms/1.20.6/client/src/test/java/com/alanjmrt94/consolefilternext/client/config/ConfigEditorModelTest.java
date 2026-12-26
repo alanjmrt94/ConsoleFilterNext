@@ -71,5 +71,7 @@ class ConfigEditorModelTest {
 	void profileListPathsResolveCorrectly() {
 		assertEquals("general.basicFilters", ConfigEditorModel.resolveListPath("default", "basicFilters"));
 		assertEquals("profiles.debug.basicFilters", ConfigEditorModel.resolveListPath("debug", "basicFilters"));
+		assertEquals("general.neverFilters", ConfigEditorModel.resolveListPath("debug", "neverFilters"));
+		assertEquals("general.modIdContainsFilters", ConfigEditorModel.resolveListPath("debug", "modIdContainsFilters"));
 	}
 }

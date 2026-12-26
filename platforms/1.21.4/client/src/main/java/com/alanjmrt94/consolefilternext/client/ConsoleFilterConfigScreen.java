@@ -75,6 +75,17 @@ public class ConsoleFilterConfigScreen extends Screen {
 
 		addToggle(left, y, buttonWidth, "filterLatestLog", model::isFilterLatestLog, model::setFilterLatestLog);
 		addToggle(right, y, buttonWidth, "skipStackTrace", model::isSkipMessagesWithStackTrace, model::setSkipMessagesWithStackTrace);
+		y += 24;
+
+		addToggle(left, y, buttonWidth, "enabled", model::isEnabled, model::setEnabled);
+		addToggle(right, y, buttonWidth, "allowFileCommands", model::isAllowFileCommands, model::setAllowFileCommands);
+		y += 24;
+
+		addToggle(left, y, buttonWidth, "filterSystemStreams", model::isFilterSystemStreams, model::setFilterSystemStreams);
+		addToggle(right, y, buttonWidth, "hideStackContinuations", model::isHideStackContinuations, model::setHideStackContinuations);
+		y += 24;
+
+		addToggle(left, y, buttonWidth, "protectErrorLogs", model::isProtectErrorLogs, model::setProtectErrorLogs);
 		y += 28;
 
 		for (String listKey : ConfigEditorModel.FILTER_LIST_KEYS) {
@@ -172,6 +183,9 @@ public class ConsoleFilterConfigScreen extends Screen {
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		renderBackground(graphics, mouseX, mouseY, partialTick);
 		graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFF);
+		if (!model.getProfileNotice().isEmpty()) {
+			graphics.drawCenteredString(font, model.getProfileNotice(), width / 2, height - 56, 0xFFAA00);
+		}
 		graphics.drawString(font, "File: " + configPath.getFileName(), 20, height - 44, 0x888888);
 		super.render(graphics, mouseX, mouseY, partialTick);
 	}

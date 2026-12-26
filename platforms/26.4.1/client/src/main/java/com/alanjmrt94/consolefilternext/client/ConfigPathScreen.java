@@ -73,7 +73,7 @@ public class ConfigPathScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		extractBackground(graphics);
 		graphics.centeredText(font, title, width / 2, height / 2 - 36, 0xFFFFFF);
-		graphics.centeredText(font, "Relative to game directory", width / 2, height / 2 - 22, 0xAAAAAA);
+		graphics.centeredText(font, model.isAllowFileCommands() ? "Absolute path allowed" : "Relative to config directory", width / 2, height / 2 - 22, 0xAAAAAA);
 		if (!statusMessage.isEmpty()) {
 			graphics.centeredText(font, statusMessage, width / 2, height / 2 + 56, 0xFF5555);
 		}
