@@ -4,7 +4,7 @@
 
 **Build** (`push` / PR) ignora docs y listados de tienda (`paths-ignore` en `build.yml`): `*.md` / `*.txt`, imágenes, `assets/*.json` + `assets/gallery/**`, LICENSE, `.gitattributes`, `.editorconfig`, `.gitignore`, `/run.sh`, y también scripts/workflows de publish (`discord-notify.sh`, `publish-release.sh`, `release.sh`, `ci-build-publish-jars.sh`, `.release.local.example`, `release.yml`, `publish-distribution.yml`). Un archivo nuevo bajo `assets/` que no matchee esos globs **sí** dispara Build. **Release / Publish / Discord** solo con tag o `workflow_dispatch` (no con commits de docs).
 
-Si el commit solo toca `platforms/{mc}/` o `versions/{mc}.properties`, `detect-changes` corre lint y únicamente los build/smoke de esas líneas (las matrices 1.19 / 1.20-minors / 1.21-minors se filtran con `versions/ci-matrices.yml`). Cambios en `common/`, `common-java8/`, `legacy-common/`, `versions/matrix.yml`, scripts de CI o Gradle raíz siguen disparando la matriz completa.
+Si el commit solo toca `platforms/{mc}/` o `versions/{mc}.properties`, `detect-changes` corre lint y únicamente los build/smoke de esas líneas (las matrices 1.19 / 1.20-minors / 1.21-minors se filtran con `versions/ci-matrices.yml`). Scripts de lint no relanzan la matriz. Cambios en `common/`, `common-java8/`, `legacy-common/`, `versions/matrix.yml`, `build.yml`, `ci-retry-gradle.sh`, `server-smoke.sh`, `ci-detect-changes.sh` o Gradle raíz siguen disparando la matriz completa.
 
 | Script | `build.yml` | `release.yml` | `publish-distribution.yml` | ¿Commitear? |
 |--------|:-----------:|:-------------:|:--------------------------:|:-----------:|
@@ -14,7 +14,7 @@ Si el commit solo toca `platforms/{mc}/` o `versions/{mc}.properties`, `detect-c
 | `discord-notify.sh` | no | no | sí (vía `publish`) | **sí** |
 | `ci-detect-changes.sh` | **sí** (`detect-changes`) | no | no | **sí** |
 | `lint.sh` | **sí** (`lint`) | no | no | **sí** |
-| `ci-retry-gradle.sh` | sí (NeoForge, matrices 1.19/1.20/1.21, warm smoke) | sí (vía `cf_gradle` / celdas) | sí (vía `cf_gradle` / celdas) | **sí** |
+| `ci-retry-gradle.sh` | sí (lint + todos los Gradle de build/warm/setup) | sí (vía `cf_gradle` / celdas) | sí (vía `cf_gradle` / celdas) | **sí** |
 | `ci-build-publish-jars.sh` | no | sí (JARs del tag / `mc` + `loader` opcional) | sí (igual) | **sí** |
 | `check-client-drift.sh` | sí (vía `lint.sh ci`) | no | no | **sí** |
 | `check-legacy-command-apis.sh` | sí (vía `lint.sh ci`) | no | no | **sí** |
@@ -86,7 +86,7 @@ Webhook: Edit channel del mod → Integrations → Webhooks → Copy URL → sec
 
 - **`release.sh` + `publish-release.sh`**: necesarios para publicar a Modrinth/CurseForge en CI y en local.
 - **`discord-notify.sh`**: aviso al canal del mod tras publicar. Hasta 4.2.x, un mensaje por tag. Desde 4.3.0, un mensaje por semver con el listado agrupado de MC y loaders.
-- **`ci-detect-changes.sh`**: acota Build a las líneas MC tocadas; si el diff es compartido, deja la matriz completa.
+- **`ci-detect-changes.sh`**: acota Build a las líneas MC tocadas. Scripts de lint (`lint.sh`, `check-*.sh`) no relanzan la matriz; `common/`, `matrix.yml`, `build.yml`, `ci-retry-gradle.sh`, `server-smoke.sh` o `ci-detect-changes.sh` sí dejan la matriz completa.
 - **`server-smoke.sh`**: necesario para el job de smoke en `build.yml`.
 - **`lint.sh`**: gate de CI + autofix local.
 - **`check-wrappers.sh`**: wrappers modernos por celda (lint CI).

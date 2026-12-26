@@ -76,7 +76,7 @@ stage_one() {
 BUILT=0
 build_forge_root() {
 	want_loader forge || return 0
-	./gradlew clean :common:build :forge:build --no-daemon
+	./scripts/ci-retry-gradle.sh . clean :common:build :forge:build --no-daemon
 	stage_one 'platforms/1.20.1/forge/build/libs/consolefilternext-*-forge.jar'
 	BUILT=$((BUILT + 1))
 }

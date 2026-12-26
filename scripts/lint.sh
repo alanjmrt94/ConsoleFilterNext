@@ -31,7 +31,7 @@ run_ci_lint() {
 	"${SCRIPT_DIR}/check-wrappers.sh"
 	"${SCRIPT_DIR}/check-client-drift.sh"
 	"${SCRIPT_DIR}/check-legacy-command-apis.sh"
-	./gradlew \
+	"${SCRIPT_DIR}/ci-retry-gradle.sh" "${PROJECT_ROOT}" \
 		:common:clean :forge:clean \
 		lintCi \
 		-PfailOnWarnings=true \

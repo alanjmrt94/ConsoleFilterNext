@@ -191,7 +191,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x gradlew scripts/lint.sh scripts/check-wrappers.sh scripts/check-client-drift.sh scripts/check-legacy-command-apis.sh
+        run: chmod +x gradlew scripts/lint.sh scripts/check-wrappers.sh scripts/check-client-drift.sh scripts/check-legacy-command-apis.sh scripts/ci-retry-gradle.sh
       - name: Lint (Spotless + -Werror)
         run: ./scripts/lint.sh ci
 
@@ -207,9 +207,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x gradlew
+        run: chmod +x gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge
-        run: ./gradlew clean :common:build :forge:build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh . clean :common:build :forge:build --no-daemon
       - name: Upload Forge JAR
         uses: actions/upload-artifact@v4
         with:
@@ -232,9 +232,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20.1/fabric/gradlew
+        run: chmod +x platforms/1.20.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric
-        run: cd platforms/1.20.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.20.1/fabric clean build --no-daemon
       - name: Upload Fabric JAR
         uses: actions/upload-artifact@v4
         with:
@@ -277,9 +277,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x gradlew scripts/server-smoke.sh
+        run: chmod +x gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Warm Gradle userdev
-        run: ./gradlew :forge:build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh . :forge:build --no-daemon
       - name: Dedicated server smoke (Forge)
         timeout-minutes: 15
         env:
@@ -300,9 +300,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.20.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Warm Fabric Loom
-        run: cd platforms/1.20.1/fabric && ./gradlew build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.20.1/fabric build --no-daemon
       - name: Dedicated server smoke (Fabric)
         timeout-minutes: 15
         env:
@@ -321,9 +321,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20.1/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.20.1/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Warm NeoForge MDG
-        run: cd platforms/1.20.1/neoforge && ./gradlew build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.20.1/neoforge build --no-daemon
       - name: Dedicated server smoke (NeoForge)
         timeout-minutes: 15
         env:
@@ -342,9 +342,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/fabric/gradlew
+        run: chmod +x platforms/26.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 26.1
-        run: cd platforms/26.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.1/fabric clean build --no-daemon
       - name: Upload Fabric 26.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -364,9 +364,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/neoforge/gradlew
+        run: chmod +x platforms/26.1/neoforge/gradlew scripts/ci-retry-gradle.sh
       - name: Build NeoForge 26.1
-        run: cd platforms/26.1/neoforge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.1/neoforge clean build --no-daemon
       - name: Upload NeoForge 26.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -386,9 +386,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/forge/gradlew
+        run: chmod +x platforms/26.1/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 26.1
-        run: cd platforms/26.1/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.1/forge clean build --no-daemon
       - name: Upload Forge 26.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -408,9 +408,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/fabric/gradlew
+        run: chmod +x platforms/26.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 26.2
-        run: cd platforms/26.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.2/fabric clean build --no-daemon
       - name: Upload Fabric 26.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -430,9 +430,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/neoforge/gradlew
+        run: chmod +x platforms/26.2/neoforge/gradlew scripts/ci-retry-gradle.sh
       - name: Build NeoForge 26.2
-        run: cd platforms/26.2/neoforge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.2/neoforge clean build --no-daemon
       - name: Upload NeoForge 26.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -452,9 +452,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/forge/gradlew
+        run: chmod +x platforms/26.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 26.2
-        run: cd platforms/26.2/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.2/forge clean build --no-daemon
       - name: Upload Forge 26.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -474,9 +474,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.3/fabric/gradlew
+        run: chmod +x platforms/26.3/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 26.3
-        run: cd platforms/26.3/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.3/fabric clean build --no-daemon
       - name: Upload Fabric 26.3 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -518,9 +518,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.3/forge/gradlew
+        run: chmod +x platforms/26.3/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 26.3
-        run: cd platforms/26.3/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.3/forge clean build --no-daemon
       - name: Upload Forge 26.3 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -540,9 +540,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4.1/fabric/gradlew
+        run: chmod +x platforms/26.4.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 26.4.1
-        run: cd platforms/26.4.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.4.1/fabric clean build --no-daemon
       - name: Upload Fabric 26.4.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -562,9 +562,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4.1/forge/gradlew
+        run: chmod +x platforms/26.4.1/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 26.4.1
-        run: cd platforms/26.4.1/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.4.1/forge clean build --no-daemon
       - name: Upload Forge 26.4.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -584,7 +584,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 26.1)
         timeout-minutes: 20
         env:
@@ -603,7 +603,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.1/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (NeoForge 26.1)
         timeout-minutes: 20
         env:
@@ -622,7 +622,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.1/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.1/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 26.1)
         timeout-minutes: 20
         env:
@@ -641,7 +641,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 26.2)
         timeout-minutes: 20
         env:
@@ -660,7 +660,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.2/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (NeoForge 26.2)
         timeout-minutes: 20
         env:
@@ -679,7 +679,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 26.2)
         timeout-minutes: 20
         env:
@@ -698,7 +698,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.3/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.3/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 26.3)
         timeout-minutes: 20
         env:
@@ -717,7 +717,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.3/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.3/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (NeoForge 26.3)
         timeout-minutes: 20
         env:
@@ -736,7 +736,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.3/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.3/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 26.3)
         timeout-minutes: 20
         env:
@@ -755,7 +755,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.4.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 26.4.1)
         timeout-minutes: 20
         env:
@@ -774,7 +774,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4.1/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.4.1/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 26.4.1)
         timeout-minutes: 20
         env:
@@ -793,9 +793,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21.1/forge/gradlew
+        run: chmod +x platforms/1.21.1/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.21.1
-        run: cd platforms/1.21.1/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.21.1/forge clean build --no-daemon
       - name: Upload Forge 1.21.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -815,9 +815,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21.1/fabric/gradlew
+        run: chmod +x platforms/1.21.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.21.1
-        run: cd platforms/1.21.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.21.1/fabric clean build --no-daemon
       - name: Upload Fabric 1.21.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -859,7 +859,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21.1/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21.1/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.21.1)
         timeout-minutes: 20
         env:
@@ -878,7 +878,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.21.1)
         timeout-minutes: 20
         env:
@@ -897,7 +897,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21.1/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21.1/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (NeoForge 1.21.1)
         timeout-minutes: 20
         env:
@@ -1000,7 +1000,7 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/${{ matrix.mc }}/${{ matrix.loader }}/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/${{ matrix.mc }}/${{ matrix.loader }}/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (${{ matrix.loader }} ${{ matrix.mc }})
         timeout-minutes: 20
         env:
@@ -1023,7 +1023,7 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/${{ matrix.mc }}/${{ matrix.loader }}/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/${{ matrix.mc }}/${{ matrix.loader }}/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (${{ matrix.loader }} ${{ matrix.mc }})
         timeout-minutes: 20
         env:
@@ -1067,9 +1067,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.5/forge/gradlew
+        run: chmod +x platforms/1.16.5/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.16.5
-        run: cd platforms/1.16.5/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.5/forge clean build --no-daemon
       - name: Upload Forge 1.16.5 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1089,9 +1089,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.5/fabric/gradlew
+        run: chmod +x platforms/1.16.5/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.16.5
-        run: cd platforms/1.16.5/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.5/fabric clean build --no-daemon
       - name: Upload Fabric 1.16.5 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1111,7 +1111,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.5/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.5/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.16.5)
         timeout-minutes: 20
         env:
@@ -1130,7 +1130,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.5/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.5/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.16.5)
         timeout-minutes: 20
         env:
@@ -1151,9 +1151,9 @@ jobs:
             17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.1/forge/gradlew
+        run: chmod +x platforms/1.16.1/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.16.1
-        run: cd platforms/1.16.1/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.1/forge clean build --no-daemon
       - name: Upload Forge 1.16.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1173,9 +1173,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.1/fabric/gradlew
+        run: chmod +x platforms/1.16.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.16.1
-        run: cd platforms/1.16.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.1/fabric clean build --no-daemon
       - name: Upload Fabric 1.16.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1197,7 +1197,7 @@ jobs:
             17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.1/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.1/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.16.1)
         timeout-minutes: 20
         env:
@@ -1217,7 +1217,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.16.1)
         timeout-minutes: 20
         env:
@@ -1238,9 +1238,9 @@ jobs:
             25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.12.2/forge/gradlew
+        run: chmod +x platforms/1.12.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.12.2
-        run: cd platforms/1.12.2/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.12.2/forge clean build --no-daemon
       - name: Upload Forge 1.12.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1262,7 +1262,7 @@ jobs:
             25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.12.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.12.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.12.2)
         timeout-minutes: 20
         env:
@@ -1283,9 +1283,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.12.2/fabric/gradlew
+        run: chmod +x platforms/1.12.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.12.2
-        run: cd platforms/1.12.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.12.2/fabric clean build --no-daemon
       - name: Upload Fabric 1.12.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1307,7 +1307,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.12.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.12.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.12.2)
         timeout-minutes: 20
         env:
@@ -1326,9 +1326,9 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.8.9/forge/gradlew
+        run: chmod +x platforms/1.8.9/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Setup CI workspace and build Forge 1.8.9
-        run: cd platforms/1.8.9/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.8.9/forge setupCiWorkspace clean build --no-daemon
       - name: Upload Forge 1.8.9 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1348,14 +1348,13 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.8.9/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.8.9/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.8.9)
         timeout-minutes: 25
         env:
           SMOKE_TIMEOUT_SECONDS: 900
         run: |
-          cd platforms/1.8.9/forge && ./gradlew setupCiWorkspace --no-daemon
-          cd ../../..
+          ./scripts/ci-retry-gradle.sh platforms/1.8.9/forge setupCiWorkspace --no-daemon
           ./scripts/server-smoke.sh forge-1.8.9
 
   build-fabric-1-8-9:
@@ -1372,9 +1371,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.8.9/fabric/gradlew
+        run: chmod +x platforms/1.8.9/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.8.9
-        run: cd platforms/1.8.9/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.8.9/fabric clean build --no-daemon
       - name: Upload Fabric 1.8.9 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1396,7 +1395,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.8.9/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.8.9/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.8.9)
         timeout-minutes: 25
         env:
@@ -1415,9 +1414,9 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.9.4/forge/gradlew
+        run: chmod +x platforms/1.9.4/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Setup CI workspace and build Forge 1.9.4
-        run: cd platforms/1.9.4/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.9.4/forge setupCiWorkspace clean build --no-daemon
       - name: Upload Forge 1.9.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1437,14 +1436,13 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.9.4/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.9.4/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.9.4)
         timeout-minutes: 25
         env:
           SMOKE_TIMEOUT_SECONDS: 900
         run: |
-          cd platforms/1.9.4/forge && ./gradlew setupCiWorkspace --no-daemon
-          cd ../../..
+          ./scripts/ci-retry-gradle.sh platforms/1.9.4/forge setupCiWorkspace --no-daemon
           ./scripts/server-smoke.sh forge-1.9.4
 
   build-fabric-1-9-4:
@@ -1461,9 +1459,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.9.4/fabric/gradlew
+        run: chmod +x platforms/1.9.4/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.9.4
-        run: cd platforms/1.9.4/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.9.4/fabric clean build --no-daemon
       - name: Upload Fabric 1.9.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1485,7 +1483,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.9.4/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.9.4/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.9.4)
         timeout-minutes: 25
         env:
@@ -1504,9 +1502,9 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.7.10/forge/gradlew
+        run: chmod +x platforms/1.7.10/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Setup decomp workspace and build Forge 1.7.10
-        run: cd platforms/1.7.10/forge && ./gradlew setupDecompWorkspace clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.7.10/forge setupDecompWorkspace clean build --no-daemon
       - name: Upload Forge 1.7.10 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1526,14 +1524,13 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.7.10/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.7.10/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.7.10)
         timeout-minutes: 25
         env:
           SMOKE_TIMEOUT_SECONDS: 900
         run: |
-          cd platforms/1.7.10/forge && ./gradlew setupDecompWorkspace --no-daemon
-          cd ../../..
+          ./scripts/ci-retry-gradle.sh platforms/1.7.10/forge setupDecompWorkspace --no-daemon
           ./scripts/server-smoke.sh forge-1.7.10
 
   build-fabric-1-7-10:
@@ -1550,9 +1547,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.7.10/fabric/gradlew
+        run: chmod +x platforms/1.7.10/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.7.10
-        run: cd platforms/1.7.10/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.7.10/fabric clean build --no-daemon
       - name: Upload Fabric 1.7.10 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1574,7 +1571,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.7.10/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.7.10/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.7.10)
         timeout-minutes: 25
         env:
@@ -1593,9 +1590,9 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.10.2/forge/gradlew
+        run: chmod +x platforms/1.10.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Setup CI workspace and build Forge 1.10.2
-        run: cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.10.2/forge setupCiWorkspace clean build --no-daemon
       - name: Upload Forge 1.10.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1615,14 +1612,13 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.10.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.10.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.10.2)
         timeout-minutes: 25
         env:
           SMOKE_TIMEOUT_SECONDS: 900
         run: |
-          cd platforms/1.10.2/forge && ./gradlew setupCiWorkspace --no-daemon
-          cd ../../..
+          ./scripts/ci-retry-gradle.sh platforms/1.10.2/forge setupCiWorkspace --no-daemon
           ./scripts/server-smoke.sh forge-1.10.2
 
   build-fabric-1-10-2:
@@ -1639,9 +1635,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.10.2/fabric/gradlew
+        run: chmod +x platforms/1.10.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.10.2
-        run: cd platforms/1.10.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.10.2/fabric clean build --no-daemon
       - name: Upload Fabric 1.10.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1663,7 +1659,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.10.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.10.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.10.2)
         timeout-minutes: 25
         env:
@@ -1682,9 +1678,9 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.11.2/forge/gradlew
+        run: chmod +x platforms/1.11.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Setup CI workspace and build Forge 1.11.2
-        run: cd platforms/1.11.2/forge && ./gradlew setupCiWorkspace clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.11.2/forge setupCiWorkspace clean build --no-daemon
       - name: Upload Forge 1.11.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1704,14 +1700,13 @@ jobs:
           java-version: 8
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.11.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.11.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.11.2)
         timeout-minutes: 25
         env:
           SMOKE_TIMEOUT_SECONDS: 900
         run: |
-          cd platforms/1.11.2/forge && ./gradlew setupCiWorkspace --no-daemon
-          cd ../../..
+          ./scripts/ci-retry-gradle.sh platforms/1.11.2/forge setupCiWorkspace --no-daemon
           ./scripts/server-smoke.sh forge-1.11.2
 
   build-fabric-1-11-2:
@@ -1728,9 +1723,9 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.11.2/fabric/gradlew
+        run: chmod +x platforms/1.11.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.11.2
-        run: cd platforms/1.11.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.11.2/fabric clean build --no-daemon
       - name: Upload Fabric 1.11.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1752,7 +1747,7 @@ jobs:
             21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.11.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.11.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.11.2)
         timeout-minutes: 25
         env:
@@ -1771,9 +1766,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.14.4/forge/gradlew
+        run: chmod +x platforms/1.14.4/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.14.4
-        run: cd platforms/1.14.4/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.14.4/forge clean build --no-daemon
       - name: Upload Forge 1.14.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1795,7 +1790,7 @@ jobs:
             17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.14.4/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.14.4/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.14.4)
         timeout-minutes: 20
         env:
@@ -1815,9 +1810,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.14.4/fabric/gradlew
+        run: chmod +x platforms/1.14.4/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.14.4
-        run: cd platforms/1.14.4/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.14.4/fabric clean build --no-daemon
       - name: Upload Fabric 1.14.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1837,7 +1832,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.14.4/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.14.4/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.14.4)
         timeout-minutes: 20
         env:
@@ -1856,9 +1851,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.15.2/forge/gradlew
+        run: chmod +x platforms/1.15.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.15.2
-        run: cd platforms/1.15.2/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.15.2/forge clean build --no-daemon
       - name: Upload Forge 1.15.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1880,7 +1875,7 @@ jobs:
             17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.15.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.15.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.15.2)
         timeout-minutes: 20
         env:
@@ -1900,9 +1895,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.15.2/fabric/gradlew
+        run: chmod +x platforms/1.15.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.15.2
-        run: cd platforms/1.15.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.15.2/fabric clean build --no-daemon
       - name: Upload Fabric 1.15.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1922,7 +1917,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.15.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.15.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.15.2)
         timeout-minutes: 20
         env:
@@ -1941,9 +1936,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.4/forge/gradlew
+        run: chmod +x platforms/1.16.4/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build Forge 1.16.4
-        run: cd platforms/1.16.4/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.4/forge clean build --no-daemon
       - name: Upload Forge 1.16.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -1965,7 +1960,7 @@ jobs:
             17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.4/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.4/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Forge 1.16.4)
         timeout-minutes: 20
         env:
@@ -1985,9 +1980,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.4/fabric/gradlew
+        run: chmod +x platforms/1.16.4/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build Fabric 1.16.4
-        run: cd platforms/1.16.4/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.16.4/fabric clean build --no-daemon
       - name: Upload Fabric 1.16.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2007,7 +2002,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.16.4/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.16.4/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (Fabric 1.16.4)
         timeout-minutes: 20
         env:
@@ -2026,9 +2021,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.17.1/forge/gradlew
+        run: chmod +x platforms/1.17.1/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 1.17.1
-        run: cd platforms/1.17.1/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.17.1/forge clean build --no-daemon
       - name: Upload forge 1.17.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2048,7 +2043,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.17.1/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.17.1/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 1.17.1)
         timeout-minutes: 20
         env:
@@ -2067,9 +2062,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.17.1/fabric/gradlew
+        run: chmod +x platforms/1.17.1/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 1.17.1
-        run: cd platforms/1.17.1/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.17.1/fabric clean build --no-daemon
       - name: Upload fabric 1.17.1 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2089,7 +2084,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.17.1/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.17.1/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 1.17.1)
         timeout-minutes: 20
         env:
@@ -2108,9 +2103,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.18.2/forge/gradlew
+        run: chmod +x platforms/1.18.2/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 1.18.2
-        run: cd platforms/1.18.2/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.18.2/forge clean build --no-daemon
       - name: Upload forge 1.18.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2130,7 +2125,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.18.2/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.18.2/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 1.18.2)
         timeout-minutes: 20
         env:
@@ -2149,9 +2144,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.18.2/fabric/gradlew
+        run: chmod +x platforms/1.18.2/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 1.18.2
-        run: cd platforms/1.18.2/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.18.2/fabric clean build --no-daemon
       - name: Upload fabric 1.18.2 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2171,7 +2166,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.18.2/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.18.2/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 1.18.2)
         timeout-minutes: 20
         env:
@@ -2190,9 +2185,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.19.3/forge/gradlew
+        run: chmod +x platforms/1.19.3/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 1.19.3
-        run: cd platforms/1.19.3/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.19.3/forge clean build --no-daemon
       - name: Upload forge 1.19.3 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2212,7 +2207,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.19.3/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.19.3/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 1.19.3)
         timeout-minutes: 20
         env:
@@ -2231,9 +2226,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.19.3/fabric/gradlew
+        run: chmod +x platforms/1.19.3/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 1.19.3
-        run: cd platforms/1.19.3/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.19.3/fabric clean build --no-daemon
       - name: Upload fabric 1.19.3 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2253,7 +2248,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.19.3/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.19.3/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 1.19.3)
         timeout-minutes: 20
         env:
@@ -2272,9 +2267,9 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20/forge/gradlew
+        run: chmod +x platforms/1.20/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 1.20
-        run: cd platforms/1.20/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.20/forge clean build --no-daemon
       - name: Upload forge 1.20 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2294,7 +2289,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.20/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 1.20)
         timeout-minutes: 20
         env:
@@ -2313,9 +2308,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20/fabric/gradlew
+        run: chmod +x platforms/1.20/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 1.20
-        run: cd platforms/1.20/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.20/fabric clean build --no-daemon
       - name: Upload fabric 1.20 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2335,7 +2330,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.20/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.20/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 1.20)
         timeout-minutes: 20
         env:
@@ -2354,9 +2349,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/forge/gradlew
+        run: chmod +x platforms/1.21/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 1.21
-        run: cd platforms/1.21/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.21/forge clean build --no-daemon
       - name: Upload forge 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2376,7 +2371,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 1.21)
         timeout-minutes: 20
         env:
@@ -2395,9 +2390,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/fabric/gradlew
+        run: chmod +x platforms/1.21/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 1.21
-        run: cd platforms/1.21/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.21/fabric clean build --no-daemon
       - name: Upload fabric 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2417,7 +2412,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 1.21)
         timeout-minutes: 20
         env:
@@ -2436,9 +2431,9 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/neoforge/gradlew
+        run: chmod +x platforms/1.21/neoforge/gradlew scripts/ci-retry-gradle.sh
       - name: Build neoforge 1.21
-        run: cd platforms/1.21/neoforge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/1.21/neoforge clean build --no-daemon
       - name: Upload neoforge 1.21 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2458,7 +2453,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/1.21/neoforge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/1.21/neoforge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (neoforge 1.21)
         timeout-minutes: 20
         env:
@@ -2477,9 +2472,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4/forge/gradlew
+        run: chmod +x platforms/26.4/forge/gradlew scripts/ci-retry-gradle.sh
       - name: Build forge 26.4
-        run: cd platforms/26.4/forge && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.4/forge clean build --no-daemon
       - name: Upload forge 26.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2499,7 +2494,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4/forge/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.4/forge/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (forge 26.4)
         timeout-minutes: 20
         env:
@@ -2518,9 +2513,9 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4/fabric/gradlew
+        run: chmod +x platforms/26.4/fabric/gradlew scripts/ci-retry-gradle.sh
       - name: Build fabric 26.4
-        run: cd platforms/26.4/fabric && ./gradlew clean build --no-daemon
+        run: ./scripts/ci-retry-gradle.sh platforms/26.4/fabric clean build --no-daemon
       - name: Upload fabric 26.4 JAR
         uses: actions/upload-artifact@v4
         with:
@@ -2540,7 +2535,7 @@ jobs:
           java-version: 25
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x platforms/26.4/fabric/gradlew scripts/server-smoke.sh
+        run: chmod +x platforms/26.4/fabric/gradlew scripts/server-smoke.sh scripts/ci-retry-gradle.sh
       - name: Dedicated server smoke (fabric 26.4)
         timeout-minutes: 20
         env:

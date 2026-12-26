@@ -7,8 +7,8 @@
 #   ./scripts/ci-detect-changes.sh --print
 #   CI_CHANGED_FILES=$'platforms/1.9.4/forge/build.gradle' ./scripts/ci-detect-changes.sh --print
 #
-# full=true  → common/, matrix.yml, scripts de CI, Gradle raíz, build.yml, paths desconocidos
-# full=false → solo platforms/{mc}/ y versions/{mc}.properties de las MC tocadas
+# full=true  → common/, matrix.yml, scripts de build/smoke/detect, Gradle raíz, build.yml, paths desconocidos
+# full=false → platforms/{mc}/, versions/{mc}.properties y/o scripts de lint (sin matriz si no hay MC)
 
 set -euo pipefail
 
@@ -61,6 +61,15 @@ PUBLISH_ONLY = {
     "scripts/.release.local.example",
     ".github/workflows/release.yml",
     ".github/workflows/publish-distribution.yml",
+}
+
+# Solo afectan el job lint. Un diff de estos (solo o con platforms/{mc}/)
+# no debe relanzar build/smoke de líneas que no se tocaron.
+LINT_SCRIPTS = {
+    "scripts/lint.sh",
+    "scripts/check-wrappers.sh",
+    "scripts/check-client-drift.sh",
+    "scripts/check-legacy-command-apis.sh",
 }
 
 FULL_PREFIXES = (
@@ -126,6 +135,7 @@ def classify(files):
         return True, []
     mcs = set()
     saw_relevant = False
+    saw_lint_script = False
     for path in files:
         if path in PUBLISH_ONLY:
             continue
@@ -134,6 +144,9 @@ def classify(files):
         saw_relevant = True
         if path in FULL_FILES or path.startswith(FULL_PREFIXES):
             return True, []
+        if path in LINT_SCRIPTS:
+            saw_lint_script = True
+            continue
         if path.startswith("scripts/"):
             return True, []
         m = MC_DIR.match(path)
@@ -148,9 +161,12 @@ def classify(files):
     if not saw_relevant:
         # El workflow no debería haber arrancado; si arrancó, matriz completa.
         return True, []
-    if not mcs:
-        return True, []
-    return False, sorted(mcs, key=mc_sort_key)
+    if mcs:
+        return False, sorted(mcs, key=mc_sort_key)
+    if saw_lint_script:
+        # Solo lint: el job lint siempre corre; build/smoke no.
+        return False, []
+    return True, []
 
 
 def mc_sort_key(value):
@@ -257,7 +273,14 @@ for job in jobs:
         continue
     key = output_key(jid)
     covered = job_mcs(job)
-    if full or not covered:
+    if full:
+        run = True
+        selected = job["matrix"]
+    elif not affected:
+        # Diff solo de lint: ningún build/smoke.
+        run = False
+        selected = []
+    elif not covered:
         run = True
         selected = job["matrix"]
     else:
