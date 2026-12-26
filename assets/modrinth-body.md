@@ -47,10 +47,40 @@ levelFilters = ["INFO"]
 threadFilters = ["Server thread"]
 sourceFilters = []
 modIdFilters = []
+modIdContainsFilters = []
 regexFilters = []
 ```
 
 More examples (whitelist mode, mod id filters, profiles, regex): [README](https://github.com/alanjmrt94/ConsoleFilterNext#readme).
+
+### Configuration options
+
+| Key | Default | Effect | Example |
+|-----|---------|--------|---------|
+| `enabled` | `true` | Turns filtering on or off. | `true`: `Saving chunks` can be hidden. `false`: that line stays visible even if a filter matches. |
+| `ignoreCase` | `false` | Case-insensitive match for basic, thread, source, logger, neverFilters, and regex. `levelFilters` are always case-insensitive. | `false` + `basicFilters = ["missing"]`: `Missing texture` stays. `true`: that line is hidden. |
+| `whitelistMode` | `false` | Blacklist hides matches; whitelist shows only matches. | `false` + `["noise"]`: `noise tick` is hidden, `Player joined` stays. `true`: `noise tick` stays and `Player joined` is hidden. |
+| `filterLatestLog` | `true` | Also filters `latest.log` and other Log4j file appenders. | `true`: a hidden console line is also missing from `latest.log`. `false`: the console is filtered, `latest.log` keeps the original line. |
+| `skipMessagesWithStackTrace` | `false` | Never hides a line that has an exception or stack-trace text. | `false` + `["Failed"]`: `Failed to load` with a stack can be hidden. `true`: that line stays. |
+| `hideStackContinuations` | `true` | After a hidden parent line, also hides `at …`, `Caused by:`, `... N more`. | `true`: hiding `boom` also hides the following `\tat com.example.Foo.bar`. `false`: the `at` line stays. |
+| `filterSystemStreams` | `true` | Filters `System.out` / `System.err` as well as Log4j. | `true` + `["legacy"]`: `legacy print` on stdout is hidden. `false`: that stdout line is always printed. |
+| `allowFileCommands` | `true` | Lets `/consolefilter export\|import` use paths outside `config/`. | `true`: `export /tmp/backup.toml` works. `false`: that path is rejected; `export backups/a.toml` stays inside `config/`. |
+| `protectErrorLogs` | `false` | Never hides `ERROR` or `FATAL`. | `false` + `levelFilters = ["ERROR"]`: ERROR lines are hidden. `true`: those ERROR lines stay. |
+| `neverFilters` | `[]` | Matching text is never hidden, even in whitelist mode. | `[]` + `["Done"]`: `Done (3.2s)!` can be hidden. `["Done"]`: that line always stays. |
+| `maxRegexLength` | `512` | Ignores regex patterns longer than this. | `512`: a 20-character pattern is loaded. `4`: `noise.+` is ignored and `noise tick` is not matched by regex. |
+| `maxFiltersPerList` | `512` | Loads at most this many entries from each list. | `512`: `["one","two","three"]` all apply. `2`: only `one` and `two` apply; `three` is ignored. |
+| `maxImportBytes` | `1048576` | Rejects imported files larger than this (bytes). | `1048576`: a 2 KiB TOML imports. `100`: a 2 KiB file is rejected and the current config stays. |
+| `activeProfile` | `"default"` | Chooses `[general]` lists or `[profiles.debug]` / `[profiles.production]`. | `"default"`: uses `general.levelFilters`. `"production"`: uses `profiles.production.levelFilters`. |
+| `basicFilters` | `[]` | Hides messages that contain any of these strings. | `[]`: `Could not resolve` stays. `["Could not resolve"]`: that line is hidden. |
+| `regexFilters` | `[]` | Hides messages matching Java regex. Invalid patterns are skipped. | `[]`: `[CHAT] hi` stays. `["^\\[CHAT\\]"]`: that line is hidden. |
+| `levelFilters` | `[]` | Hides messages of these log levels. | `[]`: DEBUG lines stay. `["DEBUG"]`: DEBUG lines are hidden. |
+| `threadFilters` | `[]` | Hides messages whose thread name contains the string. | `[]`: `Server thread` lines stay. `["Server"]`: those lines are hidden. |
+| `sourceFilters` | `[]` | Hides messages whose logger/source contains the string. | `[]`: `net.minecraft.server.MinecraftServer` stays. `["net.minecraft.server"]`: that source is hidden. |
+| `loggerFilters` | `[]` | Legacy alias of `sourceFilters`; both lists apply. | `[]`: no extra match. `["jei"]`: loggers containing `jei` are hidden, same as `sourceFilters`. |
+| `modIdFilters` | `[]` | Hides messages from those Forge/NeoForge mod ids. | `[]`: JEI lines stay. `["jei"]`: JEI log lines are hidden. |
+| `modIdContainsFilters` | `[]` | Debug: hides messages whose logger/source contains the fragment. | `[]`: `minecraft` stays even with `"in"`. `["in"]`: `minecraft` is hidden. |
+
+Profile lists (`[profiles.debug]`, `[profiles.production]`) use the same filter keys as `[general]`. `neverFilters` and `modIdContainsFilters` are global, not per profile.
 
 ## Tips
 

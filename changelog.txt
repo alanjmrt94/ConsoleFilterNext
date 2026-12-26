@@ -7,6 +7,33 @@
  - Licensed under CC BY-NC-SA 4.0; see LICENSE.md
 
 -----------------------------------------------------
+ VERSION 4.5.18 - próxima (local; aún no publicada)
+-----------------------------------------------------
+Features:
+ - Hide stack continuation lines after a filtered parent (hideStackContinuations)
+ - Runtime options: enabled, neverFilters, protectErrorLogs, filterSystemStreams, allowFileCommands, maxRegexLength, maxFiltersPerList, maxImportBytes
+ - Debug list modIdContainsFilters (substring); modIdFilters stays token match
+
+Fixes and improvements:
+ - Thread-safe FilterEngine reload
+ - modIdFilters token match
+ - Reapply filterLatestLog on reload
+ - Filter System.out / System.err print, printf, write, println
+ - JUL chains the root filter and resolves the original thread name
+ - Null-safe Log4j and FilterEngine
+ - Invented activeProfile rewritten to default, with editor notice
+ - Editor export/import confined to config/ unless allowFileCommands
+ - skipMessagesWithStackTrace covers at/Caused by lines without throwable
+ - Stricter JVM frame heuristic
+ - Clear stack-hide map on reload
+ - print without newline shown immediately; filter on line close
+ - Console charset from PrintStream or stdout encoding properties
+ - JUL thread-name cache after the first live lookup
+
+4.2.0 added compatibility and ports for:
+ 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.14.4, 1.15.2, 1.16.1, 1.16.4, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.3, 1.19.4, 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21, 1.21.1–1.21.11, 26.1, 26.2, 26.3, 26.4, 26.4.1
+
+-----------------------------------------------------
  VERSION 4.2.0 - 1.7.10 / 1.9.4–1.12.2 / 1.14.4–1.21.x / 26.1–26.4.1 / líneas extra
 -----------------------------------------------------
 1.20.1, 26.1, 26.2, 26.3:

@@ -7,91 +7,107 @@
 
 Un filtro de consola mejorado para Minecraft **Forge / Fabric / NeoForge** — por texto, regex, nivel de log, hilo, origen e id de mod. Reduce el ruido en cliente o servidor dedicado al debuggear modpacks y entornos de desarrollo.
 
-**Releases actuales** (mismo `mod_semver` `4.2.0`, tags `{mc}-4.2.0`):
+## Compatibilidad y descargas
 
-| Minecraft | Loaders | Tag |
-|-----------|---------|-----|
-| **1.20.1** | Forge · Fabric · NeoForge | `1.20.1-4.2.0` |
-| **1.20.2** | Forge · Fabric | `1.20.2-4.2.0` |
-| **1.20.3** | Forge · Fabric | `1.20.3-4.2.0` |
-| **1.20.4** | Forge · Fabric · NeoForge | `1.20.4-4.2.0` |
-| **1.20.5** | Fabric (sin Forge/NeoForge) | `1.20.5-4.2.0` |
-| **1.20.6** | Forge · Fabric · NeoForge (Java 21) | `1.20.6-4.2.0` |
-| **1.21.1** | Forge · Fabric · NeoForge (Java 21) | `1.21.1-4.2.0` |
-| **1.21.2** | Fabric (sin Forge/NeoForge estables) | `1.21.2-4.2.0` |
-| **1.21.3** | Forge · Fabric · NeoForge | `1.21.3-4.2.0` |
-| **1.21.4** | Forge · Fabric · NeoForge | `1.21.4-4.2.0` |
-| **1.21.5** | Forge · Fabric · NeoForge | `1.21.5-4.2.0` |
-| **1.21.6** | Forge · Fabric (NeoForge solo beta) | `1.21.6-4.2.0` |
-| **1.21.7** | Forge · Fabric (NeoForge solo beta) | `1.21.7-4.2.0` |
-| **1.21.8** | Forge · Fabric · NeoForge | `1.21.8-4.2.0` |
-| **1.21.9** | Forge · Fabric (NeoForge solo beta) | `1.21.9-4.2.0` |
-| **1.21.10** | Forge · Fabric · NeoForge | `1.21.10-4.2.0` |
-| **1.21.11** | Forge · Fabric · NeoForge | `1.21.11-4.2.0` |
-| **1.21** | Forge · Fabric · NeoForge (Java 21, con editor) | `1.21-4.2.0` |
-| **1.20** | Forge · Fabric (Java 17, con editor) | `1.20-4.2.0` |
-| **1.19.2** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.2-4.2.0` |
-| **1.19.3** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.3-4.2.0` |
-| **1.19.4** | Forge · Fabric (Java 17, sin editor in-game) | `1.19.4-4.2.0` |
-| **1.18.2** | Forge · Fabric (Java 17, sin editor in-game) | `1.18.2-4.2.0` |
-| **1.17.1** | Forge · Fabric (Java 16, sin editor in-game) | `1.17.1-4.2.0` |
-| **1.16.5** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.5-4.2.0` |
-| **1.16.4** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.4-4.2.0` |
-| **1.16.1** | Forge · Fabric (Java 8, sin editor in-game) | `1.16.1-4.2.0` |
-| **1.15.2** | Forge · Fabric (Java 8, sin editor in-game) | `1.15.2-4.2.0` |
-| **1.14.4** | Forge · Fabric (Java 8, sin editor in-game) | `1.14.4-4.2.0` |
-| **1.12.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.12.2-4.2.0` |
-| **1.11.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.11.2-4.2.0` |
-| **1.10.2** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.10.2-4.2.0` |
-| **1.9.4** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.9.4-4.2.0` |
-| **1.8.9** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.8.9-4.2.0` |
-| **1.7.10** | Forge · Fabric / Legacy Fabric en Modrinth (Java 8, feature set reducido, sin editor) | `1.7.10-4.2.0` |
-| **26.1** | Forge · Fabric · NeoForge (Java 25) | `26.1-4.2.0` |
-| **26.2** | Forge · Fabric · NeoForge (Java 25) | `26.2-4.2.0` |
-| **26.3** | Forge · Fabric · NeoForge (Java 25) | `26.3-4.2.0` |
-| **26.4** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4-4.2.0` |
-| **26.4.1** | Forge · Fabric (Java 25; NeoForge solo beta) | `26.4.1-4.2.0` |
+Cliente y servidor dedicado. Instalá el JAR de tu Minecraft + loader; no mezcles loaders. En CurseForge y Modrinth filtrá por versión de juego.
 
-**Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5)
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext)
+- [Modrinth](https://modrinth.com/mod/consolefilternext)
+- [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
+- [Discord](https://discord.com/invite/rycbB7FnP5)
 
-## Descargas
+Las releases publicadas usan `mod_semver` **4.2.0** (tags `{mc}-4.2.0`). El árbol local es **4.5.18** y todavía no está publicado.
 
-| Loader | CurseForge | Modrinth |
-|--------|------------|----------|
-| **Forge 1.20.1** | [1.20.1 · Forge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=1) | [`1.20.1-4.2.0+forge`](https://modrinth.com/mod/consolefilternext/version/1CZFZaWj) |
-| **Fabric 1.20.1** | [1.20.1 · Fabric](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=4) | [`1.20.1-4.2.0+fabric`](https://modrinth.com/mod/consolefilternext/version/JEPbwMU8) |
-| **NeoForge 1.20.1** | [1.20.1 · NeoForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=6) | [`1.20.1-4.2.0+neoforge`](https://modrinth.com/mod/consolefilternext/version/EE1FzT7i) |
-| **Forge / Fabric 1.19.2 / 1.19.3 / 1.19.4** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.18.2 / 1.17.1** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.20** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.20.2–1.20.3** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric / NeoForge 1.20.4 y 1.20.6** | Filtrar por versión de juego | Filtrar por game version |
-| **Fabric 1.20.5** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric / NeoForge 1.21** | Filtrar por versión de juego | Filtrar por game version |
-| **Fabric 1.21.2** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric / NeoForge 1.21.3–1.21.5, 1.21.8, 1.21.10, 1.21.11** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.21.6 / 1.21.7 / 1.21.9** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.14.4 / 1.15.2 / 1.16.4** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 1.10.2 / 1.11.2 / 1.9.4** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric / NeoForge 26.1–26.3** | Filtrar por versión de juego | Filtrar por game version |
-| **Forge / Fabric 26.4 / 26.4.1** | Filtrar por versión de juego | Filtrar por game version |
+Java: 8 (1.7.10–1.16.x) · 16 (1.17.1) · 17 (1.18.2–1.20.4) · 21 (1.20.5–1.21.x) · 25 (26.x).
 
-| Hub | Link |
-|-----|------|
-| **CurseForge** (proyecto) | [consolefilternext](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) |
-| **Modrinth** (proyecto) | [consolefilternext](https://modrinth.com/mod/consolefilternext) |
-| **GitHub Releases** | tags `{mc}-4.2.0` (`1.19.x`, `1.20`–`1.20.6`, `1.21`–`1.21.11`, `1.18.2`, `1.17.1`, `1.16.x`, `1.15.2`, `1.14.4`, `1.12.2`, `1.11.2`, `1.10.2`, `1.9.4`, `1.8.9`, `1.7.10`, `26.1`–`26.4.1`) |
-| **Source & issues** | [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext) |
+| Minecraft | Loaders | Editor in-game | Tag publicado |
+|-----------|---------|----------------|---------------|
+| **1.20.1** | Forge · Fabric · NeoForge | sí | `1.20.1-4.2.0` |
+| **1.20.2** | Forge · Fabric | sí | `1.20.2-4.2.0` |
+| **1.20.3** | Forge · Fabric | sí | `1.20.3-4.2.0` |
+| **1.20.4** | Forge · Fabric · NeoForge | sí | `1.20.4-4.2.0` |
+| **1.20.5** | Fabric | sí | `1.20.5-4.2.0` |
+| **1.20.6** | Forge · Fabric · NeoForge | sí | `1.20.6-4.2.0` |
+| **1.21.1** | Forge · Fabric · NeoForge | sí | `1.21.1-4.2.0` |
+| **1.21.2** | Fabric | sí | `1.21.2-4.2.0` |
+| **1.21.3** | Forge · Fabric · NeoForge | sí | `1.21.3-4.2.0` |
+| **1.21.4** | Forge · Fabric · NeoForge | sí | `1.21.4-4.2.0` |
+| **1.21.5** | Forge · Fabric · NeoForge | sí | `1.21.5-4.2.0` |
+| **1.21.6** | Forge · Fabric | sí | `1.21.6-4.2.0` |
+| **1.21.7** | Forge · Fabric | sí | `1.21.7-4.2.0` |
+| **1.21.8** | Forge · Fabric · NeoForge | sí | `1.21.8-4.2.0` |
+| **1.21.9** | Forge · Fabric | sí | `1.21.9-4.2.0` |
+| **1.21.10** | Forge · Fabric · NeoForge | sí | `1.21.10-4.2.0` |
+| **1.21.11** | Forge · Fabric · NeoForge | sí | `1.21.11-4.2.0` |
+| **1.21** | Forge · Fabric · NeoForge | sí | `1.21-4.2.0` |
+| **1.20** | Forge · Fabric | sí | `1.20-4.2.0` |
+| **1.19.2** | Forge · Fabric | no | `1.19.2-4.2.0` |
+| **1.19.3** | Forge · Fabric | no | `1.19.3-4.2.0` |
+| **1.19.4** | Forge · Fabric | no | `1.19.4-4.2.0` |
+| **1.18.2** | Forge · Fabric | no | `1.18.2-4.2.0` |
+| **1.17.1** | Forge · Fabric | no | `1.17.1-4.2.0` |
+| **1.16.5** | Forge · Fabric | no | `1.16.5-4.2.0` |
+| **1.16.4** | Forge · Fabric | no | `1.16.4-4.2.0` |
+| **1.16.1** | Forge · Fabric | no | `1.16.1-4.2.0` |
+| **1.15.2** | Forge · Fabric | no | `1.15.2-4.2.0` |
+| **1.14.4** | Forge · Fabric | no | `1.14.4-4.2.0` |
+| **1.12.2** | Forge · Legacy Fabric | no | `1.12.2-4.2.0` |
+| **1.11.2** | Forge · Legacy Fabric | no | `1.11.2-4.2.0` |
+| **1.10.2** | Forge · Legacy Fabric | no | `1.10.2-4.2.0` |
+| **1.9.4** | Forge · Legacy Fabric | no | `1.9.4-4.2.0` |
+| **1.8.9** | Forge · Legacy Fabric | no | `1.8.9-4.2.0` |
+| **1.7.10** | Forge · Legacy Fabric | no | `1.7.10-4.2.0` |
+| **26.1** | Forge · Fabric · NeoForge | sí | `26.1-4.2.0` |
+| **26.2** | Forge · Fabric · NeoForge | sí | `26.2-4.2.0` |
+| **26.3** | Forge · Fabric · NeoForge | sí | `26.3-4.2.0` |
+| **26.4** | Forge · Fabric | sí | `26.4-4.2.0` |
+| **26.4.1** | Forge · Fabric | sí | `26.4.1-4.2.0` |
+
+En 1.7.10–1.12.2 el feature set es reducido (filtro + TOML + comandos). En Modrinth esos Fabric se publican como **Legacy Fabric**.
+
+## Cambios en la nueva versión
+
+### 4.5.18
+
+**Features**
+
+- Oculta las continuaciones de stack (`at …`, `Caused by:`, `... N more`) cuando el mensaje padre ya se filtró. Toggle: `hideStackContinuations`.
+- Opciones de runtime: `enabled`, `neverFilters`, `protectErrorLogs`, `filterSystemStreams`, `allowFileCommands`, `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`. Los defaults conservan el comportamiento de 4.2.0.
+- Lista debug `modIdContainsFilters`: coincidencia por substring en logger/origen. `modIdFilters` sigue coincidiendo por token.
+
+**Correcciones y mejoras**
+
+- El motor ya no muta listas mientras Log4j evalúa; `reload` es thread-safe.
+- `modIdFilters` pide el id como token, no como substring corto.
+- `filterLatestLog` se reaplica al recargar.
+- `System.out` / `System.err` filtran `print`, `printf`, `write` y `println`.
+- JUL encadena el filtro raíz y resuelve el nombre del hilo original.
+- Mensaje nulo o listas con `null` ya no rompen Log4j ni el motor.
+- Un `activeProfile` inventado se reescribe a `default` y el editor avisa.
+- Export/import del editor queda en `config/`; un path absoluto pide `allowFileCommands`.
+- `skipMessagesWithStackTrace` cubre líneas `at` / `Caused by:` sin throwable adjunto.
+- La heurística de frames exige forma JVM (`Archivo.java:12`, `Native Method`, `Unknown Source`).
+- Recargar limpia el mapa de stacks a medias.
+- Un `print` sin salto se ve al toque; el filtro corre al cerrar la línea.
+- El charset de consola sale del `PrintStream` o de las propiedades de stdout.
+- Si el hilo JUL ya murió, se usa el nombre cacheado de la primera vez que se vio vivo.
+
+### 4.2.0
+
+La **4.2.0** agregó compatibilidad y ports para: **1.7.10**, **1.8.9**, **1.9.4**, **1.10.2**, **1.11.2**, **1.12.2**, **1.14.4**, **1.15.2**, **1.16.1**, **1.16.4**, **1.16.5**, **1.17.1**, **1.18.2**, **1.19.2**, **1.19.3**, **1.19.4**, **1.20**, **1.20.1**, **1.20.2**, **1.20.3**, **1.20.4**, **1.20.5**, **1.20.6**, **1.21**, **1.21.1–1.21.11**, **26.1**, **26.2**, **26.3**, **26.4** y **26.4.1**.
+
+También trajo el editor in-game compartido en las líneas modernas, el mismo TOML en todos los loaders y JARs con classifier `*-forge` / `*-fabric` / `*-neoforge`.
 
 ---
 
 ## Características
 
-- **Tipos de filtro:** texto, regex, nivel de log, hilo, logger/origen, **mod id**
+- **Tipos de filtro:** texto, regex, nivel de log, hilo, logger/origen, **mod id**; lista debug `modIdContainsFilters`
 - **Perfiles:** `default`, `debug`, `production` — se cambian in-game, por TOML o `/consolefilter profile` (persistido)
 - **Modos:** blacklist (ocultar coincidencias) o **whitelist** (mostrar solo coincidencias); `ignoreCase` opcional
 - **`filterLatestLog`:** aplica los filtros a `latest.log` y otros appenders de archivo de Log4j
 - **`skipMessagesWithStackTrace`:** nunca oculta líneas con excepciones o stack traces
+- **Toggles de seguridad:** `enabled`, `hideStackContinuations`, `filterSystemStreams`, `allowFileCommands`, `protectErrorLogs`; lista `neverFilters`; topes `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`
 - **Editor in-game** (Forge/NeoForge Mods → Config; Fabric Mod Menu): listas paginadas, validación de regex, presets, import/export
 - **Comandos** (OP 2): `reload`, `list`, `status`, `export`, `import`, `profile`
 - **Estadísticas:** hits por tipo de filtro en `/consolefilter status`
@@ -144,6 +160,15 @@ ignoreCase = false
 whitelistMode = false
 filterLatestLog = true
 skipMessagesWithStackTrace = false
+enabled = true
+hideStackContinuations = true
+filterSystemStreams = true
+allowFileCommands = true
+protectErrorLogs = false
+maxRegexLength = 512
+maxFiltersPerList = 512
+maxImportBytes = 1048576
+neverFilters = []
 activeProfile = "default"
 
 # Filters messages that contain specific text
@@ -161,11 +186,43 @@ sourceFilters = ["net.minecraft.server"]
 # Filters messages from Forge mods by mod id (e.g. jei, create)
 modIdFilters = []
 
+# Debug: coincidencia por substring en logger/origen (p. ej. "in" pega en minecraft). Preferí modIdFilters.
+modIdContainsFilters = []
+
 # Filters messages using regular expressions (advanced)
 regexFilters = []
 ````
 
 > ¿Migrás desde [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) (original)? Ver [MIGRATION.md](MIGRATION.md).
+
+### Opciones de configuración
+
+| Clave | Default | Efecto | Ejemplo |
+|-------|---------|--------|---------|
+| `enabled` | `true` | Prende o apaga el filtrado. | `true`: se puede ocultar `Saving chunks`. `false`: esa línea se ve aunque coincida un filtro. |
+| `ignoreCase` | `false` | Ignora mayúsculas en basic, thread, source, logger, neverFilters y regex. `levelFilters` siempre ignora mayúsculas. | `false` + `basicFilters = ["missing"]`: `Missing texture` se ve. `true`: esa línea se oculta. |
+| `whitelistMode` | `false` | Blacklist oculta coincidencias; whitelist muestra solo coincidencias. | `false` + `["noise"]`: se oculta `noise tick` y se ve `Player joined`. `true`: se ve `noise tick` y se oculta `Player joined`. |
+| `filterLatestLog` | `true` | También filtra `latest.log` y otros appenders de archivo de Log4j. | `true`: una línea oculta en consola también falta en `latest.log`. `false`: la consola se filtra y `latest.log` conserva la línea original. |
+| `skipMessagesWithStackTrace` | `false` | Nunca oculta una línea con excepción o texto de stack. | `false` + `["Failed"]`: se puede ocultar `Failed to load` con stack. `true`: esa línea se ve. |
+| `hideStackContinuations` | `true` | Tras ocultar el mensaje padre, también oculta `at …`, `Caused by:`, `... N more`. | `true`: al ocultar `boom` también se oculta el `\tat com.example.Foo.bar(Foo.java:12)` siguiente. `false`: la línea `at` se ve. |
+| `filterSystemStreams` | `true` | Filtra `System.out` / `System.err` además de Log4j. | `true` + `["legacy"]`: se oculta `legacy print` en stdout. `false`: esa línea de stdout siempre se imprime. |
+| `allowFileCommands` | `true` | Permite que `/consolefilter export\|import` usen paths fuera de `config/`. | `true`: `export /tmp/backup.toml` funciona. `false`: ese path se rechaza; `export backups/a.toml` queda dentro de `config/`. |
+| `protectErrorLogs` | `false` | Nunca oculta `ERROR` ni `FATAL`. | `false` + `levelFilters = ["ERROR"]`: se ocultan las líneas ERROR. `true`: esas líneas ERROR se ven. |
+| `neverFilters` | `[]` | El texto coincidente nunca se oculta, tampoco en whitelist. | `[]` + `["Done"]`: se puede ocultar `Done (3.2s)!`. `["Done"]`: esa línea siempre se ve. |
+| `maxRegexLength` | `512` | Ignora patrones regex más largos que este tope. | `512`: se carga un patrón de 20 caracteres. `4`: se ignora `noise.+` y regex no matchea `noise tick`. |
+| `maxFiltersPerList` | `512` | Carga como máximo esta cantidad de entradas por lista. | `512`: aplican `["one","two","three"]`. `2`: aplican solo `one` y `two`; `three` se ignora. |
+| `maxImportBytes` | `1048576` | Rechaza imports más grandes que este tope (bytes). | `1048576`: entra un TOML de 2 KiB. `100`: se rechaza un archivo de 2 KiB y queda la config actual. |
+| `activeProfile` | `"default"` | Elige las listas de `[general]` o de `[profiles.debug]` / `[profiles.production]`. | `"default"`: usa `general.levelFilters`. `"production"`: usa `profiles.production.levelFilters`. |
+| `basicFilters` | `[]` | Oculta mensajes que contienen alguno de estos textos. | `[]`: se ve `Could not resolve`. `["Could not resolve"]`: esa línea se oculta. |
+| `regexFilters` | `[]` | Oculta mensajes que matchean regex Java. Los patrones inválidos se omiten. | `[]`: se ve `[CHAT] hi`. `["^\\[CHAT\\]"]`: esa línea se oculta. |
+| `levelFilters` | `[]` | Oculta mensajes de estos niveles de log. | `[]`: se ven las líneas DEBUG. `["DEBUG"]`: se ocultan las DEBUG. |
+| `threadFilters` | `[]` | Oculta mensajes cuyo nombre de hilo contiene el texto. | `[]`: se ven las líneas de `Server thread`. `["Server"]`: esas líneas se ocultan. |
+| `sourceFilters` | `[]` | Oculta mensajes cuyo logger/origen contiene el texto. | `[]`: se ve `net.minecraft.server.MinecraftServer`. `["net.minecraft.server"]`: ese origen se oculta. |
+| `loggerFilters` | `[]` | Alias legacy de `sourceFilters`; aplican las dos listas. | `[]`: no suma matches. `["jei"]`: se ocultan loggers que contienen `jei`, igual que `sourceFilters`. |
+| `modIdFilters` | `[]` | Oculta mensajes de esos mod id de Forge/NeoForge. | `[]`: se ven las líneas de JEI. `["jei"]`: se ocultan los logs de JEI. |
+| `modIdContainsFilters` | `[]` | Debug: oculta mensajes cuyo logger/origen contiene el fragmento. | `[]`: `minecraft` se ve aunque exista `"in"`. `["in"]`: se oculta `minecraft`. |
+
+Las listas de perfil (`[profiles.debug]`, `[profiles.production]`) usan las mismas claves de filtro que `[general]`. `neverFilters` y `modIdContainsFilters` son globales, no por perfil.
 
 ## 💡 Tips
 
@@ -177,81 +234,81 @@ Algunos ejemplos para empezar con filtros avanzados:
 levelFilters = ["DEBUG"]
 ```
 
-`levelFilters` are **case-insensitive** (`debug` matches `DEBUG`).
+`levelFilters` **ignora mayúsculas** (`debug` coincide con `DEBUG`).
 
-### ✅ Filter messages from a specific mod or package
+### ✅ Filtrar mensajes de un mod o paquete
 
 ```toml
 sourceFilters = ["com.example.mymod"]
 ```
 
-`sourceFilters` match when the logger/source **contains** the configured string, so package prefixes like `net.minecraft.server` match `net.minecraft.server.MinecraftServer`.
+`sourceFilters` coincide cuando el logger/origen **contiene** el texto, así que un prefijo como `net.minecraft.server` pega en `net.minecraft.server.MinecraftServer`.
 
-### ✅ Filter log messages from a specific thread
+### ✅ Filtrar mensajes de un hilo
 
 ```toml
 threadFilters = ["Server"]
 ```
 
-`threadFilters` match when the thread name **contains** the configured string (`Server` matches `Server thread`).
+`threadFilters` coincide cuando el nombre del hilo **contiene** el texto (`Server` pega en `Server thread`).
 
-### ✅ Filter messages that contain specific phrases
+### ✅ Filtrar mensajes que contienen frases
 
 ```toml
 basicFilters = ["Could not resolve", "Missing texture"]
 ```
 
-### ✅ Use regular expressions to match patterns (advanced)
+### ✅ Usar regex (avanzado)
 
 ```toml
 regexFilters = ["^\\[Render thread\\].*Missing.*$", ".*ERROR.*\\bBlockEntity\\b.*"]
 ```
 
-> Note: Regex patterns must follow Java regular expression syntax.
+> Los patrones tienen que seguir la sintaxis de regex de Java.
 
-### ✅ Whitelist mode (show only matching messages)
+### ✅ Modo whitelist (mostrar solo coincidencias)
 
 ```toml
 whitelistMode = true
 basicFilters = ["ERROR", "WARN"]
 ```
 
-With `whitelistMode = true`, only messages that match at least one filter are shown; everything else is hidden.
+Con `whitelistMode = true` solo se ven los mensajes que coinciden con al menos un filtro; el resto se oculta.
 
-### ✅ Case-insensitive matching
+### ✅ Coincidencia sin mayúsculas
 
 ```toml
 ignoreCase = true
 basicFilters = ["missing texture"]
 ```
 
-Applies to `basicFilters`, `threadFilters`, `sourceFilters`, `loggerFilters`, and `regexFilters`. `levelFilters` are always case-insensitive.
+Aplica a `basicFilters`, `threadFilters`, `sourceFilters`, `loggerFilters` y `regexFilters`. `levelFilters` siempre ignora mayúsculas.
 
-### ✅ Legacy logger filters
+### ✅ Filtros legacy de logger
 
 ```toml
 loggerFilters = ["net.minecraft.server"]
 ```
 
-Same as `sourceFilters` (contains match on logger/source name). Both lists are applied.
+Igual que `sourceFilters` (contiene en el nombre de logger/origen). Aplican las dos listas.
 
-### ✅ Filter by Forge mod id
+### ✅ Filtrar por mod id de Forge
 
 ```toml
 modIdFilters = ["jei", "create"]
 ```
 
-Matches loggers/sources belonging to the given mod id (uses Forge `ModList` when available).
+Coincide con loggers/orígenes de ese mod id (usa el `ModList` de Forge cuando está disponible).
 
-### ✅ Skip messages with stack traces
+### ✅ No ocultar mensajes con stack trace
 
 ```toml
 skipMessagesWithStackTrace = true
 ```
 
-When `true`, lines with an attached exception or stack-trace text are never hidden.
+Con `true`, las líneas con excepción o texto de stack nunca se ocultan.
 
-### ✅ Filter profiles
+### ✅ Perfiles de filtro
 
 ```toml
 activeProfile = "production"
@@ -263,7 +320,7 @@ levelFilters = ["DEBUG"]
 levelFilters = ["WARN", "ERROR"]
 ```
 
-Profiles: `default` (uses `[general]`), `debug`, or `production`. Switch at runtime (persisted to TOML):
+Perfiles: `default` (usa `[general]`), `debug` o `production`. Se cambian en runtime y se persisten en el TOML:
 
 ```
 /consolefilter profile debug
@@ -271,34 +328,50 @@ Profiles: `default` (uses `[general]`), `debug`, or `production`. Switch at runt
 /consolefilter profile default
 ```
 
-### ✅ Filter latest.log
+### ✅ Filtrar latest.log
 
 ```toml
 filterLatestLog = true
 ```
 
-When `true`, `latest.log` and other Log4j file appenders are filtered. When `false`, only console output is filtered.
+Con `true` también se filtran `latest.log` y otros appenders de archivo de Log4j. Con `false` solo se filtra la consola.
 
-### ✅ Export / import config
+### ✅ Claves de runtime y seguridad
+
+```toml
+enabled = true
+hideStackContinuations = true
+filterSystemStreams = true
+allowFileCommands = true
+protectErrorLogs = false
+maxRegexLength = 512
+maxFiltersPerList = 512
+maxImportBytes = 1048576
+neverFilters = []
+```
+
+`enabled = false` apaga el filtrado. `neverFilters` conserva siempre los mensajes que coinciden. `protectErrorLogs` no oculta ERROR/FATAL. `allowFileCommands = false` confina `/consolefilter export|import` a `config/`. Los topes numéricos ignoran entradas de más, regex demasiado largas e imports demasiado grandes.
+
+### ✅ Exportar / importar config
 
 ```
 /consolefilter export backups/consolefilter.toml
 /consolefilter import backups/consolefilter.toml
 ```
 
-### ✅ In-game config
+### ✅ Config in-game
 
-- **Forge / NeoForge:** Options → Mods → Console Filter Next → Config
-- **Fabric:** Mod Menu → Console Filter Next → Config (optional dependency)
-- Paginated list editor (8 entries per page) with **regex validation** for `regexFilters`
-- **Presets** (Debug, Silent modpack, Minimal), **Import…** / **Export…** from the config screen
-- **Save & Apply** writes the TOML file and reloads filters without restarting
+- **Forge / NeoForge:** Opciones → Mods → Console Filter Next → Config
+- **Fabric:** Mod Menu → Console Filter Next → Config (dependencia opcional)
+- Editor de listas paginado (8 por página) con **validación de regex** para `regexFilters`
+- **Presets** (Debug, Silent modpack, Minimal), **Import…** / **Export…** desde la pantalla de config
+- **Save & Apply** escribe el TOML y recarga los filtros sin reiniciar
 
-> All three loaders edit the same `consolefilternext-common.toml`.
+> Los tres loaders editan el mismo `consolefilternext-common.toml`.
 
-### ✅ Reload and manage filters
+### ✅ Recargar y administrar filtros
 
-On a server with OP level 2+:
+En un servidor con OP 2+:
 
 ```
 /consolefilter reload
@@ -309,28 +382,16 @@ On a server with OP level 2+:
 /consolefilter import backups/consolefilter.toml
 ```
 
-`reload` re-reads `consolefilternext-common.toml`. `status` shows profile, filters, hidden message count, and **hits per filter type** (basic, regex, level, thread, source, logger, modId).
+`reload` vuelve a leer `consolefilternext-common.toml`. `status` muestra perfil, filtros, cantidad oculta y **hits por tipo** (basic, regex, level, thread, source, logger, modId).
 
 ---
 
-You can combine multiple filters to fine-tune what gets shown in your console.  
-If **any** of the conditions match, the message will be **filtered out**.
-
----
-
-## 🧩 Compatibilidad
-
-| | |
-|---|---|
-| **Minecraft** | 1.19.2 / 1.19.3 / 1.19.4 (Forge/Fabric) · 1.20 / 1.20.1–1.20.4 (Forge/Fabric; NeoForge en 1.20.1 y 1.20.4) · 1.20.5 (Fabric) · 1.20.6 y 1.21.x (Forge/Fabric; NeoForge donde hay release estable) · 1.18.2 (Forge/Fabric, Java 17) · 1.17.1 (Forge/Fabric, Java 16) · 1.16.5 / 1.16.4 / 1.16.1 / 1.15.2 / 1.14.4 (Forge/Fabric, Java 8) · 1.12.2, 1.11.2, 1.10.2, 1.9.4, 1.8.9 y 1.7.10 (Forge + Fabric, Java 8) · 26.1 / 26.2 / 26.3 (Forge/Fabric/NeoForge, Java 25) · 26.4 / 26.4.1 (Forge/Fabric, Java 25) |
-| **Mod loaders** | Forge 64+ (26.x) · Forge 47–61 (1.20.x / 1.21.x) · Forge 43–45 (1.19.x) · Forge 40 (1.18.2) · Forge 37 (1.17.1) · Forge 28–36 (1.14–1.16) · Forge 14 (1.12.2) · Forge 13 (1.11.2) · Forge 12 (1.10.2 / 1.9.4) · Forge 11 (1.8.9) · Forge 10 (1.7.10) · Fabric · Legacy Fabric (1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · NeoForge |
-| **Java (runtime)** | 8 (MC 1.16.x / 1.15.2 / 1.14.4 / 1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · 16 (MC 1.17.1) · 17 (MC 1.18.2 / 1.19.x / 1.20–1.20.4) · 21 (MC 1.20.5 / 1.20.6 / 1.21.x) · 25 (MC 26.x) |
-| **Side** | **Cliente y servidor dedicado** — instalá en uno o ambos; los filtros aplican en los dos lados |
-| **Downloads** | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) · [Modrinth](https://modrinth.com/mod/consolefilternext) · tags `{mc}-4.2.0` en GitHub |
+Podés combinar varios filtros.  
+Si **alguna** condición coincide, el mensaje se **oculta**.
 
 ## 🛠️ Build desde el source
 
-**Requirements:**
+**Requisitos:**
 
 | Línea MC | Bytecode / toolchain | Build |
 |----------|----------------------|-------|
@@ -376,27 +437,42 @@ JARs: `platforms/{mc}/{loader}/build/libs/*-{forge,fabric,neoforge}.jar` (Forge 
 | `./gradlew :forge:runClient` | Arranca el **cliente** de Minecraft con el mod |
 | `./gradlew :forge:runServer` | Arranca un **servidor dedicado** local |
 
-## ⚠️ Limitaciones conocidas (v4.2.0)
+## ⚠️ Bugs conocidos y limitaciones (v4.5.18)
+
+**Bugs / comportamientos rotos o incompletos**
+
+- Un `print` sin salto de línea sale al toque; si la línea completa después coincide con un filtro, el prefijo ya visible no se puede ocultar.
+- Las regex no tienen timeout: un patrón costoso puede trabar el hilo de log (ReDoS). `maxRegexLength` solo limita el largo.
+- Un import respeta `maxImportBytes`, pero no valida el esquema TOML: un archivo basura puede pisar la config.
+- El editor in-game pagina (8 por página) y no tiene búsqueda. Las claves numéricas pueden no entrar en la pantalla; en ese caso se editan por TOML.
+- No hay comando ni botón para resetear las estadísticas de `/consolefilter status`.
+
+**Limitaciones**
 
 - El hot-reload con `/consolefilter reload` o **Save & Apply** vuelve a parsear reglas; los filtros tienen que estar registrados al arrancar.
-- El editor de listas in-game pagina (8 por página) y todavía no tiene búsqueda.
-- La resolución de `modIdFilters` depende de la lista de mods del loader y de los nombres de logger/origen; casos raros pueden necesitar `sourceFilters`.
+- En 1.7.10–1.19.x, 1.17.1 y 1.18.2 no hay editor in-game. En 1.7.10–1.12.2 el feature set es reducido.
+- `modIdFilters` depende de la lista de mods del loader y de los nombres de logger/origen; casos raros pueden necesitar `sourceFilters`. `modIdContainsFilters` es substring y queda para debug.
+- Las continuaciones de stack solo se ocultan si la línea tiene forma de frame JVM (`Archivo.java:12`, `Native Method`, `Unknown Source`).
+- `filterLatestLog=true` por defecto también oculta el rastro en `latest.log`.
+- `/consolefilter` sigue en OP 2 fijo, incluidos command blocks y functions. Con `allowFileCommands=true` (default) export/import acepta paths fuera de `config/`.
+- Whitelist o filtros muy amplios pueden silenciar la consola. `neverFilters` y `protectErrorLogs` mitigan, pero no hay salvaguarda extra.
+- El charset no adivina el emulador de terminal: usa el `PrintStream` o las propiedades de stdout.
+- JUL solo recupera el nombre del hilo si lo vio vivo al menos una vez.
+- `neverFilters` y `modIdContainsFilters` son globales, no por perfil.
+- NeoForge solo entra donde hay release estable: faltan 1.20.5, 1.21.2, 1.21.6, 1.21.7, 1.21.9, 26.4 y 26.4.1.
+- Forge no está en 1.20.5 ni 1.21.2 (sin promoción Forge). 1.21.2 queda solo Fabric.
 
 ## Licencia
 
-[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode) (CC BY-NC-SA 4.0). See [LICENSE.md](LICENSE.md) for attribution and terms.
+[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode) (CC BY-NC-SA 4.0). Ver [LICENSE.md](LICENSE.md) para atribución y términos.
 
 Gratis para descargar en CurseForge y Modrinth; la redistribución y los derivados deben seguir CC BY-NC-SA 4.0 (atribución, no comercial, share-alike).
 
 ## Enlaces
 
-- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext) — [Forge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=1) · [Fabric](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=4) · [NeoForge](https://www.curseforge.com/minecraft/mc-mods/consolefilternext/files?page=1&pageSize=20&version=1.20.1&gameVersionTypeId=6)
-- [Modrinth](https://modrinth.com/mod/consolefilternext) — [Forge](https://modrinth.com/mod/consolefilternext/version/1CZFZaWj) · [Fabric](https://modrinth.com/mod/consolefilternext/version/JEPbwMU8) · [NeoForge](https://modrinth.com/mod/consolefilternext/version/EE1FzT7i)
-- [GitHub repository](https://github.com/alanjmrt94/ConsoleFilterNext)
-- [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases) — tags `{mc}-4.2.0` (p. ej. [`1.20.1-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.20.1-4.2.0), [`1.19.2-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.19.2-4.2.0), [`1.21.4-4.2.0`](https://github.com/alanjmrt94/ConsoleFilterNext/releases/tag/1.21.4-4.2.0))
-- [Report issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues)
-- [Discord](https://discord.com/invite/rycbB7FnP5)
-- [ConsoleFilter by Matthew Czyr](https://github.com/MattCzyr/ConsoleFilter)
+- [Repositorio](https://github.com/alanjmrt94/ConsoleFilterNext)
+- [Issues](https://github.com/alanjmrt94/ConsoleFilterNext/issues)
+- [ConsoleFilter de Matthew Czyr](https://github.com/MattCzyr/ConsoleFilter)
 - [Guía de migración](MIGRATION.md)
 
 **Aportes:** [PoligamerYT](https://github.com/PoligamerYT) ([#1](https://github.com/alanjmrt94/ConsoleFilterNext/pull/1) — Minecraft 26.3).
