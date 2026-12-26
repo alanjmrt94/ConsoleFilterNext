@@ -1,16 +1,14 @@
 package com.alanjmrt94.consolefilternext.filter;
 
-import java.io.PrintStream;
-
 import com.alanjmrt94.consolefilternext.FilterHost;
 import com.alanjmrt94.consolefilternext.LogMessage;
 
-public class SystemOutFilter extends PrintStream implements CustomFilter {
+public class SystemOutFilter extends FilteringPrintStream implements CustomFilter {
 
 	private final FilterHost host;
 
 	public SystemOutFilter(FilterHost host) {
-		super(System.out, true);
+		super(System.out, host);
 		this.host = host;
 	}
 
@@ -22,12 +20,5 @@ public class SystemOutFilter extends PrintStream implements CustomFilter {
 	@Override
 	public boolean shouldFilter(LogMessage message) {
 		return host.getConfig().shouldFilter(message);
-	}
-
-	@Override
-	public void println(String line) {
-		if (!host.shouldFilterMessage(line)) {
-			super.println(line);
-		}
 	}
 }

@@ -14,4 +14,20 @@ public interface FilterConfigView {
 	boolean isFilterLatestLog();
 
 	boolean isSkipMessagesWithStackTrace();
+
+	default boolean isEnabled() {
+		return true;
+	}
+
+	default boolean isFilterSystemStreams() {
+		return true;
+	}
+
+	default boolean isAllowFileCommands() {
+		return true;
+	}
+
+	default long getMaxImportBytes() {
+		return FilterSettings.DEFAULT_MAX_IMPORT_BYTES;
+	}
 }

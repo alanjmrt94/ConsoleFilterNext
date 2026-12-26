@@ -17,4 +17,15 @@ public final class FilterProfiles {
 
 	private FilterProfiles() {
 	}
+
+	public static boolean isKnown(String profile) {
+		return profile != null && ALL.contains(profile);
+	}
+
+	public static String sanitize(String profile) {
+		if (profile == null || profile.isBlank() || !isKnown(profile)) {
+			return DEFAULT;
+		}
+		return profile;
+	}
 }

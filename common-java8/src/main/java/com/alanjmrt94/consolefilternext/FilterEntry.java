@@ -52,5 +52,9 @@ public interface FilterEntry {
 		return message -> ModIdResolver.messageFromMod(message.getSource(), modId);
 	}
 
+	public static FilterEntry modIdContains(String fragment) {
+		return message -> ModIdResolver.messageContainsModId(message.getSource(), fragment);
+	}
+
 	boolean shouldFilter(LogMessage message);
 }

@@ -8,11 +8,11 @@ public class LogMessage {
     private final String message;
 
     public LogMessage(String timestamp, String thread, String level, String source, String message) {
-        this.timestamp = timestamp;
-        this.thread = thread;
-        this.level = level;
-        this.source = source;
-        this.message = message;
+        this.timestamp = timestamp == null ? "" : timestamp;
+        this.thread = thread == null ? "" : thread;
+        this.level = level == null ? "" : level;
+        this.source = source == null ? "" : source;
+        this.message = message == null ? "" : message;
     }
 
     public String getTimestamp() {

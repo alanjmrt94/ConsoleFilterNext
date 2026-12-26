@@ -1,27 +1,23 @@
 package com.alanjmrt94.consolefilternext;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+
+import com.alanjmrt94.consolefilternext.filter.Log4jFilter;
 
 /**
  * Motor de evaluación de filtros independiente del loader.
  */
 public final class FilterEngine implements FilterConfigView {
 
-	private final List<ActiveFilter> filterList = new ArrayList<>();
-	private final List<Pattern> compiledRegexPatterns = new ArrayList<>();
-	private final List<FilterType> compiledRegexTypes = new ArrayList<>();
-
-	private FilterLists lists = FilterLists.EMPTY;
-	private boolean ignoreCase;
-	private boolean whitelistMode;
-	private boolean filterLatestLog = true;
-	private boolean skipMessagesWithStackTrace;
-	private String activeProfile = "default";
+	private volatile Snapshot snapshot = Snapshot.EMPTY;
+	private final ConcurrentHashMap<String, Boolean> hideFollowingStack = new ConcurrentHashMap<>();
 
 	public void reload(
 			FilterLists lists,
@@ -30,81 +26,27 @@ public final class FilterEngine implements FilterConfigView {
 			boolean filterLatestLog,
 			boolean skipMessagesWithStackTrace,
 			String activeProfile) {
-		this.lists = lists != null ? lists : FilterLists.EMPTY;
-		this.ignoreCase = ignoreCase;
-		this.whitelistMode = whitelistMode;
-		this.filterLatestLog = filterLatestLog;
-		this.skipMessagesWithStackTrace = skipMessagesWithStackTrace;
-		this.activeProfile = activeProfile == null || activeProfile.isBlank() ? "default" : activeProfile;
-		rebuild();
+		reload(lists, FilterSettings.legacy(
+			ignoreCase,
+			whitelistMode,
+			filterLatestLog,
+			skipMessagesWithStackTrace,
+			activeProfile
+		));
 	}
 
-	private void rebuild() {
-		filterList.clear();
-		compiledRegexPatterns.clear();
-		compiledRegexTypes.clear();
-
-		for (String entry : lists.basicFilters()) {
-			if (!entry.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.BASIC, FilterEntry.wildcard(entry, ignoreCase)));
-			}
-		}
-
-		for (String entry : lists.regexFilters()) {
-			if (!entry.isEmpty()) {
-				try {
-					int flags = ignoreCase ? Pattern.CASE_INSENSITIVE : 0;
-					Pattern pattern = Pattern.compile(entry, flags);
-					compiledRegexPatterns.add(pattern);
-					compiledRegexTypes.add(FilterType.REGEX);
-					filterList.add(new ActiveFilter(FilterType.REGEX, FilterEntry.regex(pattern)));
-				} catch (PatternSyntaxException ignored) {
-					// Expresión inválida en config; se omite
-				}
-			}
-		}
-
-		for (String level : lists.levelFilters()) {
-			if (!level.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.LEVEL, FilterEntry.level(level)));
-			}
-		}
-
-		for (String thread : lists.threadFilters()) {
-			if (!thread.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.THREAD, FilterEntry.thread(thread, ignoreCase)));
-			}
-		}
-
-		for (String source : lists.sourceFilters()) {
-			if (!source.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.SOURCE, FilterEntry.source(source, ignoreCase)));
-			}
-		}
-
-		for (String logger : lists.loggerFilters()) {
-			if (!logger.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.LOGGER, FilterEntry.logger(logger, ignoreCase)));
-			}
-		}
-
-		for (String modId : lists.modIdFilters()) {
-			if (!modId.isEmpty()) {
-				filterList.add(new ActiveFilter(FilterType.MOD_ID, FilterEntry.modId(modId)));
-			}
-		}
+	public void reload(FilterLists lists, FilterSettings settings) {
+		this.snapshot = Snapshot.build(lists, settings != null ? settings : FilterSettings.DEFAULTS);
+		hideFollowingStack.clear();
+		Log4jFilter.reapplyInstalled();
 	}
 
 	@Override
 	public FilterEvaluation evaluate(LogMessage message) {
-		if (skipMessagesWithStackTrace && message.hasStackTraceHint()) {
+		if (message == null) {
 			return FilterEvaluation.passThrough();
 		}
-
-		Optional<FilterType> matchType = findMatchingFilter(message);
-		boolean matches = matchType.isPresent();
-		boolean filtered = applyFilterMode(matches, whitelistMode);
-		return new FilterEvaluation(filtered, matchType.orElse(null));
+		return evaluateMessage(message, message.getMessage());
 	}
 
 	@Override
@@ -115,21 +57,92 @@ public final class FilterEngine implements FilterConfigView {
 	@Override
 	public FilterEvaluation evaluatePlain(String text) {
 		if (text == null || text.isEmpty()) {
-			return new FilterEvaluation(applyFilterMode(false, whitelistMode), null);
+			Snapshot current = snapshot;
+			setHideFollowing(resolveThreadKey(null), false);
+			if (!current.enabled) {
+				return FilterEvaluation.passThrough();
+			}
+			return new FilterEvaluation(applyFilterMode(false, current.whitelistMode), null);
+		}
+		return evaluatePlainText(text);
+	}
+
+	public boolean shouldFilterPlain(String text) {
+		return evaluatePlain(text).filtered();
+	}
+
+	private FilterEvaluation evaluateMessage(LogMessage message, String text) {
+		Snapshot current = snapshot;
+		String threadKey = resolveThreadKey(message.getThread());
+		boolean continuation = current.hideStackContinuations && StackTraceDetector.isContinuationLine(text);
+
+		if (!current.enabled) {
+			setHideFollowing(threadKey, false);
+			return FilterEvaluation.passThrough();
 		}
 
-		if (skipMessagesWithStackTrace && StackTraceDetector.looksLikeStackTrace(text)) {
+		if (isProtected(current, message, text)) {
+			setHideFollowing(threadKey, false);
 			return FilterEvaluation.passThrough();
+		}
+
+		if (current.skipMessagesWithStackTrace && message.hasStackTraceHint()) {
+			setHideFollowing(threadKey, false);
+			return FilterEvaluation.passThrough();
+		}
+
+		if (continuation && isHideFollowing(threadKey)) {
+			return new FilterEvaluation(true, null);
+		}
+
+		Optional<FilterType> matchType = findMatchingFilter(current, message);
+		boolean matches = matchType.isPresent();
+		boolean filtered = applyFilterMode(matches, current.whitelistMode);
+		if (!continuation) {
+			setHideFollowing(threadKey, filtered);
+		} else if (!filtered) {
+			setHideFollowing(threadKey, false);
+		}
+		return new FilterEvaluation(filtered, matchType.orElse(null));
+	}
+
+	private FilterEvaluation evaluatePlainText(String text) {
+		Snapshot current = snapshot;
+		String threadKey = resolveThreadKey(null);
+		boolean continuation = current.hideStackContinuations && StackTraceDetector.isContinuationLine(text);
+
+		if (!current.enabled) {
+			setHideFollowing(threadKey, false);
+			return FilterEvaluation.passThrough();
+		}
+
+		if (matchesNeverFilter(current, text)) {
+			setHideFollowing(threadKey, false);
+			return FilterEvaluation.passThrough();
+		}
+
+		if (current.skipMessagesWithStackTrace && StackTraceDetector.looksLikeStackTrace(text)) {
+			setHideFollowing(threadKey, false);
+			return FilterEvaluation.passThrough();
+		}
+
+		if (continuation && isHideFollowing(threadKey)) {
+			return new FilterEvaluation(true, null);
 		}
 
 		boolean matches = false;
 		FilterType matchType = null;
+		int seenBasic = 0;
 
-		for (String entry : lists.basicFilters()) {
-			if (entry.isEmpty()) {
+		for (String entry : current.lists.basicFilters()) {
+			if (entry == null || entry.isEmpty()) {
 				continue;
 			}
-			if (ignoreCase) {
+			if (seenBasic >= current.maxFiltersPerList) {
+				break;
+			}
+			seenBasic++;
+			if (current.ignoreCase) {
 				if (text.toLowerCase(Locale.ROOT).contains(entry.toLowerCase(Locale.ROOT))) {
 					matches = true;
 					matchType = FilterType.BASIC;
@@ -143,25 +156,71 @@ public final class FilterEngine implements FilterConfigView {
 		}
 
 		if (!matches) {
-			for (int i = 0; i < compiledRegexPatterns.size(); i++) {
-				if (compiledRegexPatterns.get(i).matcher(text).find()) {
+			for (int i = 0; i < current.compiledRegexPatterns.size(); i++) {
+				if (current.compiledRegexPatterns.get(i).matcher(text).find()) {
 					matches = true;
-					matchType = compiledRegexTypes.get(i);
+					matchType = current.compiledRegexTypes.get(i);
 					break;
 				}
 			}
 		}
 
-		boolean filtered = applyFilterMode(matches, whitelistMode);
+		boolean filtered = applyFilterMode(matches, current.whitelistMode);
+		if (!continuation) {
+			setHideFollowing(threadKey, filtered);
+		} else if (!filtered) {
+			setHideFollowing(threadKey, false);
+		}
 		return new FilterEvaluation(filtered, matchType);
 	}
 
-	public boolean shouldFilterPlain(String text) {
-		return evaluatePlain(text).filtered();
+	private static boolean isProtected(Snapshot current, LogMessage message, String text) {
+		if (current.protectErrorLogs && isErrorLevel(message.getLevel())) {
+			return true;
+		}
+		return matchesNeverFilter(current, text) || matchesNeverFilter(current, message.getFullMessage());
 	}
 
-	private Optional<FilterType> findMatchingFilter(LogMessage message) {
-		for (ActiveFilter activeFilter : filterList) {
+	private static boolean isErrorLevel(String level) {
+		return level != null && ("ERROR".equalsIgnoreCase(level) || "FATAL".equalsIgnoreCase(level));
+	}
+
+	private static boolean matchesNeverFilter(Snapshot current, String text) {
+		if (text == null || text.isEmpty() || current.neverFilters.isEmpty()) {
+			return false;
+		}
+		for (String entry : current.neverFilters) {
+			if (entry == null || entry.isEmpty()) {
+				continue;
+			}
+			if (current.ignoreCase) {
+				if (text.toLowerCase(Locale.ROOT).contains(entry.toLowerCase(Locale.ROOT))) {
+					return true;
+				}
+			} else if (text.contains(entry)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static String resolveThreadKey(String threadName) {
+		if (threadName != null && !threadName.isEmpty()) {
+			return threadName;
+		}
+		return Thread.currentThread().getName();
+	}
+
+	private boolean isHideFollowing(String threadKey) {
+		return Boolean.TRUE.equals(hideFollowingStack.get(threadKey));
+	}
+
+	private void setHideFollowing(String threadKey, boolean hide) {
+		hideFollowingStack.put(threadKey, Boolean.valueOf(hide));
+	}
+
+	private static Optional<FilterType> findMatchingFilter(Snapshot current, LogMessage message) {
+		for (ActiveFilter activeFilter : current.filterList) {
 			if (activeFilter.entry().shouldFilter(message)) {
 				return Optional.of(activeFilter.type());
 			}
@@ -174,55 +233,79 @@ public final class FilterEngine implements FilterConfigView {
 	}
 
 	public int filterCount() {
-		return filterList.size();
+		return snapshot.filterList.size();
 	}
 
 	@Override
 	public boolean isFilterLatestLog() {
-		return filterLatestLog;
+		return snapshot.filterLatestLog;
 	}
 
 	@Override
 	public boolean isSkipMessagesWithStackTrace() {
-		return skipMessagesWithStackTrace;
+		return snapshot.skipMessagesWithStackTrace;
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return snapshot.enabled;
+	}
+
+	@Override
+	public boolean isFilterSystemStreams() {
+		return snapshot.filterSystemStreams;
+	}
+
+	@Override
+	public boolean isAllowFileCommands() {
+		return snapshot.allowFileCommands;
+	}
+
+	@Override
+	public long getMaxImportBytes() {
+		return snapshot.maxImportBytes;
 	}
 
 	public boolean isIgnoreCase() {
-		return ignoreCase;
+		return snapshot.ignoreCase;
 	}
 
 	public boolean isWhitelistMode() {
-		return whitelistMode;
+		return snapshot.whitelistMode;
 	}
 
 	public String getActiveProfile() {
-		return activeProfile;
+		return snapshot.activeProfile;
 	}
 
 	public FilterLists getLists() {
-		return lists;
+		return snapshot.lists;
 	}
 
 	public FilterSummary getSummary() {
-		int loggerCount = countNonEmpty(lists.loggerFilters());
-		int sourceCount = countNonEmpty(lists.sourceFilters());
+		Snapshot current = snapshot;
+		int loggerCount = countNonEmpty(current.lists.loggerFilters());
+		int sourceCount = countNonEmpty(current.lists.sourceFilters());
 		return new FilterSummary(
-			countNonEmpty(lists.basicFilters()),
-			countNonEmpty(lists.regexFilters()),
-			countNonEmpty(lists.levelFilters()),
-			countNonEmpty(lists.threadFilters()),
+			countNonEmpty(current.lists.basicFilters()),
+			countNonEmpty(current.lists.regexFilters()),
+			countNonEmpty(current.lists.levelFilters()),
+			countNonEmpty(current.lists.threadFilters()),
 			sourceCount + loggerCount,
-			countNonEmpty(lists.modIdFilters()),
+			countNonEmpty(current.lists.modIdFilters()),
 			filterCount(),
-			activeProfile,
-			ignoreCase,
-			whitelistMode,
-			filterLatestLog,
-			skipMessagesWithStackTrace
+			current.activeProfile,
+			current.ignoreCase,
+			current.whitelistMode,
+			current.filterLatestLog,
+			current.skipMessagesWithStackTrace
 		);
 	}
 
 	public static int countNonEmpty(List<? extends String> values) {
+		if (values == null) {
+			return 0;
+		}
 		int count = 0;
 		for (String value : values) {
 			if (value != null && !value.isEmpty()) {
@@ -233,5 +316,151 @@ public final class FilterEngine implements FilterConfigView {
 	}
 
 	private record ActiveFilter(FilterType type, FilterEntry entry) {
+	}
+
+	private record Snapshot(
+			FilterLists lists,
+			List<ActiveFilter> filterList,
+			List<Pattern> compiledRegexPatterns,
+			List<FilterType> compiledRegexTypes,
+			boolean enabled,
+			boolean ignoreCase,
+			boolean whitelistMode,
+			boolean filterLatestLog,
+			boolean skipMessagesWithStackTrace,
+			boolean hideStackContinuations,
+			boolean filterSystemStreams,
+			boolean allowFileCommands,
+			boolean protectErrorLogs,
+			int maxRegexLength,
+			int maxFiltersPerList,
+			long maxImportBytes,
+			List<String> neverFilters,
+			String activeProfile) {
+
+		private Snapshot(
+				FilterLists lists,
+				List<ActiveFilter> filterList,
+				List<Pattern> compiledRegexPatterns,
+				List<FilterType> compiledRegexTypes,
+				FilterSettings settings) {
+			this(
+				lists,
+				filterList,
+				compiledRegexPatterns,
+				compiledRegexTypes,
+				settings.enabled(),
+				settings.ignoreCase(),
+				settings.whitelistMode(),
+				settings.filterLatestLog(),
+				settings.skipMessagesWithStackTrace(),
+				settings.hideStackContinuations(),
+				settings.filterSystemStreams(),
+				settings.allowFileCommands(),
+				settings.protectErrorLogs(),
+				settings.maxRegexLength(),
+				settings.maxFiltersPerList(),
+				settings.maxImportBytes(),
+				settings.neverFilters(),
+				settings.activeProfile()
+			);
+		}
+
+		private static final Snapshot EMPTY = build(FilterLists.EMPTY, FilterSettings.DEFAULTS);
+
+		private static Snapshot build(FilterLists lists, FilterSettings settings) {
+			FilterLists safeLists = lists != null ? lists : FilterLists.EMPTY;
+			FilterSettings safeSettings = settings != null ? settings : FilterSettings.DEFAULTS;
+			boolean ignoreCase = safeSettings.ignoreCase();
+			int maxFilters = safeSettings.maxFiltersPerList();
+			int maxRegexLength = safeSettings.maxRegexLength();
+			List<ActiveFilter> filterList = new ArrayList<>();
+			List<Pattern> compiledRegexPatterns = new ArrayList<>();
+			List<FilterType> compiledRegexTypes = new ArrayList<>();
+
+			int added = 0;
+			for (String entry : safeList(safeLists.basicFilters())) {
+				if (entry != null && !entry.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.BASIC, FilterEntry.wildcard(entry, ignoreCase)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String entry : safeList(safeLists.regexFilters())) {
+				if (entry != null && !entry.isEmpty() && added < maxFilters && entry.length() <= maxRegexLength) {
+					try {
+						int flags = ignoreCase ? Pattern.CASE_INSENSITIVE : 0;
+						Pattern pattern = Pattern.compile(entry, flags);
+						compiledRegexPatterns.add(pattern);
+						compiledRegexTypes.add(FilterType.REGEX);
+						filterList.add(new ActiveFilter(FilterType.REGEX, FilterEntry.regex(pattern)));
+						added++;
+					} catch (PatternSyntaxException ignored) {
+						// Expresión inválida en config; se omite
+					}
+				}
+			}
+
+			added = 0;
+			for (String level : safeList(safeLists.levelFilters())) {
+				if (level != null && !level.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.LEVEL, FilterEntry.level(level)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String thread : safeList(safeLists.threadFilters())) {
+				if (thread != null && !thread.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.THREAD, FilterEntry.thread(thread, ignoreCase)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String source : safeList(safeLists.sourceFilters())) {
+				if (source != null && !source.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.SOURCE, FilterEntry.source(source, ignoreCase)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String logger : safeList(safeLists.loggerFilters())) {
+				if (logger != null && !logger.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.LOGGER, FilterEntry.logger(logger, ignoreCase)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String modId : safeList(safeLists.modIdFilters())) {
+				if (modId != null && !modId.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.MOD_ID, FilterEntry.modId(modId)));
+					added++;
+				}
+			}
+
+			added = 0;
+			for (String fragment : safeList(safeSettings.modIdContainsFilters())) {
+				if (fragment != null && !fragment.isEmpty() && added < maxFilters) {
+					filterList.add(new ActiveFilter(FilterType.MOD_ID, FilterEntry.modIdContains(fragment)));
+					added++;
+				}
+			}
+
+			return new Snapshot(
+				safeLists,
+				Collections.unmodifiableList(filterList),
+				Collections.unmodifiableList(compiledRegexPatterns),
+				Collections.unmodifiableList(compiledRegexTypes),
+				safeSettings
+			);
+		}
+
+		private static List<String> safeList(List<String> values) {
+			return values != null ? values : Collections.emptyList();
+		}
 	}
 }
