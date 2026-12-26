@@ -106,6 +106,7 @@ On 1.7.10–1.12.2 the feature set is reduced (filter + TOML + commands). On Mod
 - A 4.2.0 `consolefilternext-common.toml` is completed on load, reload, or import: filters are kept, missing keys are added, and a `.bak` is written. Missing `hideStackContinuations` and `protectStartupLogs` are stored as `false` so 4.2.0 console output stays the same.
 - `/consolefilter status` counts Log4j and JUL hides. `/consolefilter test` does not change stack-hide state.
 - TOML reads ignore invalid types; numeric caps are clamped on every loader.
+- Legacy command sources compile again: Legacy Fabric keeps Yarn names (`method_2894`, `getEntity`), Forge 1.7.10 does not call `getCommandSenderEntity`, and Forge 1.9.4 uses `TextComponentString`.
 
 ### 4.2.0
 
