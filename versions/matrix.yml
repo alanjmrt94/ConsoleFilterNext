@@ -1,11 +1,11 @@
 # Matriz MC × loader. mod_semver debe coincidir con el sufijo de mod_version
-# en gradle.properties (ej. mod_version=1.20.1-4.5.18 → mod_semver=4.5.18).
+# en gradle.properties (ej. mod_version=1.20.1-4.12.22 → mod_semver=4.12.22).
 #
 # project:
 #   - ":forge" → subproyecto del Gradle raíz (platforms/1.20.1/forge)
 #   - "platforms/{mc}/{loader}" → wrapper Gradle aislado en esa carpeta
 mod_id: consolefilternext
-mod_semver: "4.5.18"
+mod_semver: "4.12.22"
 
 targets:
   - id: mc1.19.2-forge
