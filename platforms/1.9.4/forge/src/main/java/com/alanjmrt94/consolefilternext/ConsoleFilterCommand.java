@@ -74,7 +74,7 @@ final class ConsoleFilterCommand extends CommandBase {
 		}
 		if ("status".equals(action) && args.length > 1 && "reset".equalsIgnoreCase(args[1])) {
 			mod.getStats().reset();
-			sender.addChatMessage(new ChatComponentText("Console Filter Next statistics reset."));
+			sender.addChatMessage(new TextComponentString("Console Filter Next statistics reset."));
 			return;
 		}
 		if ("test".equals(action)) {
@@ -84,7 +84,7 @@ final class ConsoleFilterCommand extends CommandBase {
 			String sample = joinArgs(args, 1);
 			FilterEvaluation evaluation = mod.getConfig().evaluatePlainDryRun(sample);
 			String verdict = evaluation.filtered() ? "hidden" : "shown";
-			sender.addChatMessage(new ChatComponentText("Test — " + verdict + ": " + sample));
+			sender.addChatMessage(new TextComponentString("Test — " + verdict + ": " + sample));
 			return;
 		}
 		if ("status".equals(action)) {

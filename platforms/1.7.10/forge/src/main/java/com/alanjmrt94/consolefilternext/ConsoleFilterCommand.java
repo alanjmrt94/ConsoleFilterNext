@@ -11,6 +11,9 @@ import java.util.Optional;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.command.server.CommandBlockLogic;
+import net.minecraft.entity.EntityMinecartCommandBlock;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
 
 /**
@@ -198,8 +201,10 @@ final class ConsoleFilterCommand extends CommandBase {
 	}
 
 	private static boolean allowsFileCommands(ICommandSender sender) {
-		Object entity = sender.getCommandSenderEntity();
-		boolean player = entity != null && entity.getClass().getName().toLowerCase(Locale.ROOT).contains("player");
-		return CommandAccess.allowsFileCommands(player, entity != null);
+		boolean player = sender instanceof EntityPlayer;
+		boolean entityPresent = player
+			|| sender instanceof CommandBlockLogic
+			|| sender instanceof EntityMinecartCommandBlock;
+		return CommandAccess.allowsFileCommands(player, entityPresent);
 	}
 }

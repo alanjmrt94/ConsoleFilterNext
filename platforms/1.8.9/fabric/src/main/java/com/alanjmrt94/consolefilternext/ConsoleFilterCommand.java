@@ -180,7 +180,7 @@ final class ConsoleFilterCommand extends AbstractCommand {
 			return method_2894(args, "reload", "list", "status", "test", "profile", "export", "import");
 		}
 		if (args.length == 2 && "status".equalsIgnoreCase(args[0])) {
-			return getListOfStringsMatchingLastWord(args, "reset");
+			return method_2894(args, "reset");
 		}
 		if (args.length == 2 && "profile".equalsIgnoreCase(args[0])) {
 			return method_2894(args, "default", "debug", "production");
@@ -200,7 +200,7 @@ final class ConsoleFilterCommand extends AbstractCommand {
 	}
 
 	private static boolean allowsFileCommands(CommandSource source) {
-		Object entity = source.getCommandSourceEntity();
+		Object entity = source.getEntity();
 		boolean player = entity != null && entity.getClass().getName().toLowerCase(Locale.ROOT).contains("player");
 		return CommandAccess.allowsFileCommands(player, entity != null);
 	}

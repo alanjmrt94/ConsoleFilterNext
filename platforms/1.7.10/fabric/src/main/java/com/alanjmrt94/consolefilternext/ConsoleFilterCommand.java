@@ -13,7 +13,9 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.Command;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.LiteralText;
+import net.minecraft.world.CommandBlockExecutor;
 
 /**
  * Comandos Fabric legacy 1.7.10 (Yarn): reload, list, status, profile, export, import.
@@ -180,7 +182,7 @@ final class ConsoleFilterCommand extends AbstractCommand {
 			return method_2894(args, "reload", "list", "status", "test", "profile", "export", "import");
 		}
 		if (args.length == 2 && "status".equalsIgnoreCase(args[0])) {
-			return getListOfStringsMatchingLastWord(args, "reset");
+			return method_2894(args, "reset");
 		}
 		if (args.length == 2 && "profile".equalsIgnoreCase(args[0])) {
 			return method_2894(args, "default", "debug", "production");
@@ -208,8 +210,8 @@ final class ConsoleFilterCommand extends AbstractCommand {
 	}
 
 	private static boolean allowsFileCommands(CommandSource source) {
-		Object entity = source.getCommandSourceEntity();
-		boolean player = entity != null && entity.getClass().getName().toLowerCase(Locale.ROOT).contains("player");
-		return CommandAccess.allowsFileCommands(player, entity != null);
+		boolean player = source instanceof PlayerEntity;
+		boolean entityPresent = player || source instanceof CommandBlockExecutor;
+		return CommandAccess.allowsFileCommands(player, entityPresent);
 	}
 }
