@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.alanjmrt94.consolefilternext.CommandAccess;
 import com.alanjmrt94.consolefilternext.ConfigFileHelper;
 import com.alanjmrt94.consolefilternext.ConfigPreset;
 import com.alanjmrt94.consolefilternext.FilterProfiles;
@@ -176,6 +177,64 @@ public class ConfigEditorModel {
 		fileConfig.set("general.protectErrorLogs", value);
 	}
 
+	public boolean isProtectStartupLogs() {
+		return getBoolean("general.protectStartupLogs", true);
+	}
+
+	public void setProtectStartupLogs(boolean value) {
+		fileConfig.set("general.protectStartupLogs", value);
+	}
+
+	public int getMaxRegexLength() {
+		return getInt("general.maxRegexLength", FilterSettings.DEFAULT_MAX_REGEX_LENGTH);
+	}
+
+	public void setMaxRegexLength(int value) {
+		fileConfig.set("general.maxRegexLength", value);
+	}
+
+	public int getMaxFiltersPerList() {
+		return getInt("general.maxFiltersPerList", FilterSettings.DEFAULT_MAX_FILTERS_PER_LIST);
+	}
+
+	public void setMaxFiltersPerList(int value) {
+		fileConfig.set("general.maxFiltersPerList", value);
+	}
+
+	public long getMaxImportBytesValue() {
+		return getMaxImportBytes();
+	}
+
+	public void setMaxImportBytes(long value) {
+		fileConfig.set("general.maxImportBytes", value);
+	}
+
+	public long getRegexMatchTimeoutMillis() {
+		Object value = fileConfig.get("general.regexMatchTimeoutMillis");
+		return value instanceof Number number ? number.longValue() : FilterSettings.DEFAULT_REGEX_MATCH_TIMEOUT_MILLIS;
+	}
+
+	public void setRegexMatchTimeoutMillis(long value) {
+		fileConfig.set("general.regexMatchTimeoutMillis", value);
+	}
+
+	public int getCommandPermissionLevel() {
+		return CommandAccess.sanitizePermissionLevel(getInt("general.commandPermissionLevel", CommandAccess.DEFAULT_PERMISSION_LEVEL));
+	}
+
+	public void setCommandPermissionLevel(int value) {
+		fileConfig.set("general.commandPermissionLevel", CommandAccess.sanitizePermissionLevel(value));
+	}
+
+	public String getConsoleCharset() {
+		Object value = fileConfig.get("general.consoleCharset");
+		return value instanceof String str ? str : "";
+	}
+
+	public void setConsoleCharset(String value) {
+		fileConfig.set("general.consoleCharset", value == null ? "" : value.trim());
+	}
+
 
 	public String getActiveProfile() {
 		return FilterProfiles.sanitize(getString("general.activeProfile", FilterProfiles.DEFAULT));
@@ -206,7 +265,7 @@ public class ConfigEditorModel {
 	}
 
 	public static String resolveListPath(String profile, String listKey) {
-		if ("neverFilters".equals(listKey) || "modIdContainsFilters".equals(listKey) || FilterProfiles.DEFAULT.equals(profile)) {
+		if (FilterProfiles.DEFAULT.equals(profile)) {
 			return "general." + listKey;
 		}
 		return "profiles." + profile + "." + listKey;
@@ -221,7 +280,7 @@ public class ConfigEditorModel {
 			case "sourceFilters" -> "Source filters";
 			case "loggerFilters" -> "Logger filters";
 			case "modIdFilters" -> "Mod id filters";
-			case "modIdContainsFilters" -> "Mod id contains (debug)";
+			case "modIdContainsFilters" -> "Mod id contains";
 			case "neverFilters" -> "Never filters";
 			default -> listKey;
 		};
@@ -235,6 +294,11 @@ public class ConfigEditorModel {
 	private long getMaxImportBytes() {
 		Object value = fileConfig.get("general.maxImportBytes");
 		return value instanceof Number number ? number.longValue() : FilterSettings.DEFAULT_MAX_IMPORT_BYTES;
+	}
+
+	private int getInt(String path, int defaultValue) {
+		Object value = fileConfig.get(path);
+		return value instanceof Number number ? number.intValue() : defaultValue;
 	}
 
 	private boolean getBoolean(String path, boolean defaultValue) {

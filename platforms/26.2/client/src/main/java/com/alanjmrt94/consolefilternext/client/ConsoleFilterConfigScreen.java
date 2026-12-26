@@ -86,6 +86,21 @@ public class ConsoleFilterConfigScreen extends Screen {
 		y += 24;
 
 		addToggle(left, y, buttonWidth, "protectErrorLogs", model::isProtectErrorLogs, model::setProtectErrorLogs);
+		addToggle(right, y, buttonWidth, "protectStartupLogs", model::isProtectStartupLogs, model::setProtectStartupLogs);
+		y += 24;
+
+		addRenderableWidget(Button.builder(Component.literal("Limits..."), button -> minecraft.gui.setScreen(new ConfigLimitsScreen(this, model)))
+			.bounds(left, y, buttonWidth, 20).build());
+		long hidden = host != null ? host.getFilteredCount() : 0L;
+		addRenderableWidget(Button.builder(
+			Component.literal("Reset stats (" + hidden + ")"),
+			button -> {
+				if (host != null) {
+					host.resetStats();
+				}
+				init();
+			}
+		).bounds(right, y, buttonWidth, 20).build());
 		y += 28;
 
 		for (String listKey : ConfigEditorModel.FILTER_LIST_KEYS) {

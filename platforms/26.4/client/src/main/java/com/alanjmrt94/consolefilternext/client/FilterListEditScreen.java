@@ -2,6 +2,7 @@ package com.alanjmrt94.consolefilternext.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import com.alanjmrt94.consolefilternext.RegexValidator;
@@ -23,10 +24,13 @@ public class FilterListEditScreen extends Screen {
 	private final String listKey;
 	private final List<String> entries = new ArrayList<>();
 	private final List<EditBox> entryBoxes = new ArrayList<>();
+	private final List<Integer> visibleIndices = new ArrayList<>();
 
 	private EditBox addBox;
+	private EditBox searchBox;
+	private String searchQuery = "";
 	private int pageIndex;
-	private int contentTop = 48;
+	private int contentTop = 68;
 	private String validationMessage = "";
 
 	public FilterListEditScreen(Screen parent, ConfigEditorModel model, String listKey) {
@@ -40,31 +44,48 @@ public class FilterListEditScreen extends Screen {
 	@Override
 	protected void init() {
 		entryBoxes.clear();
+		visibleIndices.clear();
 		clearWidgets();
 		validationMessage = "";
 
 		int rowWidth = width - 80;
-		int maxPage = Math.max(0, (entries.size() - 1) / ENTRIES_PER_PAGE);
+		searchBox = new EditBox(font, 40, 44, rowWidth, 20, Component.literal("Search"));
+		searchBox.setMaxLength(512);
+		searchBox.setValue(searchQuery);
+		searchBox.setResponder(text -> {
+			if (text.equals(searchQuery)) {
+				return;
+			}
+			rebuildEntriesFromBoxes();
+			searchQuery = text;
+			pageIndex = 0;
+			init();
+		});
+		addRenderableWidget(searchBox);
+		setInitialFocus(searchBox);
+
+		visibleIndices.addAll(matchingIndices());
+		int maxPage = Math.max(0, (visibleIndices.size() - 1) / ENTRIES_PER_PAGE);
 		pageIndex = Math.min(pageIndex, maxPage);
 
 		int start = pageIndex * ENTRIES_PER_PAGE;
-		int end = Math.min(start + ENTRIES_PER_PAGE, entries.size());
+		int end = Math.min(start + ENTRIES_PER_PAGE, visibleIndices.size());
 		int y = contentTop;
 
 		for (int i = start; i < end; i++) {
-			final int index = i;
+			final int entryIndex = visibleIndices.get(i);
 			EditBox box = new EditBox(font, 40, y, rowWidth - 70, 20, Component.empty());
-			box.setValue(entries.get(i));
+			box.setValue(entries.get(entryIndex));
 			box.setMaxLength(512);
 			entryBoxes.add(box);
 			addRenderableWidget(box);
-			addRenderableWidget(Button.builder(Component.literal("X"), button -> removeEntry(index))
+			addRenderableWidget(Button.builder(Component.literal("X"), button -> removeEntry(entryIndex))
 				.bounds(40 + rowWidth - 60, y, 20, 20)
 				.build());
 			y += ROW_HEIGHT;
 		}
 
-		if (entries.size() > ENTRIES_PER_PAGE) {
+		if (visibleIndices.size() > ENTRIES_PER_PAGE) {
 			addRenderableWidget(Button.builder(Component.literal("<"), button -> changePage(-1))
 				.bounds(40, height - 108, 20, 20)
 				.build());
@@ -88,9 +109,21 @@ public class FilterListEditScreen extends Screen {
 			.build());
 	}
 
+	private List<Integer> matchingIndices() {
+		List<Integer> matches = new ArrayList<>();
+		String needle = searchQuery.trim().toLowerCase(Locale.ROOT);
+		for (int i = 0; i < entries.size(); i++) {
+			String value = entries.get(i);
+			if (needle.isEmpty() || value.toLowerCase(Locale.ROOT).contains(needle)) {
+				matches.add(i);
+			}
+		}
+		return matches;
+	}
+
 	private void changePage(int delta) {
 		rebuildEntriesFromBoxes();
-		int maxPage = Math.max(0, (entries.size() - 1) / ENTRIES_PER_PAGE);
+		int maxPage = Math.max(0, (visibleIndices.size() - 1) / ENTRIES_PER_PAGE);
 		pageIndex = Math.max(0, Math.min(pageIndex + delta, maxPage));
 		init();
 	}
@@ -105,11 +138,13 @@ public class FilterListEditScreen extends Screen {
 					return;
 				}
 			}
+			rebuildEntriesFromBoxes();
 			entries.add(value);
 			addBox.setValue("");
 			validationMessage = "";
-			rebuildEntriesFromBoxes();
-			pageIndex = Math.max(0, (entries.size() - 1) / ENTRIES_PER_PAGE);
+			visibleIndices.clear();
+			visibleIndices.addAll(matchingIndices());
+			pageIndex = Math.max(0, (visibleIndices.size() - 1) / ENTRIES_PER_PAGE);
 			init();
 		}
 	}
@@ -118,7 +153,9 @@ public class FilterListEditScreen extends Screen {
 		rebuildEntriesFromBoxes();
 		if (index >= 0 && index < entries.size()) {
 			entries.remove(index);
-			int maxPage = Math.max(0, (entries.size() - 1) / ENTRIES_PER_PAGE);
+			visibleIndices.clear();
+			visibleIndices.addAll(matchingIndices());
+			int maxPage = Math.max(0, (visibleIndices.size() - 1) / ENTRIES_PER_PAGE);
 			pageIndex = Math.min(pageIndex, maxPage);
 			init();
 		}
@@ -127,9 +164,12 @@ public class FilterListEditScreen extends Screen {
 	private void rebuildEntriesFromBoxes() {
 		int start = pageIndex * ENTRIES_PER_PAGE;
 		for (int i = 0; i < entryBoxes.size(); i++) {
-			int entryIndex = start + i;
-			if (entryIndex < entries.size()) {
-				entries.set(entryIndex, entryBoxes.get(i).getValue().trim());
+			int visibleIndex = start + i;
+			if (visibleIndex < visibleIndices.size()) {
+				int entryIndex = visibleIndices.get(visibleIndex);
+				if (entryIndex < entries.size()) {
+					entries.set(entryIndex, entryBoxes.get(i).getValue().trim());
+				}
 			}
 		}
 	}
@@ -166,11 +206,11 @@ public class FilterListEditScreen extends Screen {
 			0xAAAAAA
 		);
 
-		if (entries.size() > ENTRIES_PER_PAGE) {
-			int maxPage = Math.max(0, (entries.size() - 1) / ENTRIES_PER_PAGE);
+		if (visibleIndices.size() > ENTRIES_PER_PAGE) {
+			int maxPage = Math.max(0, (visibleIndices.size() - 1) / ENTRIES_PER_PAGE);
 			graphics.text(
 				font,
-				"Page " + (pageIndex + 1) + "/" + (maxPage + 1) + " (" + entries.size() + " entries)",
+				"Page " + (pageIndex + 1) + "/" + (maxPage + 1) + " (" + visibleIndices.size() + "/" + entries.size() + " entries)",
 				92,
 				height - 102,
 				0xAAAAAA
@@ -186,9 +226,12 @@ public class FilterListEditScreen extends Screen {
 					int color = error.isPresent() ? 0xFF5555 : 0x55FF55;
 					graphics.text(font, error.isPresent() ? "!" : "OK", 24, contentTop + i * ROW_HEIGHT + 6, color);
 				}
-				int entryIndex = start + i;
-				if (entryIndex < entries.size()) {
-					entries.set(entryIndex, value.trim());
+				int visibleIndex = start + i;
+				if (visibleIndex < visibleIndices.size()) {
+					int entryIndex = visibleIndices.get(visibleIndex);
+					if (entryIndex < entries.size()) {
+						entries.set(entryIndex, value.trim());
+					}
 				}
 			}
 		}
