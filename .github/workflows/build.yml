@@ -191,7 +191,7 @@ jobs:
           java-version: 17
           cache: gradle
       - name: Grant execute permission
-        run: chmod +x gradlew scripts/lint.sh scripts/check-wrappers.sh scripts/check-client-drift.sh
+        run: chmod +x gradlew scripts/lint.sh scripts/check-wrappers.sh scripts/check-client-drift.sh scripts/check-legacy-command-apis.sh
       - name: Lint (Spotless + -Werror)
         run: ./scripts/lint.sh ci
 

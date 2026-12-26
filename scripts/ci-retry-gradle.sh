@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reintenta Gradle en una celda platforms/{mc}/{loader} ante 502/Maven transitorio.
+# Reintenta Gradle en una celda platforms/{mc}/{loader} ante 429/502/Maven transitorio.
 set -u
 
 if [[ $# -lt 2 ]]; then
@@ -9,8 +9,8 @@ fi
 
 DIR="$1"
 shift
-ATTEMPTS="${CI_GRADLE_RETRIES:-3}"
-SLEEP_SEC="${CI_GRADLE_RETRY_SLEEP:-20}"
+ATTEMPTS="${CI_GRADLE_RETRIES:-5}"
+SLEEP_SEC="${CI_GRADLE_RETRY_SLEEP:-25}"
 
 if [[ ! -f "${DIR}/gradlew" ]]; then
 	echo "Falta ${DIR}/gradlew" >&2
@@ -29,7 +29,7 @@ while [[ "${attempt}" -le "${ATTEMPTS}" ]]; do
 		echo "Gradle en ${DIR} falló tras ${ATTEMPTS} intento(s) (exit ${status})." >&2
 		exit "${status}"
 	fi
-	echo "Gradle en ${DIR} intento ${attempt} falló (exit ${status}); reintento por 502/Maven transitorio."
+	echo "Gradle en ${DIR} intento ${attempt} falló (exit ${status}); reintento por 429/502/Maven transitorio."
 	sleep "${SLEEP_SEC}"
 	attempt=$((attempt + 1))
 done
