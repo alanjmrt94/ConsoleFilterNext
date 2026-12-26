@@ -16,6 +16,44 @@
 
 ---
 
+## 4.12.22 · Minecraft 1.7.10–1.21.11, 26.1–26.4.1
+
+**Features**
+
+- Oculta las continuaciones de stack (`at …`, `Caused by:`, `... N more`) cuando el mensaje padre ya se filtró (`hideStackContinuations`)
+- Opciones de runtime: `enabled`, `neverFilters`, `protectErrorLogs`, `protectStartupLogs`, `filterSystemStreams`, `allowFileCommands`, `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`, `regexMatchTimeoutMillis`
+- `modIdContainsFilters`: coincidencia por substring en logger/origen; `modIdFilters` sigue coincidiendo por token
+- `/consolefilter status reset` y botón **Reset stats** en el editor
+- Salvaguardas de arranque/whitelist: `protectStartupLogs`, avisos al recargar y `/consolefilter test`
+- Búsqueda en las listas paginadas del editor in-game
+- Pantalla **Limits** para claves numéricas y `consoleCharset` opcional
+- `neverFilters` y `modIdContainsFilters` por perfil; las listas generales se fusionan
+- `commandPermissionLevel` configurable (default 2)
+
+**Correcciones y mejoras**
+
+- `reload` thread-safe; `modIdFilters` coincide por token
+- `filterLatestLog` se reaplica al recargar
+- `System.out` / `System.err` filtran `print`, `printf`, `write` y `println`
+- JUL encadena el filtro raíz y resuelve el nombre del hilo original
+- Mensaje nulo o listas con `null` ya no rompen Log4j ni el motor
+- Un `activeProfile` inventado se reescribe a `default` y el editor avisa
+- Export/import del editor queda en `config/` salvo `allowFileCommands`
+- `skipMessagesWithStackTrace` cubre líneas `at` / `Caused by:` sin throwable
+- Heurística de frames con forma JVM; recargar limpia el mapa de stacks
+- Un `print` sin salto se ve al toque; el filtro corre al cerrar la línea
+- Charset de consola desde el `PrintStream` o stdout; caché de nombre de hilo JUL
+- El import valida el esquema TOML, conserva la config previa si falla y escribe `.bak`
+- Timeout de regex (`regexMatchTimeoutMillis`, default 50 ms) y rechazo de cuantificadores anidados
+- `/consolefilter export|import` solo para jugadores y la consola del servidor
+- En dedicated, una config nueva deja `filterLatestLog` en `false`, así `latest.log` conserva el rastro original. El cliente sigue en `true`. Un valor ya guardado se respeta (un dedicated de 4.2.0 conserva `true` hasta que se cambie)
+- En Forge, las listas del TOML (`defineList`) aceptan solo entradas string
+- Un TOML de 4.2.0 se completa al cargar/recargar/importar: se conservan los filtros, se agregan claves nuevas y se escribe `.bak`. `hideStackContinuations` y `protectStartupLogs` ausentes quedan en `false`
+- `/consolefilter status` cuenta ocultamientos de Log4j y JUL; `/consolefilter test` no altera el estado de stacks
+- Lectura TOML type-safe; topes numéricos acotados en todos los loaders
+
+---
+
 ## 4.2.0 · Minecraft 1.20.1, 26.1, 26.2, 26.3, 26.4 y 26.4.1
 
 - Editor in-game compartido (`platforms/{mc}/client/` (1.20.1, 26.1, 26.2, 26.3, 26.4.1, …)): Mod Menu (Fabric) / Mods → Config (Forge y NeoForge)

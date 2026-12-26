@@ -1,6 +1,6 @@
 # Console Filter Next
 
-An improved fork of [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) for Minecraft **Forge, Fabric, and NeoForge**. Filter console output by **text**, **regex**, **log level**, **thread**, **logger/source**, and **mod id** — not just plain text. Reduce noise on the client or dedicated server while debugging modpacks and development environments.
+An improved fork of [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) for Minecraft **Forge, Fabric, and NeoForge**. Filter console output by **text**, **regex**, **log level**, **thread**, **logger/source**, **mod id**, and `modIdContainsFilters` — not just plain text. Reduce noise on the client or dedicated server while debugging modpacks and development environments.
 
 **Loaders:** Forge · Fabric · NeoForge (separate JAR per loader)  
 **Discord:** [discord.com/invite/rycbB7FnP5](https://discord.com/invite/rycbB7FnP5) · **Issues:** [GitHub](https://github.com/alanjmrt94/ConsoleFilterNext/issues) · **Releases:** [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
@@ -9,14 +9,14 @@ Install on **either or both sides** (optional on client and server): use it only
 
 ## Features
 
-- **Filter types:** basic text, regex, log level, thread, logger/source, **mod id**
+- **Filter types:** basic text, regex, log level, thread, logger/source, **mod id**, `modIdContainsFilters`
 - **Profiles:** `default`, `debug`, `production` — switch in-game, via TOML, or `/consolefilter profile` (persisted)
 - **Modes:** blacklist (hide matches) or **whitelist** (show only matches); optional `ignoreCase`
-- **In-game editor** (Forge/NeoForge Mods → Config; Fabric Mod Menu): paginated lists, regex validation, presets, import/export
-- **Commands** (OP 2): `reload`, `list`, `status`, `export`, `import`, `profile`
-- **`filterLatestLog`** — apply filters to `latest.log` and other Log4j file appenders
+- **In-game editor** (Forge/NeoForge Mods → Config; Fabric Mod Menu): paginated lists with search, regex validation, Limits screen, presets, import/export, reset stats
+- **Commands** (`commandPermissionLevel`, default OP 2): `reload`, `list`, `status`, `status reset`, `test`, `export`, `import`, `profile`
+- **`filterLatestLog`** — apply filters to `latest.log` and other Log4j file appenders (default `true` on client, `false` on dedicated)
 - **`skipMessagesWithStackTrace`** — never hide lines with exceptions or stack traces
-- **Statistics:** per-filter-type hit counts in `/consolefilter status`
+- **Statistics:** per-filter-type hit counts in `/consolefilter status`; reset with `/consolefilter status reset`
 - **Hot reload** from file, commands, or **Save & Apply** in the config UI
 
 ## Configuration
@@ -31,6 +31,8 @@ Install on **either or both sides** (optional on client and server): use it only
 ### Config file
 
 Edit `config/consolefilternext-common.toml` in your instance folder.
+
+Upgrading from **4.2.0**: keep the same TOML and replace the JAR. On start, reload, or import, the mod keeps your filters, adds missing keys, and saves `consolefilternext-common.toml.bak`. Missing `hideStackContinuations` and `protectStartupLogs` are written as `false` so 4.2.0 console output stays the same. A fresh install uses the 4.12.22 defaults. See [MIGRATION.md](https://github.com/alanjmrt94/ConsoleFilterNext/blob/master/MIGRATION.md).
 
 Example — filter `INFO` messages from the `Server thread`:
 
@@ -58,18 +60,22 @@ More examples (whitelist mode, mod id filters, profiles, regex): [README](https:
 | Key | Default | Effect | Example |
 |-----|---------|--------|---------|
 | `enabled` | `true` | Turns filtering on or off. | `true`: `Saving chunks` can be hidden. `false`: that line stays visible even if a filter matches. |
-| `ignoreCase` | `false` | Case-insensitive match for basic, thread, source, logger, neverFilters, and regex. `levelFilters` are always case-insensitive. | `false` + `basicFilters = ["missing"]`: `Missing texture` stays. `true`: that line is hidden. |
+| `ignoreCase` | `false` | Case-insensitive match for basic, thread, source, logger, neverFilters, and regex. `levelFilters` and `modIdContainsFilters` are always case-insensitive. | `false` + `basicFilters = ["missing"]`: `Missing texture` stays. `true`: that line is hidden. |
 | `whitelistMode` | `false` | Blacklist hides matches; whitelist shows only matches. | `false` + `["noise"]`: `noise tick` is hidden, `Player joined` stays. `true`: `noise tick` stays and `Player joined` is hidden. |
-| `filterLatestLog` | `true` | Also filters `latest.log` and other Log4j file appenders. | `true`: a hidden console line is also missing from `latest.log`. `false`: the console is filtered, `latest.log` keeps the original line. |
+| `filterLatestLog` | `true` client / `false` dedicated | Also filters `latest.log` and other Log4j file appenders. A value already saved in the TOML is kept. | `true`: a hidden console line is also missing from `latest.log`. `false`: the console is filtered, `latest.log` keeps the original line. |
 | `skipMessagesWithStackTrace` | `false` | Never hides a line that has an exception or stack-trace text. | `false` + `["Failed"]`: `Failed to load` with a stack can be hidden. `true`: that line stays. |
 | `hideStackContinuations` | `true` | After a hidden parent line, also hides `at …`, `Caused by:`, `... N more`. | `true`: hiding `boom` also hides the following `\tat com.example.Foo.bar`. `false`: the `at` line stays. |
 | `filterSystemStreams` | `true` | Filters `System.out` / `System.err` as well as Log4j. | `true` + `["legacy"]`: `legacy print` on stdout is hidden. `false`: that stdout line is always printed. |
 | `allowFileCommands` | `true` | Lets `/consolefilter export\|import` use paths outside `config/`. | `true`: `export /tmp/backup.toml` works. `false`: that path is rejected; `export backups/a.toml` stays inside `config/`. |
 | `protectErrorLogs` | `false` | Never hides `ERROR` or `FATAL`. | `false` + `levelFilters = ["ERROR"]`: ERROR lines are hidden. `true`: those ERROR lines stay. |
-| `neverFilters` | `[]` | Matching text is never hidden, even in whitelist mode. | `[]` + `["Done"]`: `Done (3.2s)!` can be hidden. `["Done"]`: that line always stays. |
+| `protectStartupLogs` | `true` | Never hides startup lines such as `Done (` or `Starting minecraft server`. | `true`: `Done (3.2s)!` stays even if a filter matches. `false`: that line can be hidden. |
+| `neverFilters` | `[]` | Matching text is never hidden, even in whitelist mode. Profile lists merge with `[general]`. | `[]` + `basicFilters = ["Saving chunks"]`: `Saving chunks` can be hidden. `neverFilters = ["Saving chunks"]`: that line always stays. |
 | `maxRegexLength` | `512` | Ignores regex patterns longer than this. | `512`: a 20-character pattern is loaded. `4`: `noise.+` is ignored and `noise tick` is not matched by regex. |
 | `maxFiltersPerList` | `512` | Loads at most this many entries from each list. | `512`: `["one","two","three"]` all apply. `2`: only `one` and `two` apply; `three` is ignored. |
 | `maxImportBytes` | `1048576` | Rejects imported files larger than this (bytes). | `1048576`: a 2 KiB TOML imports. `100`: a 2 KiB file is rejected and the current config stays. |
+| `regexMatchTimeoutMillis` | `50` | Caps regex match time. A timeout leaves the line visible. | `50`: a slow pattern stops after 50 ms and the line stays. |
+| `commandPermissionLevel` | `2` | Permission level required for `/consolefilter`. | `2`: OP 2 can run the command. `4`: only OP 4. |
+| `consoleCharset` | `""` | Optional charset override for stdout/stderr. Empty keeps automatic detection. | `""`: uses the PrintStream encoding. `"UTF-8"`: forces UTF-8. |
 | `activeProfile` | `"default"` | Chooses `[general]` lists or `[profiles.debug]` / `[profiles.production]`. | `"default"`: uses `general.levelFilters`. `"production"`: uses `profiles.production.levelFilters`. |
 | `basicFilters` | `[]` | Hides messages that contain any of these strings. | `[]`: `Could not resolve` stays. `["Could not resolve"]`: that line is hidden. |
 | `regexFilters` | `[]` | Hides messages matching Java regex. Invalid patterns are skipped. | `[]`: `[CHAT] hi` stays. `["^\\[CHAT\\]"]`: that line is hidden. |
@@ -78,9 +84,9 @@ More examples (whitelist mode, mod id filters, profiles, regex): [README](https:
 | `sourceFilters` | `[]` | Hides messages whose logger/source contains the string. | `[]`: `net.minecraft.server.MinecraftServer` stays. `["net.minecraft.server"]`: that source is hidden. |
 | `loggerFilters` | `[]` | Legacy alias of `sourceFilters`; both lists apply. | `[]`: no extra match. `["jei"]`: loggers containing `jei` are hidden, same as `sourceFilters`. |
 | `modIdFilters` | `[]` | Hides messages from those Forge/NeoForge mod ids. | `[]`: JEI lines stay. `["jei"]`: JEI log lines are hidden. |
-| `modIdContainsFilters` | `[]` | Debug: hides messages whose logger/source contains the fragment. | `[]`: `minecraft` stays even with `"in"`. `["in"]`: `minecraft` is hidden. |
+| `modIdContainsFilters` | `[]` | Hides messages whose logger/source contains the fragment. | `[]`: `minecraft` stays even with `"in"`. `["in"]`: `minecraft` is hidden. |
 
-Profile lists (`[profiles.debug]`, `[profiles.production]`) use the same filter keys as `[general]`. `neverFilters` and `modIdContainsFilters` are global, not per profile.
+Profile lists (`[profiles.debug]`, `[profiles.production]`) use the same filter keys as `[general]`, including `neverFilters` and `modIdContainsFilters`. Those profile lists merge with the general lists.
 
 ## Tips
 
@@ -107,7 +113,7 @@ If **any** filter matches, the message is **filtered out** (unless whitelist mod
 
 ## Compatibility
 
-Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Tags are `{mc}-4.2.0`.
+Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Published tags are `{mc}-4.2.0`, including the Q1 ports. This page lists the current option set, including keys added after 4.2.0.
 
 - **1.7.10 / 1.8.9 / 1.9.4 / 1.10.2 / 1.11.2 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
 - **1.14.4 / 1.15.2 / 1.16.1 / 1.16.4 / 1.16.5** — Forge · Fabric (Java 8)
@@ -127,7 +133,7 @@ Not every loader exists on every Minecraft version. Pick the file that matches y
 | **Java** | 8 (1.16 / 1.15.2 / 1.14.4 / 1.12.2 / 1.11.2 / 1.10.2 / 1.9.4 / 1.8.9 / 1.7.10) · 16 (1.17.1) · 17 (1.18.2 / 1.19 / 1.20–1.20.4) · 21 (1.20.5+ / 1.21.x) · 25 (26.x) |
 | **Side** | Client and dedicated server (optional on each) |
 
-Migrating from the original ConsoleFilter? See [MIGRATION.md](https://github.com/alanjmrt94/ConsoleFilterNext/blob/master/MIGRATION.md).
+Migrating from the original ConsoleFilter or from Console Filter Next 4.2.0? See [MIGRATION.md](https://github.com/alanjmrt94/ConsoleFilterNext/blob/master/MIGRATION.md).
 
 ## Support
 

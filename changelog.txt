@@ -7,12 +7,18 @@
  - Licensed under CC BY-NC-SA 4.0; see LICENSE.md
 
 -----------------------------------------------------
- VERSION 4.5.18 - próxima (local; aún no publicada)
+ VERSION 4.12.22 - próxima (local; aún no publicada)
 -----------------------------------------------------
 Features:
  - Hide stack continuation lines after a filtered parent (hideStackContinuations)
- - Runtime options: enabled, neverFilters, protectErrorLogs, filterSystemStreams, allowFileCommands, maxRegexLength, maxFiltersPerList, maxImportBytes
- - Debug list modIdContainsFilters (substring); modIdFilters stays token match
+ - Runtime options: enabled, neverFilters, protectErrorLogs, protectStartupLogs, filterSystemStreams, allowFileCommands, maxRegexLength, maxFiltersPerList, maxImportBytes, regexMatchTimeoutMillis
+ - modIdContainsFilters substring list; modIdFilters stays token match
+ - /consolefilter status reset and editor Reset stats button
+ - Startup/whitelist safeguards: protectStartupLogs, reload warnings, /consolefilter test
+ - Search in the paginated in-game list editor
+ - Limits screen for numeric keys and optional consoleCharset
+ - Per-profile neverFilters and modIdContainsFilters, merged with general lists
+ - Configurable commandPermissionLevel (default 2)
 
 Fixes and improvements:
  - Thread-safe FilterEngine reload
@@ -29,6 +35,15 @@ Fixes and improvements:
  - print without newline shown immediately; filter on line close
  - Console charset from PrintStream or stdout encoding properties
  - JUL thread-name cache after the first live lookup
+ - Import validates TOML schema, keeps previous config on failure, writes .bak
+ - Regex match timeout (regexMatchTimeoutMillis, default 50 ms)
+ - Reject nested-quantifier regexes in engine and editor
+ - Export/import limited to players and the server console
+ - Dedicated servers default filterLatestLog to false on a fresh config so latest.log keeps the original trail; the client default stays true; a stored TOML value (including 4.2.0 true) is kept
+ - Forge defineList accepts only string entries; other types are dropped
+ - Upgrade a 4.2.0 TOML on load/reload/import: keep filters, add missing keys, write .bak; absent hideStackContinuations and protectStartupLogs stay false
+ - Count Log4j/JUL hides in stats; /consolefilter test is dry-run; skipMessagesWithStackTrace clears continuation hide
+ - Type-safe TOML reads; numeric caps clamped on every loader
 
 4.2.0 added compatibility and ports for:
  1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.14.4, 1.15.2, 1.16.1, 1.16.4, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.3, 1.19.4, 1.20, 1.20.1, 1.20.2, 1.20.3, 1.20.4, 1.20.5, 1.20.6, 1.21, 1.21.1–1.21.11, 26.1, 26.2, 26.3, 26.4, 26.4.1

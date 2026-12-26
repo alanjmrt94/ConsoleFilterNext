@@ -1,6 +1,6 @@
 # Assets de distribución
 
-Archivos usados al publicar en Modrinth (y referencia para otras plataformas).
+Archivos usados al publicar en Modrinth (y referencia para otras plataformas). Los tags publicados siguen `{mc}-4.2.0`; los bodies describen el árbol local **4.12.22** y no se suben a las tiendas hasta que el maintainer pida release.
 
 | Archivo | Uso |
 |---------|-----|

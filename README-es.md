@@ -5,7 +5,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-consolefilternext-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/consolefilternext)
 [![Modrinth](https://img.shields.io/modrinth/dt/consolefilternext?logo=modrinth&label=Modrinth&color=00af5c)](https://modrinth.com/mod/consolefilternext)
 
-Un filtro de consola mejorado para Minecraft **Forge / Fabric / NeoForge** — por texto, regex, nivel de log, hilo, origen e id de mod. Reduce el ruido en cliente o servidor dedicado al debuggear modpacks y entornos de desarrollo.
+Un filtro de consola mejorado para Minecraft **Forge / Fabric / NeoForge** — por texto, regex, nivel de log, hilo, origen, id de mod y `modIdContainsFilters`. Reduce el ruido en cliente o servidor dedicado al debuggear modpacks y entornos de desarrollo.
 
 ## Compatibilidad y descargas
 
@@ -16,7 +16,7 @@ Cliente y servidor dedicado. Instalá el JAR de tu Minecraft + loader; no mezcle
 - [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
 - [Discord](https://discord.com/invite/rycbB7FnP5)
 
-Las releases publicadas usan `mod_semver` **4.2.0** (tags `{mc}-4.2.0`). El árbol local es **4.5.18** y todavía no está publicado.
+Las releases publicadas usan `mod_semver` **4.2.0**. Los ports Q1 están en las tags publicadas `{mc}-4.2.0` de la tabla. El árbol local es **4.12.22** y todavía no está publicado.
 
 Java: 8 (1.7.10–1.16.x) · 16 (1.17.1) · 17 (1.18.2–1.20.4) · 21 (1.20.5–1.21.x) · 25 (26.x).
 
@@ -67,13 +67,19 @@ En 1.7.10–1.12.2 el feature set es reducido (filtro + TOML + comandos). En Mod
 
 ## Cambios en la nueva versión
 
-### 4.5.18
+### 4.12.22
 
 **Features**
 
 - Oculta las continuaciones de stack (`at …`, `Caused by:`, `... N more`) cuando el mensaje padre ya se filtró. Toggle: `hideStackContinuations`.
-- Opciones de runtime: `enabled`, `neverFilters`, `protectErrorLogs`, `filterSystemStreams`, `allowFileCommands`, `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`. Los defaults conservan el comportamiento de 4.2.0.
-- Lista debug `modIdContainsFilters`: coincidencia por substring en logger/origen. `modIdFilters` sigue coincidiendo por token.
+- Opciones de runtime: `enabled`, `neverFilters`, `protectErrorLogs`, `protectStartupLogs`, `filterSystemStreams`, `allowFileCommands`, `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`, `regexMatchTimeoutMillis`. Una instalación nueva usa los defaults de 4.12.22 (`protectStartupLogs` y `hideStackContinuations` activos). Un TOML de 4.2.0 conserva la salida anterior.
+- `modIdContainsFilters`: coincidencia por substring en logger/origen. `modIdFilters` sigue coincidiendo por token.
+- `/consolefilter status reset` y botón **Reset stats** en el editor.
+- Salvaguardas de arranque/whitelist: `protectStartupLogs`, avisos al recargar y `/consolefilter test <text>`.
+- Búsqueda en las listas paginadas del editor in-game.
+- Pantalla **Limits** para claves numéricas y `consoleCharset` opcional.
+- `neverFilters` y `modIdContainsFilters` se pueden definir por perfil; las listas generales se fusionan.
+- `commandPermissionLevel` configurable (default 2).
 
 **Correcciones y mejoras**
 
@@ -91,6 +97,15 @@ En 1.7.10–1.12.2 el feature set es reducido (filtro + TOML + comandos). En Mod
 - Un `print` sin salto se ve al toque; el filtro corre al cerrar la línea.
 - El charset de consola sale del `PrintStream` o de las propiedades de stdout.
 - Si el hilo JUL ya murió, se usa el nombre cacheado de la primera vez que se vio vivo.
+- El import valida el esquema TOML, conserva la config previa si falla y escribe un `.bak` antes de pisar.
+- Las regex tienen timeout (`regexMatchTimeoutMillis`, default 50 ms); si vence, la línea se ve y se avisa una vez.
+- Se rechazan regex con cuantificadores anidados como `(a+)+` en el motor y en el editor.
+- `/consolefilter export|import` queda para jugadores y la consola del servidor, no para command blocks.
+- En dedicated, una config nueva deja `filterLatestLog` en `false`, así `latest.log` conserva el rastro original. El cliente sigue en `true`. Un valor ya guardado en el TOML se respeta: un dedicated que viene de 4.2.0 conserva `true` hasta que se cambie.
+- En Forge, las listas del TOML (`defineList`) aceptan solo entradas string; cualquier otro tipo se descarta.
+- Un `consolefilternext-common.toml` de 4.2.0 se completa al cargar, recargar o importar: se conservan los filtros, se agregan las claves nuevas y se escribe `.bak`. `hideStackContinuations` y `protectStartupLogs` ausentes quedan en `false` para mantener la salida de 4.2.0.
+- `/consolefilter status` cuenta ocultamientos de Log4j y JUL. `/consolefilter test` no altera el estado de stacks.
+- La lectura del TOML ignora tipos inválidos; los topes numéricos se acotan en todos los loaders.
 
 ### 4.2.0
 
@@ -102,15 +117,15 @@ También trajo el editor in-game compartido en las líneas modernas, el mismo TO
 
 ## Características
 
-- **Tipos de filtro:** texto, regex, nivel de log, hilo, logger/origen, **mod id**; lista debug `modIdContainsFilters`
+- **Tipos de filtro:** texto, regex, nivel de log, hilo, logger/origen, **mod id**, `modIdContainsFilters`
 - **Perfiles:** `default`, `debug`, `production` — se cambian in-game, por TOML o `/consolefilter profile` (persistido)
 - **Modos:** blacklist (ocultar coincidencias) o **whitelist** (mostrar solo coincidencias); `ignoreCase` opcional
-- **`filterLatestLog`:** aplica los filtros a `latest.log` y otros appenders de archivo de Log4j
+- **`filterLatestLog`:** aplica los filtros a `latest.log` y otros appenders de archivo de Log4j (default `true` en cliente, `false` en dedicated)
 - **`skipMessagesWithStackTrace`:** nunca oculta líneas con excepciones o stack traces
-- **Toggles de seguridad:** `enabled`, `hideStackContinuations`, `filterSystemStreams`, `allowFileCommands`, `protectErrorLogs`; lista `neverFilters`; topes `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`
-- **Editor in-game** (Forge/NeoForge Mods → Config; Fabric Mod Menu): listas paginadas, validación de regex, presets, import/export
-- **Comandos** (OP 2): `reload`, `list`, `status`, `export`, `import`, `profile`
-- **Estadísticas:** hits por tipo de filtro en `/consolefilter status`
+- **Toggles de seguridad:** `enabled`, `hideStackContinuations`, `filterSystemStreams`, `allowFileCommands`, `protectErrorLogs`, `protectStartupLogs`; lista `neverFilters`; topes `maxRegexLength`, `maxFiltersPerList`, `maxImportBytes`, `regexMatchTimeoutMillis`
+- **Editor in-game** (Forge/NeoForge Mods → Config; Fabric Mod Menu): listas paginadas con búsqueda, validación de regex, pantalla Limits, presets, import/export, reset de stats
+- **Comandos** (`commandPermissionLevel`, default OP 2): `reload`, `list`, `status`, `status reset`, `test`, `export`, `import`, `profile`
+- **Estadísticas:** hits por tipo de filtro en `/consolefilter status`; se reinician con `/consolefilter status reset`
 - **Hot reload** desde archivo, comandos o **Save & Apply** en la UI
 
 ---
@@ -141,7 +156,7 @@ Hay dos formas de configurarlo:
 1. Andá a **Opciones → Mods** (Forge / NeoForge) o abrí **Mod Menu** (Fabric)
 2. Buscá **Console Filter Next**
 3. Abrí **Config**
-4. Editá booleanos, perfiles y listas; **Save & Apply** escribe `consolefilternext-common.toml` y recarga los filtros
+4. Editá booleanos, perfiles, listas y Limits; **Save & Apply** escribe `consolefilternext-common.toml` y recarga los filtros
 
 Forge y NeoForge usan el botón Config de Mods. Fabric usa [Mod Menu](https://modrinth.com/mod/modmenu) si está instalado (opcional).
 
@@ -150,6 +165,8 @@ Forge y NeoForge usan el botón Config de Mods. Fabric usa [Mod Menu](https://mo
 1. Entrá a la carpeta `config` de tu instalación de Minecraft  
 2. Abrí `consolefilternext-common.toml`  
 3. Editá los valores según lo que necesites
+
+Si venís de **4.2.0**, dejá el mismo `config/consolefilternext-common.toml` y reemplazá el JAR. Al arrancar, recargar o importar, el mod conserva tus filtros, agrega las claves que falten y guarda el archivo anterior en `consolefilternext-common.toml.bak`. Las claves `hideStackContinuations` y `protectStartupLogs` que no existían en 4.2.0 se escriben en `false` para no cambiar la consola. Una instalación nueva usa los defaults de 4.12.22. En dedicated, una config nueva usa `filterLatestLog=false`; si el TOML de 4.2.0 ya tiene `filterLatestLog=true`, ese valor se conserva.
 
 Por ejemplo, para filtrar todos los mensajes `INFO` del `Server thread`, el `consolefilternext-common.toml` puede verse así:
 
@@ -165,53 +182,61 @@ hideStackContinuations = true
 filterSystemStreams = true
 allowFileCommands = true
 protectErrorLogs = false
+protectStartupLogs = true
 maxRegexLength = 512
 maxFiltersPerList = 512
 maxImportBytes = 1048576
+regexMatchTimeoutMillis = 50
+commandPermissionLevel = 2
+consoleCharset = ""
 neverFilters = []
 activeProfile = "default"
 
-# Filters messages that contain specific text
+# Filtra mensajes que contienen un texto concreto
 basicFilters = ["Killed all storms"]
 
-# Filters messages by their log level (e.g., INFO, WARN, ERROR, DEBUG)
+# Filtra mensajes por nivel de log (p. ej. INFO, WARN, ERROR, DEBUG)
 levelFilters = ["INFO"]
 
-# Filters messages coming from specific threads
+# Filtra mensajes de hilos concretos
 threadFilters = ["Server thread"]
 
-# Filters messages based on their source (logger or class name). Matches when the source **contains** the string (package prefixes work).
+# Filtra por origen (logger o nombre de clase). Coincide cuando el origen **contiene** el texto (sirven prefijos de paquete).
 sourceFilters = ["net.minecraft.server"]
 
-# Filters messages from Forge mods by mod id (e.g. jei, create)
+# Filtra mensajes de mods Forge por mod id (p. ej. jei, create)
 modIdFilters = []
 
-# Debug: coincidencia por substring en logger/origen (p. ej. "in" pega en minecraft). Preferí modIdFilters.
+# Coincidencia por substring en logger/origen (p. ej. "in" pega en minecraft). Preferí modIdFilters.
 modIdContainsFilters = []
 
-# Filters messages using regular expressions (advanced)
+# Filtra mensajes con expresiones regulares (avanzado)
 regexFilters = []
 ````
 
-> ¿Migrás desde [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) (original)? Ver [MIGRATION.md](MIGRATION.md).
+> ¿Migrás desde [ConsoleFilter](https://github.com/MattCzyr/ConsoleFilter) (original) o desde Console Filter Next **4.2.0**? Ver [MIGRATION.md](MIGRATION.md).
 
 ### Opciones de configuración
 
 | Clave | Default | Efecto | Ejemplo |
 |-------|---------|--------|---------|
 | `enabled` | `true` | Prende o apaga el filtrado. | `true`: se puede ocultar `Saving chunks`. `false`: esa línea se ve aunque coincida un filtro. |
-| `ignoreCase` | `false` | Ignora mayúsculas en basic, thread, source, logger, neverFilters y regex. `levelFilters` siempre ignora mayúsculas. | `false` + `basicFilters = ["missing"]`: `Missing texture` se ve. `true`: esa línea se oculta. |
+| `ignoreCase` | `false` | Ignora mayúsculas en basic, thread, source, logger, neverFilters y regex. `levelFilters` y `modIdContainsFilters` siempre ignoran mayúsculas. | `false` + `basicFilters = ["missing"]`: `Missing texture` se ve. `true`: esa línea se oculta. |
 | `whitelistMode` | `false` | Blacklist oculta coincidencias; whitelist muestra solo coincidencias. | `false` + `["noise"]`: se oculta `noise tick` y se ve `Player joined`. `true`: se ve `noise tick` y se oculta `Player joined`. |
-| `filterLatestLog` | `true` | También filtra `latest.log` y otros appenders de archivo de Log4j. | `true`: una línea oculta en consola también falta en `latest.log`. `false`: la consola se filtra y `latest.log` conserva la línea original. |
+| `filterLatestLog` | `true` cliente / `false` dedicated | También filtra `latest.log` y otros appenders de archivo de Log4j. Un valor ya guardado en el TOML se respeta. | `true`: una línea oculta en consola también falta en `latest.log`. `false`: la consola se filtra y `latest.log` conserva la línea original. |
 | `skipMessagesWithStackTrace` | `false` | Nunca oculta una línea con excepción o texto de stack. | `false` + `["Failed"]`: se puede ocultar `Failed to load` con stack. `true`: esa línea se ve. |
-| `hideStackContinuations` | `true` | Tras ocultar el mensaje padre, también oculta `at …`, `Caused by:`, `... N more`. | `true`: al ocultar `boom` también se oculta el `\tat com.example.Foo.bar(Foo.java:12)` siguiente. `false`: la línea `at` se ve. |
+| `hideStackContinuations` | `true` | Tras ocultar el mensaje padre, también oculta `at …`, `Caused by:`, `... N more`. Un TOML de 4.2.0 sin esta clave la recibe en `false`. | `true`: al ocultar `boom` también se oculta el `\tat com.example.Foo.bar(Foo.java:12)` siguiente. `false`: la línea `at` se ve. |
 | `filterSystemStreams` | `true` | Filtra `System.out` / `System.err` además de Log4j. | `true` + `["legacy"]`: se oculta `legacy print` en stdout. `false`: esa línea de stdout siempre se imprime. |
 | `allowFileCommands` | `true` | Permite que `/consolefilter export\|import` usen paths fuera de `config/`. | `true`: `export /tmp/backup.toml` funciona. `false`: ese path se rechaza; `export backups/a.toml` queda dentro de `config/`. |
 | `protectErrorLogs` | `false` | Nunca oculta `ERROR` ni `FATAL`. | `false` + `levelFilters = ["ERROR"]`: se ocultan las líneas ERROR. `true`: esas líneas ERROR se ven. |
-| `neverFilters` | `[]` | El texto coincidente nunca se oculta, tampoco en whitelist. | `[]` + `["Done"]`: se puede ocultar `Done (3.2s)!`. `["Done"]`: esa línea siempre se ve. |
+| `protectStartupLogs` | `true` | Nunca oculta líneas de arranque como `Done (` o `Starting minecraft server`. Un TOML de 4.2.0 sin esta clave la recibe en `false`. | `true`: `Done (3.2s)!` se ve aunque un filtro coincida. `false`: esa línea se puede ocultar. |
+| `neverFilters` | `[]` | El texto coincidente nunca se oculta, tampoco en whitelist. Las listas de perfil se fusionan con `[general]`. | `[]` + `basicFilters = ["Saving chunks"]`: se puede ocultar `Saving chunks`. `neverFilters = ["Saving chunks"]`: esa línea siempre se ve. |
 | `maxRegexLength` | `512` | Ignora patrones regex más largos que este tope. | `512`: se carga un patrón de 20 caracteres. `4`: se ignora `noise.+` y regex no matchea `noise tick`. |
 | `maxFiltersPerList` | `512` | Carga como máximo esta cantidad de entradas por lista. | `512`: aplican `["one","two","three"]`. `2`: aplican solo `one` y `two`; `three` se ignora. |
 | `maxImportBytes` | `1048576` | Rechaza imports más grandes que este tope (bytes). | `1048576`: entra un TOML de 2 KiB. `100`: se rechaza un archivo de 2 KiB y queda la config actual. |
+| `regexMatchTimeoutMillis` | `50` | Tope de tiempo de match regex. Si vence, la línea se ve. | `50`: un patrón lento se corta a los 50 ms y la línea queda visible. |
+| `commandPermissionLevel` | `2` | Nivel de permiso requerido para `/consolefilter`. | `2`: OP 2 puede usar el comando. `4`: solo OP 4. |
+| `consoleCharset` | `""` | Override opcional de charset para stdout/stderr. Vacío deja la detección automática. | `""`: usa el encoding del PrintStream. `"UTF-8"`: fuerza UTF-8. |
 | `activeProfile` | `"default"` | Elige las listas de `[general]` o de `[profiles.debug]` / `[profiles.production]`. | `"default"`: usa `general.levelFilters`. `"production"`: usa `profiles.production.levelFilters`. |
 | `basicFilters` | `[]` | Oculta mensajes que contienen alguno de estos textos. | `[]`: se ve `Could not resolve`. `["Could not resolve"]`: esa línea se oculta. |
 | `regexFilters` | `[]` | Oculta mensajes que matchean regex Java. Los patrones inválidos se omiten. | `[]`: se ve `[CHAT] hi`. `["^\\[CHAT\\]"]`: esa línea se oculta. |
@@ -220,9 +245,9 @@ regexFilters = []
 | `sourceFilters` | `[]` | Oculta mensajes cuyo logger/origen contiene el texto. | `[]`: se ve `net.minecraft.server.MinecraftServer`. `["net.minecraft.server"]`: ese origen se oculta. |
 | `loggerFilters` | `[]` | Alias legacy de `sourceFilters`; aplican las dos listas. | `[]`: no suma matches. `["jei"]`: se ocultan loggers que contienen `jei`, igual que `sourceFilters`. |
 | `modIdFilters` | `[]` | Oculta mensajes de esos mod id de Forge/NeoForge. | `[]`: se ven las líneas de JEI. `["jei"]`: se ocultan los logs de JEI. |
-| `modIdContainsFilters` | `[]` | Debug: oculta mensajes cuyo logger/origen contiene el fragmento. | `[]`: `minecraft` se ve aunque exista `"in"`. `["in"]`: se oculta `minecraft`. |
+| `modIdContainsFilters` | `[]` | Oculta mensajes cuyo logger/origen contiene el fragmento. | `[]`: `minecraft` se ve aunque exista `"in"`. `["in"]`: se oculta `minecraft`. |
 
-Las listas de perfil (`[profiles.debug]`, `[profiles.production]`) usan las mismas claves de filtro que `[general]`. `neverFilters` y `modIdContainsFilters` son globales, no por perfil.
+Las listas de perfil (`[profiles.debug]`, `[profiles.production]`) usan las mismas claves de filtro que `[general]`, incluidos `neverFilters` y `modIdContainsFilters`. Esas listas de perfil se fusionan con las generales.
 
 ## 💡 Tips
 
@@ -282,7 +307,7 @@ ignoreCase = true
 basicFilters = ["missing texture"]
 ```
 
-Aplica a `basicFilters`, `threadFilters`, `sourceFilters`, `loggerFilters` y `regexFilters`. `levelFilters` siempre ignora mayúsculas.
+Aplica a `basicFilters`, `threadFilters`, `sourceFilters`, `loggerFilters`, `neverFilters` y `regexFilters`. `levelFilters` y `modIdContainsFilters` siempre ignoran mayúsculas.
 
 ### ✅ Filtros legacy de logger
 
@@ -334,7 +359,7 @@ Perfiles: `default` (usa `[general]`), `debug` o `production`. Se cambian en run
 filterLatestLog = true
 ```
 
-Con `true` también se filtran `latest.log` y otros appenders de archivo de Log4j. Con `false` solo se filtra la consola.
+Con `true` también se filtran `latest.log` y otros appenders de archivo de Log4j. Con `false` solo se filtra la consola. Las configs nuevas default a `true` en cliente y `false` en dedicated. Un valor ya presente en el TOML no se pisa.
 
 ### ✅ Claves de runtime y seguridad
 
@@ -344,13 +369,17 @@ hideStackContinuations = true
 filterSystemStreams = true
 allowFileCommands = true
 protectErrorLogs = false
+protectStartupLogs = true
 maxRegexLength = 512
 maxFiltersPerList = 512
 maxImportBytes = 1048576
+regexMatchTimeoutMillis = 50
+commandPermissionLevel = 2
+consoleCharset = ""
 neverFilters = []
 ```
 
-`enabled = false` apaga el filtrado. `neverFilters` conserva siempre los mensajes que coinciden. `protectErrorLogs` no oculta ERROR/FATAL. `allowFileCommands = false` confina `/consolefilter export|import` a `config/`. Los topes numéricos ignoran entradas de más, regex demasiado largas e imports demasiado grandes.
+`enabled = false` apaga el filtrado. `neverFilters` conserva siempre los mensajes que coinciden. `protectErrorLogs` no oculta ERROR/FATAL. `protectStartupLogs` conserva `Done (` y líneas de arranque parecidas. `allowFileCommands = false` confina `/consolefilter export|import` a `config/`. Los topes numéricos ignoran entradas de más, regex demasiado largas e imports demasiado grandes. El import rechaza un archivo que no sea un TOML válido de Console Filter Next y escribe `.bak` antes.
 
 ### ✅ Exportar / importar config
 
@@ -363,7 +392,8 @@ neverFilters = []
 
 - **Forge / NeoForge:** Opciones → Mods → Console Filter Next → Config
 - **Fabric:** Mod Menu → Console Filter Next → Config (dependencia opcional)
-- Editor de listas paginado (8 por página) con **validación de regex** para `regexFilters`
+- Editor de listas paginado (8 por página) con **búsqueda** y **validación de regex** para `regexFilters`
+- **Limits…** edita claves numéricas y `consoleCharset`; **Reset stats** limpia los contadores de `/consolefilter status`
 - **Presets** (Debug, Silent modpack, Minimal), **Import…** / **Export…** desde la pantalla de config
 - **Save & Apply** escribe el TOML y recarga los filtros sin reiniciar
 
@@ -371,18 +401,20 @@ neverFilters = []
 
 ### ✅ Recargar y administrar filtros
 
-En un servidor con OP 2+:
+En un servidor con el nivel de permiso configurado (default OP 2):
 
 ```
 /consolefilter reload
 /consolefilter list
 /consolefilter status
+/consolefilter status reset
+/consolefilter test Saving chunks
 /consolefilter profile production
 /consolefilter export backups/consolefilter.toml
 /consolefilter import backups/consolefilter.toml
 ```
 
-`reload` vuelve a leer `consolefilternext-common.toml`. `status` muestra perfil, filtros, cantidad oculta y **hits por tipo** (basic, regex, level, thread, source, logger, modId).
+`reload` vuelve a leer `consolefilternext-common.toml` y, si hace falta, completa un TOML de 4.2.0. `status` muestra perfil, filtros, cantidad oculta y **hits por tipo** (basic, regex, level, thread, source, logger, modId), incluidos los de Log4j y JUL. `modIdContainsFilters` cuenta como `modId`. `status reset` limpia esos contadores. `test` indica si una línea de ejemplo se ocultaría, sin imprimirla por el filtro y sin alterar el estado de stacks.
 
 ---
 
@@ -437,28 +469,22 @@ JARs: `platforms/{mc}/{loader}/build/libs/*-{forge,fabric,neoforge}.jar` (Forge 
 | `./gradlew :forge:runClient` | Arranca el **cliente** de Minecraft con el mod |
 | `./gradlew :forge:runServer` | Arranca un **servidor dedicado** local |
 
-## ⚠️ Bugs conocidos y limitaciones (v4.5.18)
+## ⚠️ Bugs conocidos y limitaciones (v4.12.22)
 
 **Bugs / comportamientos rotos o incompletos**
 
 - Un `print` sin salto de línea sale al toque; si la línea completa después coincide con un filtro, el prefijo ya visible no se puede ocultar.
-- Las regex no tienen timeout: un patrón costoso puede trabar el hilo de log (ReDoS). `maxRegexLength` solo limita el largo.
-- Un import respeta `maxImportBytes`, pero no valida el esquema TOML: un archivo basura puede pisar la config.
-- El editor in-game pagina (8 por página) y no tiene búsqueda. Las claves numéricas pueden no entrar en la pantalla; en ese caso se editan por TOML.
-- No hay comando ni botón para resetear las estadísticas de `/consolefilter status`.
 
 **Limitaciones**
 
 - El hot-reload con `/consolefilter reload` o **Save & Apply** vuelve a parsear reglas; los filtros tienen que estar registrados al arrancar.
 - En 1.7.10–1.19.x, 1.17.1 y 1.18.2 no hay editor in-game. En 1.7.10–1.12.2 el feature set es reducido.
-- `modIdFilters` depende de la lista de mods del loader y de los nombres de logger/origen; casos raros pueden necesitar `sourceFilters`. `modIdContainsFilters` es substring y queda para debug.
+- `modIdFilters` depende de la lista de mods del loader y de los nombres de logger/origen; casos raros pueden necesitar `sourceFilters`. `modIdContainsFilters` coincide por substring, más amplio que el token de `modIdFilters`.
 - Las continuaciones de stack solo se ocultan si la línea tiene forma de frame JVM (`Archivo.java:12`, `Native Method`, `Unknown Source`).
-- `filterLatestLog=true` por defecto también oculta el rastro en `latest.log`.
-- `/consolefilter` sigue en OP 2 fijo, incluidos command blocks y functions. Con `allowFileCommands=true` (default) export/import acepta paths fuera de `config/`.
-- Whitelist o filtros muy amplios pueden silenciar la consola. `neverFilters` y `protectErrorLogs` mitigan, pero no hay salvaguarda extra.
-- El charset no adivina el emulador de terminal: usa el `PrintStream` o las propiedades de stdout.
+- En cliente, `filterLatestLog=true` por defecto también oculta el rastro en `latest.log`. En dedicated el default es `false`.
+- Con `allowFileCommands=true` (default) export/import acepta paths fuera de `config/`. Los command blocks no pueden correr export/import.
+- El charset no adivina el emulador de terminal: usa el `PrintStream`, las propiedades de stdout o el `consoleCharset` opcional.
 - JUL solo recupera el nombre del hilo si lo vio vivo al menos una vez.
-- `neverFilters` y `modIdContainsFilters` son globales, no por perfil.
 - NeoForge solo entra donde hay release estable: faltan 1.20.5, 1.21.2, 1.21.6, 1.21.7, 1.21.9, 26.4 y 26.4.1.
 - Forge no está en 1.20.5 ni 1.21.2 (sin promoción Forge). 1.21.2 queda solo Fabric.
 
