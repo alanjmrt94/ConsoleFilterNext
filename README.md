@@ -503,3 +503,13 @@ Free to download on CurseForge and Modrinth; redistribution and derivatives must
 - [Migration guide](MIGRATION.md)
 
 **Contributors:** [PoligamerYT](https://github.com/PoligamerYT) ([#1](https://github.com/alanjmrt94/ConsoleFilterNext/pull/1) — Minecraft 26.3).
+
+Crafted with ❤️ for modders who want a cleaner console.
+
+## Hosting
+
+Want a dedicated server? [FreaksMC](https://freaksmc.com/?ref=CONSOLEFILTER) hosts Minecraft in the US. At checkout you can use code `CONSOLEFILTER` so the order is credited. The code does not change the price.
+
+[![Get your own server on FreaksMC](https://freaksmc.com/partner-kit/freaksmc-banner.png)](https://freaksmc.com/?ref=CONSOLEFILTER)
+
+Partner link: I earn a commission if you buy through it. FreaksMC currently sells only in the US and Canada.

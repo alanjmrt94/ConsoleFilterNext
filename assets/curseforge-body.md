@@ -80,3 +80,13 @@ Not every loader exists on every Minecraft version. Pick the file that matches y
 - **Console Filter Next:** [alanjmrt94](https://github.com/alanjmrt94)
 - Originally based on ConsoleFilter by Matthew Czyr
 - License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Crafted with ❤️ for modders who want a cleaner console.
+
+## Hosting
+
+Want a dedicated server? [FreaksMC](https://freaksmc.com/?ref=CONSOLEFILTER) hosts Minecraft in the US. At checkout you can use code `CONSOLEFILTER` so the order is credited. The code does not change the price.
+
+[![Get your own server on FreaksMC](https://freaksmc.com/partner-kit/freaksmc-banner.png)](https://freaksmc.com/?ref=CONSOLEFILTER)
+
+Partner link: I earn a commission if you buy through it. FreaksMC currently sells only in the US and Canada.

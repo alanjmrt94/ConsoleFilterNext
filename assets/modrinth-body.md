@@ -154,3 +154,11 @@ Migrating from the original ConsoleFilter or from Console Filter Next 4.2.0? See
 | **License** | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
 
 Crafted with ❤️ for modders who want a cleaner console.
+
+## Hosting
+
+Want a dedicated server? [FreaksMC](https://freaksmc.com/?ref=CONSOLEFILTER) hosts Minecraft in the US. At checkout you can use code `CONSOLEFILTER` so the order is credited. The code does not change the price.
+
+[![Get your own server on FreaksMC](https://cdn.modrinth.com/data/cached_images/5b53bc5341ff77c96929a4c412d1e3e24d1ec469.png)](https://freaksmc.com/?ref=CONSOLEFILTER)
+
+Partner link: I earn a commission if you buy through it. FreaksMC currently sells only in the US and Canada.
