@@ -16,52 +16,52 @@ Cliente y servidor dedicado. Instalá el JAR de tu Minecraft + loader; no mezcle
 - [GitHub Releases](https://github.com/alanjmrt94/ConsoleFilterNext/releases)
 - [Discord](https://discord.com/invite/rycbB7FnP5)
 
-Las releases publicadas usan `mod_semver` **4.2.0**. Los ports Q1 están en las tags publicadas `{mc}-4.2.0` de la tabla. El árbol local es **4.12.22** y todavía no está publicado.
+Las releases publicadas usan `mod_semver` **4.12.22**. Las tags publicadas son `{mc}-4.12.22`, listadas en la tabla.
 
 Java: 8 (1.7.10–1.16.x) · 16 (1.17.1) · 17 (1.18.2–1.20.4) · 21 (1.20.5–1.21.x) · 25 (26.x).
 
 | Minecraft | Loaders | Editor in-game | Tag publicado |
 |-----------|---------|----------------|---------------|
-| **1.20.1** | Forge · Fabric · NeoForge | sí | `1.20.1-4.2.0` |
-| **1.20.2** | Forge · Fabric | sí | `1.20.2-4.2.0` |
-| **1.20.3** | Forge · Fabric | sí | `1.20.3-4.2.0` |
-| **1.20.4** | Forge · Fabric · NeoForge | sí | `1.20.4-4.2.0` |
-| **1.20.5** | Fabric | sí | `1.20.5-4.2.0` |
-| **1.20.6** | Forge · Fabric · NeoForge | sí | `1.20.6-4.2.0` |
-| **1.21.1** | Forge · Fabric · NeoForge | sí | `1.21.1-4.2.0` |
-| **1.21.2** | Fabric | sí | `1.21.2-4.2.0` |
-| **1.21.3** | Forge · Fabric · NeoForge | sí | `1.21.3-4.2.0` |
-| **1.21.4** | Forge · Fabric · NeoForge | sí | `1.21.4-4.2.0` |
-| **1.21.5** | Forge · Fabric · NeoForge | sí | `1.21.5-4.2.0` |
-| **1.21.6** | Forge · Fabric | sí | `1.21.6-4.2.0` |
-| **1.21.7** | Forge · Fabric | sí | `1.21.7-4.2.0` |
-| **1.21.8** | Forge · Fabric · NeoForge | sí | `1.21.8-4.2.0` |
-| **1.21.9** | Forge · Fabric | sí | `1.21.9-4.2.0` |
-| **1.21.10** | Forge · Fabric · NeoForge | sí | `1.21.10-4.2.0` |
-| **1.21.11** | Forge · Fabric · NeoForge | sí | `1.21.11-4.2.0` |
-| **1.21** | Forge · Fabric · NeoForge | sí | `1.21-4.2.0` |
-| **1.20** | Forge · Fabric | sí | `1.20-4.2.0` |
-| **1.19.2** | Forge · Fabric | no | `1.19.2-4.2.0` |
-| **1.19.3** | Forge · Fabric | no | `1.19.3-4.2.0` |
-| **1.19.4** | Forge · Fabric | no | `1.19.4-4.2.0` |
-| **1.18.2** | Forge · Fabric | no | `1.18.2-4.2.0` |
-| **1.17.1** | Forge · Fabric | no | `1.17.1-4.2.0` |
-| **1.16.5** | Forge · Fabric | no | `1.16.5-4.2.0` |
-| **1.16.4** | Forge · Fabric | no | `1.16.4-4.2.0` |
-| **1.16.1** | Forge · Fabric | no | `1.16.1-4.2.0` |
-| **1.15.2** | Forge · Fabric | no | `1.15.2-4.2.0` |
-| **1.14.4** | Forge · Fabric | no | `1.14.4-4.2.0` |
-| **1.12.2** | Forge · Legacy Fabric | no | `1.12.2-4.2.0` |
-| **1.11.2** | Forge · Legacy Fabric | no | `1.11.2-4.2.0` |
-| **1.10.2** | Forge · Legacy Fabric | no | `1.10.2-4.2.0` |
-| **1.9.4** | Forge · Legacy Fabric | no | `1.9.4-4.2.0` |
-| **1.8.9** | Forge · Legacy Fabric | no | `1.8.9-4.2.0` |
-| **1.7.10** | Forge · Legacy Fabric | no | `1.7.10-4.2.0` |
-| **26.1** | Forge · Fabric · NeoForge | sí | `26.1-4.2.0` |
-| **26.2** | Forge · Fabric · NeoForge | sí | `26.2-4.2.0` |
-| **26.3** | Forge · Fabric · NeoForge | sí | `26.3-4.2.0` |
-| **26.4** | Forge · Fabric | sí | `26.4-4.2.0` |
-| **26.4.1** | Forge · Fabric | sí | `26.4.1-4.2.0` |
+| **1.20.1** | Forge · Fabric · NeoForge | sí | `1.20.1-4.12.22` |
+| **1.20.2** | Forge · Fabric | sí | `1.20.2-4.12.22` |
+| **1.20.3** | Forge · Fabric | sí | `1.20.3-4.12.22` |
+| **1.20.4** | Forge · Fabric · NeoForge | sí | `1.20.4-4.12.22` |
+| **1.20.5** | Fabric | sí | `1.20.5-4.12.22` |
+| **1.20.6** | Forge · Fabric · NeoForge | sí | `1.20.6-4.12.22` |
+| **1.21.1** | Forge · Fabric · NeoForge | sí | `1.21.1-4.12.22` |
+| **1.21.2** | Fabric | sí | `1.21.2-4.12.22` |
+| **1.21.3** | Forge · Fabric · NeoForge | sí | `1.21.3-4.12.22` |
+| **1.21.4** | Forge · Fabric · NeoForge | sí | `1.21.4-4.12.22` |
+| **1.21.5** | Forge · Fabric · NeoForge | sí | `1.21.5-4.12.22` |
+| **1.21.6** | Forge · Fabric | sí | `1.21.6-4.12.22` |
+| **1.21.7** | Forge · Fabric | sí | `1.21.7-4.12.22` |
+| **1.21.8** | Forge · Fabric · NeoForge | sí | `1.21.8-4.12.22` |
+| **1.21.9** | Forge · Fabric | sí | `1.21.9-4.12.22` |
+| **1.21.10** | Forge · Fabric · NeoForge | sí | `1.21.10-4.12.22` |
+| **1.21.11** | Forge · Fabric · NeoForge | sí | `1.21.11-4.12.22` |
+| **1.21** | Forge · Fabric · NeoForge | sí | `1.21-4.12.22` |
+| **1.20** | Forge · Fabric | sí | `1.20-4.12.22` |
+| **1.19.2** | Forge · Fabric | no | `1.19.2-4.12.22` |
+| **1.19.3** | Forge · Fabric | no | `1.19.3-4.12.22` |
+| **1.19.4** | Forge · Fabric | no | `1.19.4-4.12.22` |
+| **1.18.2** | Forge · Fabric | no | `1.18.2-4.12.22` |
+| **1.17.1** | Forge · Fabric | no | `1.17.1-4.12.22` |
+| **1.16.5** | Forge · Fabric | no | `1.16.5-4.12.22` |
+| **1.16.4** | Forge · Fabric | no | `1.16.4-4.12.22` |
+| **1.16.1** | Forge · Fabric | no | `1.16.1-4.12.22` |
+| **1.15.2** | Forge · Fabric | no | `1.15.2-4.12.22` |
+| **1.14.4** | Forge · Fabric | no | `1.14.4-4.12.22` |
+| **1.12.2** | Forge · Legacy Fabric | no | `1.12.2-4.12.22` |
+| **1.11.2** | Forge · Legacy Fabric | no | `1.11.2-4.12.22` |
+| **1.10.2** | Forge · Legacy Fabric | no | `1.10.2-4.12.22` |
+| **1.9.4** | Forge · Legacy Fabric | no | `1.9.4-4.12.22` |
+| **1.8.9** | Forge · Legacy Fabric | no | `1.8.9-4.12.22` |
+| **1.7.10** | Forge · Legacy Fabric | no | `1.7.10-4.12.22` |
+| **26.1** | Forge · Fabric · NeoForge | sí | `26.1-4.12.22` |
+| **26.2** | Forge · Fabric · NeoForge | sí | `26.2-4.12.22` |
+| **26.3** | Forge · Fabric · NeoForge | sí | `26.3-4.12.22` |
+| **26.4** | Forge · Fabric | sí | `26.4-4.12.22` |
+| **26.4.1** | Forge · Fabric | sí | `26.4.1-4.12.22` |
 
 En 1.7.10–1.12.2 el feature set es reducido (filtro + TOML + comandos). En Modrinth esos Fabric se publican como **Legacy Fabric**.
 

@@ -113,7 +113,7 @@ If **any** filter matches, the message is **filtered out** (unless whitelist mod
 
 ## Compatibility
 
-Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Published tags are `{mc}-4.2.0`, including the Q1 ports. This page lists the current option set, including keys added after 4.2.0.
+Not every loader exists on every Minecraft version. Pick the file that matches your game + loader. Published tags are `{mc}-4.12.22`. This page lists the current option set.
 
 - **1.7.10 / 1.8.9 / 1.9.4 / 1.10.2 / 1.11.2 / 1.12.2** — Forge · Legacy Fabric (Java 8; no in-game editor). On Modrinth the Fabric JARs are tagged **Legacy Fabric**.
 - **1.14.4 / 1.15.2 / 1.16.1 / 1.16.4 / 1.16.5** — Forge · Fabric (Java 8)

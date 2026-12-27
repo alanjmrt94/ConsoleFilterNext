@@ -2,7 +2,7 @@
 
 An improved ConsoleFilter mod for **Forge, Fabric, and NeoForge** that filters log messages by text, regex, log level, thread, source, mod id, and `modIdContainsFilters`. Reduce console noise and focus on what matters — ideal for debugging modpacks and dedicated servers.
 
-Works on the **client and dedicated server** (optional on each side). Download the JAR for your loader (`*-forge`, `*-fabric`, or `*-neoforge`). Do not mix loaders. Each file is Minecraft + loader. Published tags are `{mc}-4.2.0`, including the Q1 ports. This page lists the current option set, including keys added after 4.2.0.
+Works on the **client and dedicated server** (optional on each side). Download the JAR for your loader (`*-forge`, `*-fabric`, or `*-neoforge`). Do not mix loaders. Each file is Minecraft + loader. Published tags are `{mc}-4.12.22`. This page lists the current option set.
 
 ## Links
 
@@ -73,7 +73,7 @@ Not every loader exists on every Minecraft version. Pick the file that matches y
 - **1.21.6 / 1.21.7 / 1.21.9** — Forge · Fabric
 - **26.1 / 26.2 / 26.3** — Forge · Fabric · NeoForge (Java 25)
 - **26.4 / 26.4.1** — Forge · Fabric (Java 25; NeoForge cuando haya release estable)
-- One CurseForge project. Same `mod_semver` (`4.2.0`) on every `{mc}-{semver}` tag.
+- One CurseForge project. Same `mod_semver` (`4.12.22`) on every `{mc}-{semver}` tag.
 
 ## Credits
 
